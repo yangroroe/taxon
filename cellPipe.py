@@ -144,7 +144,11 @@ def computeQC(adata, symbol_col=None, mt_prefix="MT-", obs_keep=META_STD_EXT):
     symbol_col: var column holding gene symbols (e.g. "feature_name" for CELLxGENE files);
                 None = use var_names. Use "Mt-" as mt_prefix for mouse.
     obs_keep:   metadata columns kept in obs; all other obs columns are dropped.
+                celltype.author is set to "NIL" if absent (no author annotation).
     """
+    if "celltype.author" in obs_keep and "celltype.author" not in adata.obs.columns:
+        adata.obs["celltype.author"] = "NIL"
+        log.info("[computeQC] No celltype.author in obs: set to 'NIL' for all cells")
     missing = [c for c in obs_keep if c not in adata.obs.columns]
     if missing:
         raise KeyError(f"[computeQC] obs is missing required columns: {missing}")
