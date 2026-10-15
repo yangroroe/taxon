@@ -209,7 +209,8 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
             else:
                 note = "Explore mode: no cutoffs set" if explore else "No cutoff applied"
                 plt.text(0.98, 0.97, note, transform=plt.gca().transAxes, ha="right", va="top",
-                         fontsize=9, color="dimgray")
+                         fontsize=9, color="dimgray",
+                         bbox=dict(boxstyle="round", facecolor="white", edgecolor="lightgray", alpha=0.9))
             plt.xlabel(xlabel)
             plt.ylabel("Number of cells")
             plt.title(title)
