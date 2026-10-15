@@ -2,7 +2,7 @@
 cellPipe.py — shared preprocessing functions for public single-cell datasets (PBMC, scPert).
 
 Raw step (xxx.0raw.py) uses:
-    setup_logger, log_counts, ensure_raw_counts, computeQC, plot_qc_histograms,
+    setup_logger, log_summary, ensure_raw_counts, computeQC, plot_qc_histograms,
     remove_unexpressed_genes, dedup_genes, drop_incomplete_samples, applyQC,
     check_raw_output, write_meta_csvs
 
@@ -76,7 +76,7 @@ def setup_logger(log_path):
     return logger
 
 
-def log_counts(adata, label):
+def log_summary(adata, label):
     """One-line summary of cells, genes, patients and samples."""
     msg = f"{label}: {adata.n_obs:,} cells, {adata.n_vars:,} genes"
     if "patient" in adata.obs.columns:

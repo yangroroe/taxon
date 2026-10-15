@@ -33,7 +33,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | Function | Purpose |
 |---|---|
 | `setup_logger(log_path)` | File + stdout logging |
-| `log_counts(adata, label)` | Logs cells, genes, patients, samples |
+| `log_summary(adata, label)` | Logs cells, genes, patients, samples |
 | `ensure_raw_counts(adata)` | Find raw counts in `.X`, `.layers`, `.raw.X` (in that order) → put in `.X`. **Raises** if none found. Logs the source slot. |
 | `computeQC(adata, symbol_col, mt_prefix, obs_keep)` | MT/RB/HB flags + `nGene, nCount, pctMT, pctRB, pctHB`; keeps only standard obs columns; sets `celltype.author` to `"NIL"` if absent |
 | `plot_qc_histograms(adata, pdf_path, thresholds)` | QC histogram PDF: one linear page per metric (pctMT, pctRB, pctHB, nGene, nCount) + log-scale nCount and nGene pages; cutoff lines labelled with value and cells removed; pages without a cutoff say "No cutoff applied" (or "Explore mode") |
