@@ -179,14 +179,12 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
     """QC histogram PDF used to choose and check cutoffs.
     Pages: one linear histogram per QC metric, then nCount and nGene again on a
     log x-axis (the low tail being cut is easier to see).
-    thresholds: dict as passed to applyQC; cutoffs are drawn as dashed red lines
-    (None in the 1st pass = no lines)."""
+    thresholds: dict as passed to applyQC; cutoffs are drawn as dashed red lines,
+    labelled with the cutoff and the cells it removes on its own. Pages without a
+    cutoff say so (None in the 1st pass = explore mode, no lines)."""
+    explore = thresholds is None
     thresholds = thresholds or {}
-    lines = {
-        "pctMT":  [thresholds.get("maxPctMT")],
-        "nGene":  [thresholds.get("minGene"), thresholds.get("maxGene")],
-        "nCount": [thresholds.get("minCount"), thresholds.get("maxCount")],
-    }
+    cutoff_names = {"pctMT": ["maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
     pages = [(col, xlabel, title, False) for col, xlabel, title in QC_HISTS]
     pages += [("nCount", "Total counts per cell (log scale)", "UMI count per cell (log scale)", True),
               ("nGene", "Number of genes detected per cell (log scale)", "Genes detected per cell (log scale)", True)]
@@ -197,9 +195,21 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
                 sns.histplot(x=adata.obs[col].clip(lower=1), bins=100, log_scale=True)
             else:
                 sns.histplot(data=adata.obs, x=col, bins=50, kde=False)
-            for v in lines.get(col, []):
-                if v is not None:
-                    plt.axvline(v, color="red", linestyle="--", linewidth=1)
+            drawn = False
+            for name in cutoff_names.get(col, []):
+                v = thresholds.get(name)
+                if v is None:
+                    continue
+                n_removed = int((~QC_RULES[name](adata.obs, v)).sum())
+                plt.axvline(v, color="red", linestyle="--", linewidth=1,
+                            label=f"{name} = {v:g} ({n_removed:,} cells removed)")
+                drawn = True
+            if drawn:
+                plt.legend(loc="upper right", fontsize=9)
+            else:
+                note = "Explore mode: no cutoffs set" if explore else "No cutoff applied"
+                plt.text(0.98, 0.97, note, transform=plt.gca().transAxes, ha="right", va="top",
+                         fontsize=9, color="dimgray")
             plt.xlabel(xlabel)
             plt.ylabel("Number of cells")
             plt.title(title)
