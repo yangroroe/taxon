@@ -61,18 +61,25 @@ def pipeline_version():
         return "unversioned"
 
 
-def setup_logger(log_path):
-    """Log to file and stdout; records the cellPipe version. Returns the root logger."""
+def pass_label(QC):
+    """'Pass 1 (explore)' when QC is None, else 'Pass 2 (apply QC = {...})'."""
+    return "Pass 1 (explore)" if QC is None else f"Pass 2 (apply QC = {QC})"
+
+
+def setup_logger(log_path, header=None):
+    """Log to file and stdout. The file is overwritten on each run, so it always describes
+    the latest run. First line: header (e.g. 'Su20.0raw | Pass 1 (explore)') and the
+    cellPipe version. Returns the root logger."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=[logging.FileHandler(log_path), logging.StreamHandler()],
+        handlers=[logging.FileHandler(log_path, mode="w"), logging.StreamHandler()],
         force=True,
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
     logger = logging.getLogger()
-    logger.info(f"cellPipe version: {pipeline_version()}")
+    logger.info(f"{header + ' | ' if header else ''}cellPipe {pipeline_version()}")
     return logger
 
 
@@ -103,38 +110,31 @@ def _is_raw_counts(mat, n_check=10_000):
 def ensure_raw_counts(adata):
     """Find raw counts in .X, .layers or .raw.X and place them in .X.
     Raises RuntimeError if no slot holds raw counts."""
-    log.info(f"[ensure_raw_counts] Scanning slots: .X, .layers {list(adata.layers.keys())}, .raw")
-
     # 1) .X
     if _is_raw_counts(adata.X):
-        log.info("[ensure_raw_counts] Raw counts found in .X (no changes made).")
+        log.info("Raw counts: in .X")
         return adata
-    log.info(f"[ensure_raw_counts] .X dtype={adata.X.dtype}: not raw counts, continuing scan...")
 
     # 2) .layers (all keys)
     matches = [key for key in adata.layers if _is_raw_counts(adata.layers[key])]
-    log.info(f"[ensure_raw_counts] Layers scanned: {list(adata.layers.keys())} -> matches: {matches}")
     if matches:
         if len(matches) > 1:
-            log.info(f"[ensure_raw_counts] WARNING: multiple layers look like raw counts {matches}; "
+            log.info(f"WARNING: multiple layers look like raw counts {matches}; "
                      f"using first: '{matches[0]}'")
         key = matches[0]
         adata.X = adata.layers[key].copy()
         del adata.layers[key]
-        log.info(f"[ensure_raw_counts] Raw counts found in .layers['{key}'] -> moved to .X.")
+        log.info(f"Raw counts: moved from .layers['{key}'] to .X")
         return adata
 
     # 3) .raw.X
     if adata.raw is not None:
         if _is_raw_counts(adata.raw.X):
             adata.X = adata.raw.to_adata()[:, adata.var_names].X.copy()
-            log.info("[ensure_raw_counts] Raw counts found in .raw.X -> copied to .X.")
+            log.info("Raw counts: copied from .raw.X to .X")
             return adata
-        log.info(f"[ensure_raw_counts] .raw.X dtype={adata.raw.X.dtype}: not raw counts.")
-    else:
-        log.info("[ensure_raw_counts] .raw is None, skipping.")
 
-    raise RuntimeError("[ensure_raw_counts] Could not find raw counts in any slot. Manual inspection required.")
+    raise RuntimeError("[ensure_raw_counts] No raw counts in .X, .layers or .raw.X. Manual inspection required.")
 
 
 # ---------------------------------------------------- QC ---------------------------------------------------- #
@@ -148,7 +148,7 @@ def computeQC(adata, symbol_col=None, mt_prefix="MT-", obs_keep=META_STD_EXT):
     """
     if "celltype.author" in obs_keep and "celltype.author" not in adata.obs.columns:
         adata.obs["celltype.author"] = "NIL"
-        log.info("[computeQC] No celltype.author in obs: set to 'NIL' for all cells")
+        log.info("celltype.author: not provided, set to NIL")
     missing = [c for c in obs_keep if c not in adata.obs.columns]
     if missing:
         raise KeyError(f"[computeQC] obs is missing required columns: {missing}")
@@ -157,8 +157,8 @@ def computeQC(adata, symbol_col=None, mt_prefix="MT-", obs_keep=META_STD_EXT):
     adata.var["mt"] = symbols.str.startswith(mt_prefix).values                 # mitochondrial genes
     adata.var["ribo"] = symbols.str.startswith(("RPS", "RPL")).values          # ribosomal genes
     adata.var["hb"] = symbols.str.contains("^HB[^(P)]").values                 # hemoglobin genes
-    log.info(f"[computeQC] Flagged genes: {int(adata.var['mt'].sum())} mt, "
-             f"{int(adata.var['ribo'].sum())} ribo, {int(adata.var['hb'].sum())} hb")
+    if not adata.var["mt"].any():
+        log.info(f"WARNING: no genes start with '{mt_prefix}': pctMT is 0 for every cell")
 
     # percent_top=None: skip the top-N-gene columns (unused, and they fail on small gene sets)
     sc.pp.calculate_qc_metrics(adata, qc_vars=["mt", "ribo", "hb"], percent_top=None, inplace=True)
@@ -216,7 +216,7 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
             plt.title(title)
             pdf.savefig()
             plt.close()
-    log.info(f"[plot_qc_histograms] Saved {pdf_path}")
+    log.info(f"Saved {pdf_path.rsplit('/', 1)[-1]}")
 
 
 # cutoff name -> rule returning the cells that PASS (inclusive); order = order applied
@@ -237,16 +237,15 @@ def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
     values = {"maxPctMT": maxPctMT, "minCount": minCount, "maxCount": maxCount,
               "minGene": minGene, "maxGene": maxGene}
     keep = pd.Series(True, index=adata.obs_names)
-    log.info(f"[applyQC] Start: {adata.n_obs:,} cells")
     for name, rule in QC_RULES.items():
         value = values[name]
         if value is None:
             continue
         keep &= rule(adata.obs, value)
-        log.info(f"[applyQC] {name} = {value}: {int(keep.sum()):,} cells remain")
+        log.info(f"QC {name} = {value}: {int(keep.sum()):,} cells remain")
     if keep_barcodes is not None:
         keep &= adata.obs_names.isin(keep_barcodes)
-        log.info(f"[applyQC] keep_barcodes ({len(keep_barcodes):,} given): {int(keep.sum()):,} cells remain")
+        log.info(f"QC keep_barcodes ({len(keep_barcodes):,} given): {int(keep.sum()):,} cells remain")
     return adata[keep.values].copy()
 
 
@@ -254,7 +253,8 @@ def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
 def remove_unexpressed_genes(adata):
     """Drop genes with zero total counts."""
     expressed = np.asarray(adata.X.sum(axis=0)).ravel() > 0
-    log.info(f"[remove_unexpressed_genes] Removed {int((~expressed).sum()):,} unexpressed genes")
+    if (~expressed).any():
+        log.info(f"Genes: removed {int((~expressed).sum()):,} unexpressed")
     return adata[:, expressed].copy()
 
 
@@ -262,10 +262,8 @@ def dedup_genes(adata, keep="first"):
     """Keep one entry per duplicated gene symbol (var_names)."""
     dup = adata.var_names[adata.var_names.duplicated(keep=False)].unique().tolist()
     if dup:
-        log.info(f"[dedup_genes] {len(dup)} duplicated gene names (keeping '{keep}'): {dup}")
+        log.info(f"Genes: {len(dup)} duplicated symbols, kept {keep}: {dup}")
         adata = adata[:, ~adata.var_names.duplicated(keep=keep)].copy()
-    else:
-        log.info("[dedup_genes] No duplicated gene names")
     return adata
 
 
@@ -276,15 +274,13 @@ def drop_incomplete_samples(adata, cols=META_STD, sample_col="sample"):
     is_missing = vals.isin(MISSING_VALUES)
     bad = is_missing.any(axis=1)
     if not bad.any():
-        log.info("[drop_incomplete_samples] All samples have complete metadata")
         return adata
     bad_samples = adata.obs.loc[bad.values, sample_col].unique().tolist()
     for s in bad_samples:
         in_s = (adata.obs[sample_col] == s).values
         cols_missing = is_missing.loc[in_s].any(axis=0)
-        log.info(f"[drop_incomplete_samples] Dropping sample {s}: missing {cols_missing[cols_missing].index.tolist()}")
+        log.info(f"Dropped sample {s} (incomplete metadata): missing {cols_missing[cols_missing].index.tolist()}")
     adata = adata[~adata.obs[sample_col].isin(bad_samples)].copy()
-    log.info(f"[drop_incomplete_samples] Dropped {len(bad_samples)} samples")
     return adata
 
 
@@ -296,7 +292,8 @@ def write_meta_csvs(adata, prefix, cols=META_STD):
     meta_patient = meta.drop_duplicates(subset="patient").reset_index(drop=True)
     meta_sample.to_csv(prefix + ".sample.csv", index=False)
     meta_patient.to_csv(prefix + ".patient.csv", index=False)
-    log.info(f"[write_meta_csvs] Wrote {len(meta_sample)} samples and {len(meta_patient)} patients to {prefix}.*.csv")
+    log.info(f"Saved {prefix.rsplit('/', 1)[-1]}.sample.csv ({len(meta_sample)} samples) "
+             f"and .patient.csv ({len(meta_patient)} patients)")
 
 
 # ---------------------------------------------------- output contract ---------------------------------------------------- #
@@ -319,4 +316,4 @@ def check_raw_output(adata, cols=META_STD):
             problems.append(f"{n_bad:,} cells with missing metadata")
     if problems:
         raise ValueError("[check_raw_output] 0raw contract violated: " + "; ".join(problems))
-    log.info("[check_raw_output] 0raw contract OK")
+    log.info("Output contract: OK")
