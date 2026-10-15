@@ -61,15 +61,11 @@ def pipeline_version():
         return "unversioned"
 
 
-def pass_label(QC):
-    """'Pass 1 (explore)' when QC is None, else 'Pass 2 (apply QC = {...})'."""
-    return "Pass 1 (explore)" if QC is None else f"Pass 2 (apply QC = {QC})"
-
-
-def setup_logger(log_path, header=None):
+def setup_logger(log_path, name, QC):
     """Log to file and stdout. The file is overwritten on each run, so it always describes
-    the latest run. First line: header (e.g. 'Su20.0raw | Pass 1 (explore)') and the
-    cellPipe version. Returns the root logger."""
+    the latest run. First line: name, pass and cellPipe version, e.g.
+    'Su20.0raw | Pass 1 (explore) | cellPipe 516855b' (QC is None = pass 1).
+    Returns the root logger."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(message)s",
@@ -79,7 +75,8 @@ def setup_logger(log_path, header=None):
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
     logger = logging.getLogger()
-    logger.info(f"{header + ' | ' if header else ''}cellPipe {pipeline_version()}")
+    run = "Pass 1 (explore)" if QC is None else f"Pass 2 (apply QC = {QC})"
+    logger.info(f"{name} | {run} | cellPipe {pipeline_version()}")
     return logger
 
 

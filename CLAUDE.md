@@ -32,7 +32,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 
 | Function | Purpose |
 |---|---|
-| `setup_logger(log_path, header)` | File + stdout logging. The log file is overwritten each run; its first line is the header (dataset + pass, from `pass_label(QC)`) and the cellPipe git commit. Only key details are logged: cell/gene counts, raw-count source, anything removed, cutoffs, files saved |
+| `setup_logger(log_path, name, QC)` | File + stdout logging. The log file is overwritten each run; its first line is the name, the pass (Pass 1 if `QC` is None, else Pass 2 with the cutoffs) and the cellPipe git commit. Only key details are logged: cell/gene counts, raw-count source, anything removed, cutoffs, files saved |
 | `log_summary(adata, label)` | Logs cells, genes, patients, samples |
 | `ensure_raw_counts(adata)` | Find raw counts in `.X`, `.layers`, `.raw.X` (in that order) → put in `.X`. **Raises** if none found. Logs the source slot. |
 | `computeQC(adata, symbol_col, mt_prefix, obs_keep)` | MT/RB/HB flags + `nGene, nCount, pctMT, pctRB, pctHB`; keeps only standard obs columns; sets `celltype.author` to `"NIL"` if absent |
@@ -114,7 +114,7 @@ OUT_DIR = dataset_dir + "0raw/"
 FIG_DIR = dataset_dir + "figures/"
 QC = None            # 1st pass; after review e.g. {"maxPctMT": 10, "minCount": 1500}
 os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
-cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", f"{datasetName}.0raw | {cp.pass_label(QC)}")
+cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", datasetName + ".0raw", QC)
 
 # ---- dataset-specific: load + Step 1 metadata ----
 adata = ...          # read rawData files; build the 10 standard obs columns + celltype.author
