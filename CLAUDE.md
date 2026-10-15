@@ -40,6 +40,10 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | `remove_unexpressed_genes(adata)` | Drop zero-count genes |
 | `dedup_genes(adata, keep="first")` | Drop duplicated gene symbols, logs which |
 | `drop_incomplete_samples(adata, cols)` | Drop whole samples with missing metadata |
+| `write_explore_outputs(adata, out_prefix, fig_prefix, candidates)` | 1st pass only: runs the three functions below |
+| `plot_qc_explore(adata, pdf_path)` | `<dataset>.0raw.qc_explore.pdf`: nCount vs nGene scatter (log axes) coloured by pctMT, then per-sample boxplots of nCount, nGene, pctMT (60 samples per page) |
+| `write_qc_metrics(adata, csv_path)` | `<dataset>.0raw.qc_metrics.csv`: per-cell barcode, sample, patient, batch, nCount, nGene, pctMT, pctRB, pctHB |
+| `qc_preview(adata, csv_path, candidates)` | `<dataset>.0raw.qc_preview.csv`: cells each candidate cutoff removes on its own, overall and per sample; flags samples losing >20%. `candidates` = `QC_CANDIDATES` in the config, or `DEFAULT_QC_CANDIDATES` |
 | `applyQC(adata, minCount, maxCount, minGene, maxGene, maxPctMT, keep_barcodes)` | Inclusive cutoffs, applied one at a time; logs each cutoff and cells remaining |
 | `check_raw_output(adata)` | Enforces the output contract (below); raises on violation |
 | `write_meta_csvs(adata, prefix)` | `<prefix>.sample.csv` + `<prefix>.patient.csv` from final cells |
@@ -62,7 +66,7 @@ Missing = NaN, `"nan"`, empty, `"none"`, `"null"`. The placeholders `"NIL"`, `"n
 
 Cutoffs are chosen from the data, not guessed. The script runs twice; the only switch is the `QC` config value.
 
-- **1st pass, explore (`QC = None`)**: run steps 1–7 below. The only output is the histogram PDF `<dataset_dir>/figures/<dataset>.0raw.qc_histograms.pdf` (no cutoff lines) plus the log. Then log "Explore mode: set QC in config and rerun" and **exit without filtering or writing 0raw.h5ad / CSVs**.
+- **1st pass, explore (`QC = None`)**: run steps 1–7 below. Outputs: `figures/<dataset>.0raw.qc_histograms.pdf` (no cutoff lines), `figures/<dataset>.0raw.qc_explore.pdf`, `0raw/<dataset>.0raw.qc_metrics.csv`, `0raw/<dataset>.0raw.qc_preview.csv` (from `QC_CANDIDATES`) and the log. Then log "Explore mode: set QC in config and rerun" and **exit without filtering or writing 0raw.h5ad / CSVs**.
 - **the maintainer reviews** the histogram PDF and types the cutoffs into `QC`.
 - **2nd pass, apply (`QC` set)**: run all steps; the histogram PDF is regenerated (same path) with the cutoffs drawn as red dashed lines; `applyQC` → contract check → CSVs → `0raw.h5ad`.
 
@@ -113,6 +117,7 @@ dataset_dir = DATASETS_ROOT + "pbmc/" + datasetName + "/"
 OUT_DIR = dataset_dir + "0raw/"
 FIG_DIR = dataset_dir + "figures/"
 QC = None            # 1st pass; after review e.g. {"maxPctMT": 10, "minCount": 1500}
+QC_CANDIDATES = None # cutoffs previewed in qc_preview.csv; None = cp.DEFAULT_QC_CANDIDATES
 os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
 cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt")
 
@@ -132,7 +137,9 @@ adata = cp.dedup_genes(adata)
 # ---- shared ----
 adata = cp.drop_incomplete_samples(adata)
 if QC is None:
-    cp.log.info("Explore mode: check the QC histograms, set QC in config and rerun")
+    cp.write_explore_outputs(adata, OUT_DIR + datasetName + ".0raw", FIG_DIR + datasetName + ".0raw",
+                             candidates=QC_CANDIDATES)
+    cp.log.info("Explore mode: check the QC histograms, qc_explore.pdf and qc_preview.csv, set QC in config and rerun")
     sys.exit(0)
 adata = cp.applyQC(adata, **QC)
 cp.check_raw_output(adata)

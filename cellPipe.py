@@ -3,8 +3,9 @@ cellPipe.py — shared preprocessing functions for public single-cell datasets (
 
 Raw step (xxx.0raw.py) uses:
     setup_logger, log_summary, ensure_raw_counts, computeQC, plot_qc_histograms,
-    remove_unexpressed_genes, dedup_genes, drop_incomplete_samples, applyQC,
-    check_raw_output, write_meta_csvs
+    remove_unexpressed_genes, dedup_genes, drop_incomplete_samples,
+    write_explore_outputs (1st pass: plot_qc_explore, write_qc_metrics, qc_preview),
+    applyQC, check_raw_output, write_meta_csvs
 
 Contract guaranteed by check_raw_output() for xxx.0raw.h5ad (consumed by xxx.annot.py):
     - X holds raw (integer-valued, non-negative) counts
@@ -248,6 +249,103 @@ def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
         keep &= adata.obs_names.isin(keep_barcodes)
         log.info(f"[applyQC] keep_barcodes ({len(keep_barcodes):,} given): {int(keep.sum()):,} cells remain")
     return adata[keep.values].copy()
+
+
+# ---------------------------------------------------- explore outputs (1st pass) ---------------------------------------------------- #
+# candidate cutoffs previewed in the 1st pass; a dataset can pass its own (QC_CANDIDATES in its config)
+DEFAULT_QC_CANDIDATES = {
+    "maxPctMT": [5, 10, 15, 20],
+    "minCount": [500, 1000, 1500, 2000],
+    "maxCount": [20000, 30000, 50000],
+    "minGene":  [200, 300, 500],
+    "maxGene":  [4000, 5000, 6000],
+}
+
+
+def write_qc_metrics(adata, csv_path, cols=("sample", "patient", "batch")):
+    """Per-cell QC table: barcode, the given metadata columns, nCount, nGene, pctMT, pctRB, pctHB.
+    For testing more cutoffs in a notebook without loading the h5ad."""
+    df = adata.obs[list(cols) + ["nCount", "nGene", "pctMT", "pctRB", "pctHB"]].copy()
+    df.index.name = "barcode"
+    df.to_csv(csv_path)
+    log.info(f"[write_qc_metrics] Wrote {len(df):,} cells to {csv_path}")
+
+
+def qc_preview(adata, csv_path, candidates=None, sample_col="sample", flag_pct=20):
+    """Cells each candidate cutoff would remove on its own, overall (sample = ALL) and per
+    sample. Samples losing more than flag_pct % of their cells are flagged.
+    candidates: {cutoff name: [values]} with names as in applyQC; None = DEFAULT_QC_CANDIDATES."""
+    candidates = DEFAULT_QC_CANDIDATES if candidates is None else candidates
+    obs = adata.obs
+    n_per_sample = obs.groupby(sample_col, observed=True).size()
+    rows = []
+    for name, values in candidates.items():
+        for v in values:
+            removed = ~QC_RULES[name](obs, v)
+            n_removed = int(removed.sum())
+            rows.append({"cutoff": name, "value": v, "sample": "ALL", "n_cells": obs.shape[0],
+                         "n_removed": n_removed, "pct_removed": 100 * n_removed / obs.shape[0]})
+            rm_per_sample = removed.groupby(obs[sample_col], observed=True).sum()
+            for s, n in n_per_sample.items():
+                rows.append({"cutoff": name, "value": v, "sample": s, "n_cells": int(n),
+                             "n_removed": int(rm_per_sample.get(s, 0)),
+                             "pct_removed": 100 * rm_per_sample.get(s, 0) / n})
+            pct = 100 * rm_per_sample / n_per_sample
+            flagged = pct[pct > flag_pct]
+            log.info(f"[qc_preview] {name} = {v}: {n_removed:,} cells removed "
+                     f"({100 * n_removed / obs.shape[0]:.1f}%), {len(flagged)} samples lose >{flag_pct}%"
+                     + (f": {', '.join(map(str, flagged.index[:10]))}" + (" ..." if len(flagged) > 10 else "")
+                        if len(flagged) else ""))
+    df = pd.DataFrame(rows)
+    df["pct_removed"] = df["pct_removed"].round(2)
+    df[f"over_{flag_pct}pct"] = (df["sample"] != "ALL") & (df["pct_removed"] > flag_pct)
+    df.to_csv(csv_path, index=False)
+    log.info(f"[qc_preview] Saved {csv_path}")
+    return df
+
+
+def plot_qc_explore(adata, pdf_path, sample_col="sample", per_page=60):
+    """Explore PDF: nCount vs nGene scatter (log axes) coloured by pctMT, then per-sample
+    boxplots of nCount, nGene and pctMT, per_page samples per page."""
+    obs = adata.obs
+    with PdfPages(pdf_path) as pdf:
+        fig, ax = plt.subplots(figsize=(7, 6))
+        vmax = float(min(obs["pctMT"].max(), 20))
+        sca = ax.scatter(obs["nCount"].clip(lower=1), obs["nGene"].clip(lower=1), c=obs["pctMT"],
+                         s=1, cmap="viridis", vmin=0, vmax=vmax, rasterized=True, linewidths=0)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("Total counts per cell (log scale)")
+        ax.set_ylabel("Genes detected per cell (log scale)")
+        ax.set_title("nCount vs nGene, coloured by pctMT")
+        fig.colorbar(sca, ax=ax, label=f"Percent mitochondrial counts (capped at {vmax:g})")
+        pdf.savefig(fig, dpi=150); plt.close(fig)
+
+        samples = sorted(obs[sample_col].astype(str).unique())
+        grouped = {m: obs.groupby(obs[sample_col].astype(str))[m].apply(np.asarray) for m in ("nCount", "nGene", "pctMT")}
+        n_pages = -(-len(samples) // per_page)
+        for metric, ylabel, logy in [("nCount", "Total counts per cell", True),
+                                     ("nGene", "Genes detected per cell", True),
+                                     ("pctMT", "Percent mitochondrial counts", False)]:
+            for p in range(n_pages):
+                chunk = samples[p * per_page:(p + 1) * per_page]
+                fig, ax = plt.subplots(figsize=(14, 5))
+                ax.boxplot([grouped[metric][s] for s in chunk], showfliers=False, widths=0.6)
+                ax.set_xticks(range(1, len(chunk) + 1), chunk, rotation=90, fontsize=6)
+                if logy:
+                    ax.set_yscale("log")
+                ax.set_ylabel(ylabel)
+                ax.set_title(f"{metric} per sample (page {p + 1} of {n_pages}, outliers not shown)")
+                fig.tight_layout()
+                pdf.savefig(fig); plt.close(fig)
+    log.info(f"[plot_qc_explore] Saved {pdf_path}")
+
+
+def write_explore_outputs(adata, out_prefix, fig_prefix, candidates=None, sample_col="sample"):
+    """All 1st-pass explore outputs:
+    <fig_prefix>.qc_explore.pdf, <out_prefix>.qc_metrics.csv, <out_prefix>.qc_preview.csv."""
+    plot_qc_explore(adata, fig_prefix + ".qc_explore.pdf", sample_col=sample_col)
+    write_qc_metrics(adata, out_prefix + ".qc_metrics.csv")
+    qc_preview(adata, out_prefix + ".qc_preview.csv", candidates=candidates, sample_col=sample_col)
 
 
 # ---------------------------------------------------- genes ---------------------------------------------------- #
