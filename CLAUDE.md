@@ -2,6 +2,16 @@
 
 Context from a planning session with Claude (claude.ai, 2026-10-15). Everything below has been reviewed and agreed with the maintainer. **Keep the existing pipeline's behaviour intact; change only what this file says.**
 
+## monster2 is a shared server
+
+Teammates and the maintainer's boss run their own jobs here (some are other Claude sessions).
+
+- **Never kill, signal, renice or modify a process you did not start.** Only touch processes owned by `yylim`, and only ones you started.
+- Stop a job by its exact PID (`kill <PID>`), recorded when you start it. Never use `pkill -f` / `killall` with a name pattern: it can match other users' jobs.
+- Any `pgrep`/`ps` lookup gets `-u yylim`. Wait for a job with `while kill -0 <PID>; do sleep 30; done`, not `while pgrep -f <pattern>` (that matches its own command line and other users').
+- Never read, edit, move or delete files outside `/home/ouyangjfc/home/yylim/`.
+- Run long jobs in the background with `nohup`, and check `free -g` before starting a large one; memory is shared.
+
 ## Goal
 
 Split the current single PBMC preprocessing script into two scripts per dataset:
