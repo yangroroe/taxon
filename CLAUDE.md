@@ -60,6 +60,13 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 - Run 2: annotate → figure1_unintegrated + figure2_integrated (all cells incl. lowQual/doublet) → `removeLowQual` → **`<dataset>.annot.h5ad` (final, QC-ed cells, no qc_std)** → figure3_final (unintegrated + integrated, final cells), dotplot_final, plot.composition. Log `<dataset>.annot.run2.log.txt`.
 - The all-cells annotated object is not saved. No separate plot script.
 
+## pseudobulk.py: one script, after annot
+
+`pbmc/<dataset>/pseudobulk/<dataset>.pseudobulk.py` reads the final `<dataset>.annot.h5ad` and, for annotL1 and annotL2:
+- `pseudobulk(adata, groupKey, sampleKey, minCells)`: sums raw counts per sample x cell type (drops groups < minCells) -> `<dataset>.pseudobulk.L1/L2.h5ad` (X = summed counts, layers logcpm, obs = sample metadata + celltype + nCells)
+- `pseudobulk_pca(pb)`: CPM + log1p, top 2,000 variable genes, PCA
+- figures in `pseudobulk/figures/`: `plot_pseudobulk_ncells` (.ncells.png), `plot_pseudobulk_pca` (.pca.png), `plot_pseudobulk_pca_per_celltype` (.pca_per_celltype.png)
+
 ## Output contract for `<dataset>.0raw.h5ad`
 
 `annot.py` will rely on this without re-checking:

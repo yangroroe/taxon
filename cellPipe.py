@@ -945,3 +945,89 @@ def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", 
     ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=9, title=celltype)
     plt.tight_layout(); plt.savefig(path, dpi=120, bbox_inches="tight"); plt.close("all")
     log.info(f"[plot_composition] Saved {path}")
+
+
+# ==================================================== PART 4: pseudobulk (xxx.pseudobulk.py) ==================================================== #
+def pseudobulk(adata, groupKey="annotL2", sampleKey="sample", minCells=10, meta=META_STD):
+    """Sum raw counts (X) per sample x cell type. Returns AnnData: obs = one row per sample-celltype
+    with the sample metadata, the cell type and nCells; X = summed raw counts.
+    Groups with fewer than minCells cells are dropped (logged)."""
+    import scipy.sparse as sp
+    keys = adata.obs[sampleKey].astype(str) + "|" + adata.obs[groupKey].astype(str)
+    codes, uniq = pd.factorize(keys)
+    ind = sp.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(uniq), adata.n_obs))
+    X = ind @ sp.csr_matrix(adata.X)
+    first = pd.Series(np.arange(len(codes))).groupby(codes).first().values
+    obs = adata.obs.iloc[first][[c for c in meta if c in adata.obs.columns]].copy()
+    obs[groupKey] = adata.obs[groupKey].astype(str).values[first]
+    obs["nCells"] = np.bincount(codes)
+    obs.index = uniq
+    pb = sc.AnnData(X=sp.csr_matrix(X), obs=obs, var=pd.DataFrame(index=adata.var_names))
+    keep = pb.obs["nCells"].values >= minCells
+    log.info(f"[pseudobulk] {groupKey}: {len(uniq):,} sample x celltype groups, "
+             f"{(~keep).sum():,} dropped (< {minCells} cells), {keep.sum():,} kept")
+    pb = pb[keep].copy()
+    for c in pb.obs.columns:
+        if c != "nCells":
+            pb.obs[c] = pb.obs[c].astype(str).astype("category")
+    return pb
+
+
+def pseudobulk_pca(pb, nHVG=2000, nPCs=20):
+    """CPM + log1p into layers['logcpm'] (X stays raw sums), top variable genes, PCA -> obsm['X_pca']."""
+    pb.layers["logcpm"] = pb.X.copy()
+    sc.pp.normalize_total(pb, target_sum=1e6, layer="logcpm")
+    sc.pp.log1p(pb, layer="logcpm")
+    tmp = sc.AnnData(pb.layers["logcpm"], obs=pb.obs[[]].copy(), var=pb.var[[]].copy())
+    sc.pp.highly_variable_genes(tmp, n_top_genes=min(nHVG, tmp.n_vars), flavor="seurat")
+    tmp = tmp[:, tmp.var["highly_variable"]].copy()
+    sc.pp.scale(tmp)
+    sc.tl.pca(tmp, n_comps=min(nPCs, tmp.n_obs - 1, tmp.n_vars - 1))
+    pb.obsm["X_pca"] = tmp.obsm["X_pca"]
+    pb.uns["pca_var_ratio"] = tmp.uns["pca"]["variance_ratio"]
+    return pb
+
+
+def plot_pseudobulk_pca(pb, path, colors, title):
+    """PC1 vs PC2 of the pseudobulk profiles, one panel per obs column in colors."""
+    vr = pb.uns.get("pca_var_ratio", [np.nan, np.nan])
+    fig, axes = plt.subplots(1, len(colors), figsize=(9 * len(colors), 7.5), squeeze=False)
+    for ax, c in zip(axes[0], colors):
+        sc.pl.embedding(pb, basis="X_pca", color=c, ax=ax, show=False, size=60, legend_loc="right margin",
+                        legend_fontsize=9, title=c)
+        ax.set_xlabel(f"PC1 ({vr[0] * 100:.1f}%)"); ax.set_ylabel(f"PC2 ({vr[1] * 100:.1f}%)")
+    fig.suptitle(f"{title}: {pb.n_obs:,} pseudobulk samples", fontsize=16, fontweight="bold")
+    plt.tight_layout(); plt.savefig(path, dpi=120, bbox_inches="tight"); plt.close(fig)
+    log.info(f"[plot_pseudobulk_pca] Saved {path}")
+
+
+def plot_pseudobulk_pca_per_celltype(pb, path, groupKey, color, minSamples=10, ncol=4, **pcaArgs):
+    """One PCA per cell type (samples within that cell type), coloured by `color`."""
+    types = [t for t in sorted(pb.obs[groupKey].unique()) if (pb.obs[groupKey] == t).sum() >= minSamples]
+    nrow = -(-len(types) // ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(6 * ncol, 5 * nrow), squeeze=False)
+    for i, (ax, t) in enumerate(zip(axes.ravel(), types)):
+        sub = pseudobulk_pca(pb[pb.obs[groupKey] == t].copy(), **pcaArgs)
+        sub.obs[color] = pd.Categorical(sub.obs[color].astype(str), categories=sorted(pb.obs[color].astype(str).unique()))
+        sc.pl.embedding(sub, basis="X_pca", color=color, ax=ax, show=False, size=40,
+                        legend_loc="right margin" if i % ncol == ncol - 1 or i == len(types) - 1 else "none",
+                        title=f"{t} (n={sub.n_obs})")
+        vr = sub.uns["pca_var_ratio"]
+        ax.set_xlabel(f"PC1 ({vr[0] * 100:.1f}%)"); ax.set_ylabel(f"PC2 ({vr[1] * 100:.1f}%)")
+    for ax in axes.ravel()[len(types):]:
+        ax.axis("off")
+    fig.suptitle(f"Pseudobulk PCA per {groupKey}, coloured by {color}", fontsize=18, fontweight="bold")
+    plt.tight_layout(); plt.savefig(path, dpi=110, bbox_inches="tight"); plt.close(fig)
+    log.info(f"[plot_pseudobulk_pca_per_celltype] Saved {path}")
+
+
+def plot_pseudobulk_ncells(pb, path, groupKey, groupBy):
+    """Heatmap of log10 cell numbers per sample (rows, ordered by groupBy) x cell type."""
+    tab = pb.obs.pivot_table(index="sample", columns=groupKey, values="nCells", aggfunc="sum", observed=True).fillna(0)
+    order = pb.obs.groupby("sample", observed=True)[groupBy].first().astype(str).sort_values()
+    tab = tab.loc[order.index]
+    fig, ax = plt.subplots(figsize=(1 + 0.35 * tab.shape[1], 2 + 0.04 * tab.shape[0]))
+    sns.heatmap(np.log10(tab + 1), ax=ax, cmap="viridis", cbar_kws={"label": "log10(nCells + 1)"}, yticklabels=False)
+    ax.set_ylabel(f"samples (ordered by {groupBy})"); ax.set_title(f"Cells per pseudobulk sample ({groupKey}); 0 = fewer than minCells")
+    plt.tight_layout(); plt.savefig(path, dpi=110, bbox_inches="tight"); plt.close(fig)
+    log.info(f"[plot_pseudobulk_ncells] Saved {path}")
