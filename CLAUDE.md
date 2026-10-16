@@ -40,7 +40,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | `remove_unexpressed_genes(adata)` | Drop zero-count genes |
 | `dedup_genes(adata, keep="first")` | Drop duplicated gene symbols, logs which |
 | `drop_incomplete_samples(adata, cols)` | Drop whole samples with missing metadata |
-| `applyQC(adata, minCount, maxCount, minGene, maxGene, maxPctMT, keep_barcodes)` | Inclusive cutoffs, applied one at a time; logs each cutoff and cells remaining |
+| `applyQC(adata, minCount, maxCount, minGene, maxGene, minPctMT, maxPctMT, keep_barcodes)` | Inclusive cutoffs, applied one at a time; logs each cutoff and cells remaining |
 | `check_raw_output(adata)` | Enforces the output contract (below); raises on violation |
 | `write_meta_csvs(adata, prefix)` | `<prefix>.sample.csv` + `<prefix>.patient.csv` from final cells |
 
@@ -113,25 +113,25 @@ dataset_dir = DATASETS_ROOT + "pbmc/" + datasetName + "/"
 OUT_DIR = dataset_dir + "0raw/"
 FIG_DIR = dataset_dir + "figures/"
 # QC cutoffs, inclusive. None = bound not applied. Pass 1: all None. Pass 2: fill in, rerun.
-QC = {"minCount": None, "maxCount": None, "minGene": None, "maxGene": None, "maxPctMT": None}
+QC = {"minCount": None, "maxCount": None, "minGene": None, "maxGene": None, "minPctMT": None, "maxPctMT": None}
 QC_SET = {k: v for k, v in QC.items() if v is not None} or None   # None = pass 1
 os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
 cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", datasetName + ".0raw", QC_SET)
 
-# ---- 1. load + metadata (dataset-specific) ----
+# ---- 1) Load data, 2) Sample metadata, 3) Cell metadata (dataset-specific) ----
 adata = ...          # read rawData files; build the 10 standard obs columns (+ celltype.author if published)
+adata = cp.drop_incomplete_samples(adata)
 
-# ---- 2. raw counts + QC metrics (shared) ----
+# ---- 4) Raw counts + QC metrics (shared) ----
 adata = cp.ensure_raw_counts(adata)
 adata = cp.computeQC(adata)                          # full gene set, before gene filtering; symbol_col=... if needed
 
-# ---- 3. gene handling (dataset-specific) ----
-...                  # source filters, symbols as index
+# ---- 5) Gene QC ----
+...                  # dataset-specific source filters, symbols as index
 adata = cp.remove_unexpressed_genes(adata)
 adata = cp.dedup_genes(adata)
-adata = cp.drop_incomplete_samples(adata)
 
-# ---- 4. QC (shared) ----
+# ---- 6) Cell QC (shared) ----
 cp.plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC_SET)
 if QC_SET is None:                                   # pass 1: log the QC metric distribution, then stop
     q = adata.obs[["nCount", "nGene", "pctMT"]].quantile([0, 0.01, 0.05, 0.5, 0.95, 0.99, 1])
@@ -142,7 +142,7 @@ if QC_SET is None:                                   # pass 1: log the QC metric
 adata = cp.applyQC(adata, **QC_SET)                  # pass 2: filter cells
 cp.log_summary(adata, "After QC")
 
-# ---- 5. save (shared) ----
+# ---- 7) Save (shared) ----
 cp.check_raw_output(adata)
 cp.write_meta_csvs(adata, OUT_DIR + datasetName + ".0raw")
 adata.write_h5ad(OUT_DIR + datasetName + ".0raw.h5ad")

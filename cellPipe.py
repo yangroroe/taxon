@@ -181,7 +181,7 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
     cutoff say so (None in the 1st pass = explore mode, no lines)."""
     explore = thresholds is None
     thresholds = thresholds or {}
-    cutoff_names = {"pctMT": ["maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
+    cutoff_names = {"pctMT": ["minPctMT", "maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
     pages = [(col, xlabel, title, False) for col, xlabel, title in QC_HISTS]
     pages += [("nCount", "Total counts per cell (log scale)", "UMI count per cell (log scale)", True),
               ("nGene", "Number of genes detected per cell (log scale)", "Genes detected per cell (log scale)", True)]
@@ -218,6 +218,7 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
 
 # cutoff name -> rule returning the cells that PASS (inclusive); order = order applied
 QC_RULES = {
+    "minPctMT": lambda o, v: o["pctMT"] >= v,
     "maxPctMT": lambda o, v: o["pctMT"] <= v,
     "minCount": lambda o, v: o["nCount"] >= v,
     "maxCount": lambda o, v: o["nCount"] <= v,
@@ -227,11 +228,11 @@ QC_RULES = {
 
 
 def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
-            maxPctMT=None, keep_barcodes=None):
+            minPctMT=None, maxPctMT=None, keep_barcodes=None):
     """Apply cell QC cutoffs (inclusive) one at a time, logging each cutoff and the
     cells remaining after it. None = cutoff not applied.
     keep_barcodes: optional extra dataset-specific filter (e.g. outlier removal)."""
-    values = {"maxPctMT": maxPctMT, "minCount": minCount, "maxCount": maxCount,
+    values = {"minPctMT": minPctMT, "maxPctMT": maxPctMT, "minCount": minCount, "maxCount": maxCount,
               "minGene": minGene, "maxGene": maxGene}
     keep = pd.Series(True, index=adata.obs_names)
     for name, rule in QC_RULES.items():
