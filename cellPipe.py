@@ -810,33 +810,13 @@ def write_claude_template(adata, path, clusterKey="clustR3"):
     log.info(f"[write_claude_template] {len(clusters)} clusters -> {path}")
 
 
-def _plot_annotation_figure(adata, path, basis, title, panel, meta_color, rep):
-    fig, axes = plt.subplots(2, 2, figsize=(50, 30))
-    fig.suptitle(f"{title} | n cells: {adata.n_obs:,}", fontsize=40, fontweight="bold", y=1.01)
-    sc.tl.dendrogram(adata, groupby="annotL2", use_rep=rep)
-    sc.pl.dotplot(adata, panel, groupby="annotL2", layer="lognorm", standard_scale="var",
-                  dendrogram=True, ax=axes[0, 0], show=False)
-    axes[0, 0].set_title("Marker gene expression by cell type", fontsize=25)
-    _embedding_panel(axes[0, 1], adata, basis, "annotL2", "Cell type (annotL2)")
-    _embedding_panel(axes[1, 0], adata, basis, "batch", "Batch", labels_on=False)
-    _embedding_panel(axes[1, 1], adata, basis, meta_color, meta_color.capitalize(), labels_on=False)
-    plt.tight_layout()
-    plt.savefig(path, dpi=100, bbox_inches="tight")
-    plt.close(fig)
-    log.info(f"[annotateClust] Saved {path}")
-
-
-def annotateClust(adata, oupCLAUDE, discardCells=False, clusterKey="clustR3", pltPrefix=None,
-                  allowedLabels=None, discardLabels=DISCARD_LABELS, markers=None):
-    """Steps 7-9: apply the Claude cluster annotation, optionally discard low-quality cells, plot.
+def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, discardLabels=DISCARD_LABELS):
+    """Step 7: apply the Claude cluster annotation (keeps all cells).
     oupCLAUDE: CSV with CLAUDE_COLUMNS (only cluster and celltype are required).
     Adds obs annotL2 (celltype), annotL1 (L1 column, else L2 prefix before '_'), annotConf, annotFlag,
     and qc_std (True = passes QC; False = labelled lowQual/doublet or flagged lowQual).
     Stops with an error if a cluster is missing from the file, a label is outside allowedLabels,
-    or a cluster is flagged 'recluster' (subclustering is not implemented yet).
-    discardCells=True removes the qc_std == False cells.
-    pltPrefix: writes <prefix>.figure1_unintegrated.png, <prefix>.figure2_integrated.png and,
-    after discarding, <prefix>.figure3_final.png."""
+    or a cluster is flagged 'recluster'. Remove the qc_std False cells with removeLowQual."""
     ann = pd.read_csv(oupCLAUDE, dtype=str).fillna("")
     ann.columns = [c.strip() for c in ann.columns]
     if clusterKey in ann.columns and "cluster" not in ann.columns:
@@ -883,36 +863,85 @@ def annotateClust(adata, oupCLAUDE, discardCells=False, clusterKey="clustR3", pl
     counts = adata.obs["annotL2"].value_counts()
     log.info(f"[annotateClust] {ann.shape[0]} clusters -> {counts.size} cell types:\n{counts.to_string()}")
 
-    panel = _marker_list(adata, markers)
-    meta_color = next((c for c in ["ethnicity", "timepoint", "sex"]
-                       if c in adata.obs.columns and adata.obs[c].nunique() > 1), "batch")
-    if pltPrefix:
-        _plot_annotation_figure(adata, pltPrefix + ".figure1_unintegrated.png", "X_umap",
-                                "Embedding: unintegrated", panel, meta_color, "X_pca")
-        _plot_annotation_figure(adata, pltPrefix + ".figure2_integrated.png", "X_umap_harmony",
-                                "Embedding: Harmony", panel, meta_color, "X_pca_harmony")
-
     is_low = adata.obs["annotL2"].str.lower().isin(discardLabels) | (adata.obs["annotFlag"] == "lowqual")
     adata.obs["qc_std"] = ~is_low.values
     n_low = int(is_low.sum())
     log.info(f"[annotateClust] qc_std: {adata.n_obs - n_low:,} cells pass, {n_low:,} low-quality/doublet")
-    if discardCells:
-        n0 = adata.n_obs
-        adata = adata[adata.obs["qc_std"].values].copy()
-        log.info(f"[annotateClust] Discarded {n_low:,} low-quality/doublet cells "
-                 f"({n_low / n0 * 100:.2f}% of {n0:,}); {adata.n_obs:,} remain")
-        if pltPrefix:
-            fig, axes = plt.subplots(2, 2, figsize=(50, 30))
-            fig.suptitle(f"Final | n cells: {adata.n_obs:,} | n genes: {adata.n_vars:,}",
-                         fontsize=40, fontweight="bold", y=1.01)
-            _embedding_panel(axes[0, 0], adata, "X_umap", "annotL2", "Unintegrated: annotL2")
-            _embedding_panel(axes[0, 1], adata, "X_umap_harmony", "annotL2", "Harmony: annotL2")
-            _embedding_panel(axes[1, 0], adata, "X_umap", "batch", "Unintegrated: batch", labels_on=False)
-            _embedding_panel(axes[1, 1], adata, "X_umap_harmony", "batch", "Harmony: batch", labels_on=False)
-            plt.tight_layout()
-            plt.savefig(pltPrefix + ".figure3_final.png", dpi=100, bbox_inches="tight")
-            plt.close(fig)
-            log.info(f"[annotateClust] Saved {pltPrefix}.figure3_final.png")
-    else:
-        log.info(f"[annotateClust] {n_low:,} low-quality/doublet cells kept (discardCells=False)")
     return adata
+
+
+def removeLowQual(adata):
+    """Step 8: keep the qc_std True cells and drop the qc_std column (the final object)."""
+    n0 = adata.n_obs
+    adata = adata[adata.obs["qc_std"].astype(str).values == "True"].copy()
+    del adata.obs["qc_std"]
+    log.info(f"[removeLowQual] Removed {n0 - adata.n_obs:,} lowQual/doublet cells "
+             f"({(n0 - adata.n_obs) / n0 * 100:.2f}%); {adata.n_obs:,} remain")
+    return adata
+
+
+# ---------------------------------------------------- final figures ---------------------------------------------------- #
+LEGENDFS, TEXTFS, TITLE_FS = 20, 20, 28      # legend, point size / centroid label, panel title (from AIDA25.raw.py)
+
+
+def _centroid_labels(ax, adata, basis, groupby, fontsize=TEXTFS):
+    coords, labels = adata.obsm[basis], adata.obs[groupby]
+    for lab in labels.unique():
+        m = (labels == lab).values
+        ax.text(coords[m, 0].mean(), coords[m, 1].mean(), lab, fontsize=fontsize, fontweight="bold",
+                ha="center", va="center", bbox=dict(boxstyle="round,pad=0.1", fc="white", alpha=0.5, ec="none"))
+
+
+def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol=3):
+    """Grid of large square UMAP panels, one-column legends.
+    panels: list of (basis, obs column, panel title); columns in `labelled` get centroid labels."""
+    plot = adata.copy()
+    for c in {c for _, c, _ in panels}:
+        plot.obs[c] = plot.obs[c].astype(str).astype("category")
+    nrow = -(-len(panels) // ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(26 * ncol, 22 * nrow), squeeze=False)
+    for ax, (basis, c, t) in zip(axes.ravel(), panels):
+        sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
+                        legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
+        if c in labelled:
+            _centroid_labels(ax, plot, basis, c)
+        ax.set_title(t, fontsize=TITLE_FS)
+        ax.set_box_aspect(1)
+        h, l = ax.get_legend_handles_labels()
+        if h:
+            ax.legend(h, l, ncol=1, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=LEGENDFS,
+                      frameon=False, markerscale=2)
+    for ax in axes.ravel()[len(panels):]:
+        ax.axis("off")
+    fig.suptitle(f"{title}: {plot.n_obs:,} cells", fontsize=40, fontweight="bold", y=0.985)
+    fig.subplots_adjust(wspace=0.3, hspace=0.08, top=0.95, left=0.01, right=0.93)
+    plt.savefig(path, dpi=100, bbox_inches="tight")
+    plt.close(fig)
+    log.info(f"[plot_umaps] Saved {path}")
+
+
+def plot_dotplot_final(adata, path, groupby="annotL2", markers=None):
+    """PBMC marker panel (PBMC_MARKERS) by cell type, lognorm, scaled per gene."""
+    markers = PBMC_MARKERS if markers is None else markers
+    markers = {k: [g for g in v if g in adata.var_names] for k, v in markers.items()}
+    plot = adata.copy()
+    plot.obs[groupby] = plot.obs[groupby].astype(str).astype("category")
+    sc.pl.dotplot(plot, {k: v for k, v in markers.items() if v}, groupby=groupby, layer="lognorm",
+                  standard_scale="var", show=False, return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
+    plt.close("all")
+    log.info(f"[plot_dotplot_final] Saved {path}")
+
+
+def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", sample="sample"):
+    """Stacked bars: mean per-sample cell type proportion for each group (n samples under each bar)."""
+    per_sample = pd.crosstab(adata.obs[sample], adata.obs[celltype].astype(str), normalize="index")
+    group = adata.obs.groupby(sample, observed=True)[groupBy].first().astype(str)
+    comp = per_sample.groupby(group).mean()
+    order = [g for g in (groupOrder or []) if g in comp.index] + sorted(g for g in comp.index if g not in (groupOrder or []))
+    comp, n = comp.loc[order], group.value_counts()
+    ax = comp.plot.bar(stacked=True, figsize=(2 + 0.8 * len(comp), 8), width=0.85, colormap="tab20")
+    ax.set_xticklabels([f"{g}\n(n={n[g]})" for g in comp.index], rotation=0)
+    ax.set_xlabel(groupBy); ax.set_ylabel("Mean proportion of cells per sample")
+    ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=9, title=celltype)
+    plt.tight_layout(); plt.savefig(path, dpi=120, bbox_inches="tight"); plt.close("all")
+    log.info(f"[plot_composition] Saved {path}")

@@ -47,7 +47,18 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | `clustNmarkers(adata, res, pltUMAP, pltDotplot, csvMarkers, csvAgent)` | annot step 6: Leiden (`clustR{res}`) on the Harmony graph, top markers per cluster, agent table for the Claude annotation |
 | `subclustNmarkers(adata, clusterKey, subclusters, key_added, pltDotplot, csvMarkers, csvAgent)` | annot step 6b: re-cluster chosen parents (`{cluster: resolution}`) on their own Harmony PCs; labels `<parent>.<n>` in `clustR3sub`; markers vs sibling subclusters, agent table, dotplot. Used to split mixed clusters (MAIT, memB, Treg, gdT, cDC1, ILC) |
 | `write_claude_template(adata, path, clusterKey)` | empty `claude.csv`, one row per cluster: cluster, celltype, L1, confidence, flag, evidence |
-| `annotateClust(adata, oupCLAUDE, discardCells, clusterKey, pltPrefix)` | annot steps 7–9: adds annotL2, annotL1, annotConf, annotFlag and `qc_std` (False = lowQual/doublet); `discardCells=True` removes the qc_std False cells; figures 1–3 |
+| `annotateClust(adata, oupCLAUDE, clusterKey)` | annot run 2: adds annotL2, annotL1, annotConf, annotFlag and `qc_std` (False = lowQual/doublet); keeps all cells |
+| `removeLowQual(adata)` | annot run 2: keeps the qc_std True cells and drops the `qc_std` column (final object) |
+| `plot_umaps(adata, panels, path, title, labelled)` | Large square UMAP grid, panels = (basis, obs column, title); centroid labels on annotL2/annotL1. Figures 1–3 |
+| `plot_dotplot_final(adata, path)` | PBMC marker panel by annotL2 |
+| `plot_composition(adata, path, groupBy, groupOrder)` | Mean per-sample cell type proportions per group |
+
+## annot.py: two runs, one script
+
+- Run 1 (no `claude.csv`): cluster + subcluster → `<dataset>.annot.clustered.h5ad`, agent/markers tables, integration + dotplots, empty `claude.csv`; stops. Log `<dataset>.annot.run1.log.txt`.
+- Claude fills `claude.csv` from the agent/markers tables and dotplots.
+- Run 2: annotate → figure1_unintegrated + figure2_integrated (all cells incl. lowQual/doublet) → `removeLowQual` → **`<dataset>.annot.h5ad` (final, QC-ed cells, no qc_std)** → figure3_final (unintegrated + integrated, final cells), dotplot_final, plot.composition. Log `<dataset>.annot.run2.log.txt`.
+- The all-cells annotated object is not saved. No separate plot script.
 
 ## Output contract for `<dataset>.0raw.h5ad`
 
@@ -156,6 +167,6 @@ Log file: `OUT_DIR + "AIDA25.0raw.pipeline_log.txt"`. Histograms: `FIG_DIR + "AI
 
 ## Out of scope for this task
 
-- `annot.py` (Harmony, clustering, annotation, figures 0–3, low-quality removal)
+- `annot.py` (Harmony, clustering, annotation, figures 1–3, low-quality removal) — done, see above
 - Claude-based cell type annotation skill
 - Other datasets (Su20 etc.) — they will reuse `cellPipe.py` with their own Step 1 and gene handling
