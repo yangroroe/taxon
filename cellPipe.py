@@ -61,10 +61,9 @@ def pipeline_version():
         return "unversioned"
 
 
-def setup_logger(log_path, name, QC):
+def setup_logger(log_path, name):
     """Log to file and stdout. The file is overwritten on each run, so it always describes
-    the latest run. First line: name, pass and cellPipe version, e.g.
-    'Su20.0raw | Pass 1 (explore) | cellPipe 516855b' (QC is None = pass 1).
+    the latest run. First line: name and cellPipe version, e.g. 'Su20.0raw | cellPipe 516855b'.
     Returns the root logger."""
     logging.basicConfig(
         level=logging.INFO,
@@ -75,8 +74,7 @@ def setup_logger(log_path, name, QC):
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
     logger = logging.getLogger()
-    run = "Pass 1 (explore)" if QC is None else f"Pass 2 (apply QC = {QC})"
-    logger.info(f"{name} | {run} | cellPipe {pipeline_version()}")
+    logger.info(f"{name} | cellPipe {pipeline_version()}")
     return logger
 
 
@@ -176,10 +174,9 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
     """QC histogram PDF used to choose and check cutoffs.
     Pages: one linear histogram per QC metric, then nCount and nGene again on a
     log x-axis (the low tail being cut is easier to see).
-    thresholds: dict as passed to applyQC; cutoffs are drawn as dashed red lines,
-    labelled with the cutoff and the cells it removes on its own. Pages without a
-    cutoff say so (None in the 1st pass = explore mode, no lines)."""
-    explore = thresholds is None
+    thresholds: QC dict as passed to applyQC (None values = not applied); cutoffs are
+    drawn as dashed red lines, labelled with the cutoff and the cells it removes on its
+    own. Pages without a cutoff say "No cutoff applied"."""
     thresholds = thresholds or {}
     cutoff_names = {"pctMT": ["minPctMT", "maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
     pages = [(col, xlabel, title, False) for col, xlabel, title in QC_HISTS]
@@ -204,8 +201,7 @@ def plot_qc_histograms(adata, pdf_path, thresholds=None):
             if drawn:
                 plt.legend(loc="upper right", fontsize=9)
             else:
-                note = "Explore mode: no cutoffs set" if explore else "No cutoff applied"
-                plt.text(0.98, 0.97, note, transform=plt.gca().transAxes, ha="right", va="top",
+                plt.text(0.98, 0.97, "No cutoff applied", transform=plt.gca().transAxes, ha="right", va="top",
                          fontsize=9, color="dimgray",
                          bbox=dict(boxstyle="round", facecolor="white", edgecolor="lightgray", alpha=0.9))
             plt.xlabel(xlabel)
@@ -235,6 +231,8 @@ def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
     values = {"minPctMT": minPctMT, "maxPctMT": maxPctMT, "minCount": minCount, "maxCount": maxCount,
               "minGene": minGene, "maxGene": maxGene}
     keep = pd.Series(True, index=adata.obs_names)
+    if all(v is None for v in values.values()) and keep_barcodes is None:
+        log.info("QC: no cutoffs set, all cells kept")
     for name, rule in QC_RULES.items():
         value = values[name]
         if value is None:

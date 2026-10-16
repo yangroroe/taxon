@@ -32,7 +32,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 
 | Function | Purpose |
 |---|---|
-| `setup_logger(log_path, name, QC)` | File + stdout logging. The log file is overwritten each run; its first line is the name, the pass (Pass 1 if `QC` is None, else Pass 2 with the cutoffs) and the cellPipe git commit. Only key details are logged: cell/gene counts, raw-count source, anything removed, cutoffs, files saved |
+| `setup_logger(log_path, name)` | File + stdout logging. The log file is overwritten each run; its first line is the name and the cellPipe git commit. Only key details are logged: cell/gene counts, raw-count source, anything removed, cutoffs, files saved |
 | `log_summary(adata, label)` | Logs cells, genes, patients, samples |
 | `ensure_raw_counts(adata)` | Find raw counts in `.X`, `.layers`, `.raw.X` (in that order) → put in `.X`. **Raises** if none found. Logs the source slot. |
 | `computeQC(adata, symbol_col, mt_prefix, obs_keep)` | MT/RB/HB flags + `nGene, nCount, pctMT, pctRB, pctHB`; keeps only standard obs columns; sets `celltype.author` to `"NIL"` if absent |
@@ -58,13 +58,9 @@ Missing = NaN, `"nan"`, empty, `"none"`, `"null"`. The placeholders `"NIL"`, `"n
 
 `batch` is the column Harmony will use. It must be the sequencing batch (or another batch explicitly chosen in Step 1). For AIDA25 it is `scRNA-seq Experimental Batch` from `mmc1.xlsx`.
 
-## Two-pass QC (explore → apply)
+## QC cutoffs (single run)
 
-Cutoffs are chosen from the data, not guessed. The script runs twice; the only switch is the `QC` config value.
-
-- **1st pass, explore (all `QC` values `None`)**: run steps 1–7 below. The only output is the histogram PDF `<dataset_dir>/figures/<dataset>.0raw.qc_histograms.pdf` (no cutoff lines) plus the log. Also logs the nCount/nGene/pctMT distribution (min, p1, p5, median, p95, p99, max). Then log "Pass 1 done" and **exit without filtering or writing 0raw.h5ad / CSVs**.
-- **the maintainer reviews** the histogram PDF and types the cutoffs into `QC`.
-- **2nd pass, apply (`QC` set)**: run all steps; the histogram PDF is regenerated (same path) with the cutoffs drawn as red dashed lines; `applyQC` → contract check → CSVs → `0raw.h5ad`.
+The user types the QC cutoffs into the `QC` dict under "User Input" before running (`None` = bound not applied). One run draws the QC histograms with the cutoffs as labelled red dashed lines, applies the cutoffs with `applyQC(**QC)`, and writes the CSVs and `0raw.h5ad`. To change cutoffs, edit `QC` and rerun.
 
 No interactive `input()` prompts: they break on HPC batch jobs and leave no record. Cutoffs live in the config and the log.
 
@@ -87,9 +83,9 @@ The shared pipeline code lives in one folder at the **datasets root**, `datasets
 │   │   ├── 0raw/                     ← OUT_DIR (temporary): everything else the 0raw step writes
 │   │   │   ├── Su20.0raw.py          dataset script (config + dataset-specific code only)
 │   │   │   ├── Su20.0raw.pipeline_log.txt
-│   │   │   ├── Su20.0raw.h5ad                     (2nd pass)
-│   │   │   ├── Su20.0raw.sample.csv               (2nd pass)
-│   │   │   └── Su20.0raw.patient.csv              (2nd pass)
+│   │   │   ├── Su20.0raw.h5ad                               
+│   │   │   ├── Su20.0raw.sample.csv                         
+│   │   │   └── Su20.0raw.patient.csv                        
 │   │   └── existing files (Su20.raw.*, archive/, markers/, other figures …) — do not modify, move or overwrite
 │   ├── AIDA25/                       same layout
 │   └── …                             other PBMC datasets, same layout
@@ -101,52 +97,7 @@ The shared pipeline code lives in one folder at the **datasets root**, `datasets
 
 Each `<dataset>.0raw.py` holds only its config and dataset-specific code, and calls the pipeline module for everything else. Adding a dataset = copy the script, rewrite the config and the dataset-specific blocks.
 
-```python
-import os, sys
-DATASETS_ROOT = "/home/ouyangjfc/home/yylim/datasets/"
-sys.path.append(DATASETS_ROOT + "pipeline/")
-import cellPipe as cp
-
-# ---- config (dataset-specific) ----
-datasetName = "Su20"
-dataset_dir = DATASETS_ROOT + "pbmc/" + datasetName + "/"
-OUT_DIR = dataset_dir + "0raw/"
-FIG_DIR = dataset_dir + "figures/"
-# QC cutoffs, inclusive. None = bound not applied. Pass 1: all None. Pass 2: fill in, rerun.
-QC = {"minCount": None, "maxCount": None, "minGene": None, "maxGene": None, "minPctMT": None, "maxPctMT": None}
-QC_SET = {k: v for k, v in QC.items() if v is not None} or None   # None = pass 1
-os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
-cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", datasetName + ".0raw", QC_SET)
-
-# ---- 1) Load data, 2) Sample metadata, 3) Cell metadata (dataset-specific) ----
-adata = ...          # read rawData files; build the 10 standard obs columns (+ celltype.author if published)
-adata = cp.drop_incomplete_samples(adata)
-
-# ---- 4) Raw counts + QC metrics (shared) ----
-adata = cp.ensure_raw_counts(adata)
-adata = cp.computeQC(adata)                          # full gene set, before gene filtering; symbol_col=... if needed
-
-# ---- 5) Gene QC ----
-...                  # dataset-specific source filters, symbols as index
-adata = cp.remove_unexpressed_genes(adata)
-adata = cp.dedup_genes(adata)
-
-# ---- 6) Cell QC (shared) ----
-cp.plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC_SET)
-if QC_SET is None:                                   # pass 1: log the QC metric distribution, then stop
-    q = adata.obs[["nCount", "nGene", "pctMT"]].quantile([0, 0.01, 0.05, 0.5, 0.95, 0.99, 1])
-    q.index = ["min", "p1", "p5", "median", "p95", "p99", "max"]
-    cp.log.info("QC metric distribution (use to choose cutoffs):\n" + q.round(1).to_string())
-    cp.log.info("Pass 1 done: check the QC histograms, fill in QC in the config and rerun for pass 2")
-    sys.exit(0)
-adata = cp.applyQC(adata, **QC_SET)                  # pass 2: filter cells
-cp.log_summary(adata, "After QC")
-
-# ---- 7) Save (shared) ----
-cp.check_raw_output(adata)
-cp.write_meta_csvs(adata, OUT_DIR + datasetName + ".0raw")
-adata.write_h5ad(OUT_DIR + datasetName + ".0raw.h5ad")
-```
+Use `pbmc/Su20/0raw/Su20.0raw.py` as the template: Config, User Input (`QC` dict, `DROP_SAMPLES`), then 1) Load data, 2) sample metadata, 3) cell metadata and batch (dataset-specific), 4) QC metrics, gene QC, histograms (`thresholds=QC`), `applyQC(adata, **QC)`, 5) save.
 
 The `markers/` folder inside each existing dataset folder stays as it is (old runs used it); new code imports `pbmcAnnot` from `pipeline/markers/`.
 
@@ -165,7 +116,7 @@ Because one module serves every dataset, a change to it affects all future runs.
 Config block at the top: `datasetName`, paths, and
 
 ```python
-QC = None   # 1st pass (explore). After review, e.g. {"maxPctMT": 10, "minCount": 1500}
+QC = {"minCount": 1500, "maxCount": None, "minGene": None, "maxGene": None, "minPctMT": None, "maxPctMT": 10}   # original AIDA25 cutoffs
 ```
 
 For validating against the existing AIDA25 run, the original cutoffs are `{"maxPctMT": 10, "minCount": 1500}`.
@@ -174,15 +125,14 @@ For validating against the existing AIDA25 run, the original cutoffs are `{"maxP
 2. **Step 1 metadata** — build obs exactly as the original's `patientMetaFull` (10 standard columns + `celltype.author` from `Annotation_Level3`, index = barcodes).
 3. **`ensure_raw_counts`**.
 4. **`computeQC(adata, symbol_col="feature_name")`** — on the **full gene set, before gene filtering**, so nCount/pctMT match the original exactly.
-5. **`plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC)`** on all loaded cells (no lines when `QC is None`).
+5. **`plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC)`** on all loaded cells, cutoffs drawn as lines.
 6. **Gene handling** (dataset-specific, CELLxGENE schema):
    - keep `feature_is_filtered == False`
    - `remove_unexpressed_genes`
    - set index to `feature_name`, rename column to `gene_symbol`
    - `dedup_genes(keep="first")` (AIDA25 has 6 duplicated symbols)
 7. **`drop_incomplete_samples`** (expected: none dropped for AIDA25).
-   - **If `QC is None`: exit here (the histogram PDF from step 5 is the 1st-pass output).**
-8. **`applyQC(**QC)`**.
+8. **`applyQC(adata, **QC)`**.
 9. **`check_raw_output`**.
 10. **`write_meta_csvs(adata, OUT_DIR + datasetName + ".0raw")`** → `AIDA25.0raw.sample.csv`, `AIDA25.0raw.patient.csv`.
 11. Save `OUT_DIR + "AIDA25.0raw.h5ad"`.
