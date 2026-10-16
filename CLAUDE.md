@@ -62,7 +62,7 @@ Missing = NaN, `"nan"`, empty, `"none"`, `"null"`. The placeholders `"NIL"`, `"n
 
 Cutoffs are chosen from the data, not guessed. The script runs twice; the only switch is the `QC` config value.
 
-- **1st pass, explore (`QC = None`)**: run steps 1–7 below. The only output is the histogram PDF `<dataset_dir>/figures/<dataset>.0raw.qc_histograms.pdf` (no cutoff lines) plus the log. Then log "Explore mode: set QC in config and rerun" and **exit without filtering or writing 0raw.h5ad / CSVs**.
+- **1st pass, explore (all `QC` values `None`)**: run steps 1–7 below. The only output is the histogram PDF `<dataset_dir>/figures/<dataset>.0raw.qc_histograms.pdf` (no cutoff lines) plus the log. Also logs the nCount/nGene/pctMT distribution (min, p1, p5, median, p95, p99, max). Then log "Pass 1 done" and **exit without filtering or writing 0raw.h5ad / CSVs**.
 - **the maintainer reviews** the histogram PDF and types the cutoffs into `QC`.
 - **2nd pass, apply (`QC` set)**: run all steps; the histogram PDF is regenerated (same path) with the cutoffs drawn as red dashed lines; `applyQC` → contract check → CSVs → `0raw.h5ad`.
 
@@ -112,29 +112,37 @@ datasetName = "Su20"
 dataset_dir = DATASETS_ROOT + "pbmc/" + datasetName + "/"
 OUT_DIR = dataset_dir + "0raw/"
 FIG_DIR = dataset_dir + "figures/"
-QC = None            # 1st pass; after review e.g. {"maxPctMT": 10, "minCount": 1500}
+# QC cutoffs, inclusive. None = bound not applied. Pass 1: all None. Pass 2: fill in, rerun.
+QC = {"minCount": None, "maxCount": None, "minGene": None, "maxGene": None, "maxPctMT": None}
+QC_SET = {k: v for k, v in QC.items() if v is not None} or None   # None = pass 1
 os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
-cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", datasetName + ".0raw", QC)
+cp.setup_logger(OUT_DIR + datasetName + ".0raw.pipeline_log.txt", datasetName + ".0raw", QC_SET)
 
-# ---- dataset-specific: load + Step 1 metadata ----
-adata = ...          # read rawData files; build the 10 standard obs columns + celltype.author
+# ---- 1. load + metadata (dataset-specific) ----
+adata = ...          # read rawData files; build the 10 standard obs columns (+ celltype.author if published)
 
-# ---- shared ----
+# ---- 2. raw counts + QC metrics (shared) ----
 adata = cp.ensure_raw_counts(adata)
-adata = cp.computeQC(adata)                          # symbol_col=... if symbols are not var_names
-cp.plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC)
+adata = cp.computeQC(adata)                          # full gene set, before gene filtering; symbol_col=... if needed
 
-# ---- dataset-specific: gene handling ----
+# ---- 3. gene handling (dataset-specific) ----
 ...                  # source filters, symbols as index
 adata = cp.remove_unexpressed_genes(adata)
 adata = cp.dedup_genes(adata)
-
-# ---- shared ----
 adata = cp.drop_incomplete_samples(adata)
-if QC is None:
-    cp.log.info("Pass 1 done: check the QC histograms, set QC in config and rerun for pass 2")
+
+# ---- 4. QC (shared) ----
+cp.plot_qc_histograms(adata, FIG_DIR + datasetName + ".0raw.qc_histograms.pdf", thresholds=QC_SET)
+if QC_SET is None:                                   # pass 1: log the QC metric distribution, then stop
+    q = adata.obs[["nCount", "nGene", "pctMT"]].quantile([0, 0.01, 0.05, 0.5, 0.95, 0.99, 1])
+    q.index = ["min", "p1", "p5", "median", "p95", "p99", "max"]
+    cp.log.info("QC metric distribution (use to choose cutoffs):\n" + q.round(1).to_string())
+    cp.log.info("Pass 1 done: check the QC histograms, fill in QC in the config and rerun for pass 2")
     sys.exit(0)
-adata = cp.applyQC(adata, **QC)
+adata = cp.applyQC(adata, **QC_SET)                  # pass 2: filter cells
+cp.log_summary(adata, "After QC")
+
+# ---- 5. save (shared) ----
 cp.check_raw_output(adata)
 cp.write_meta_csvs(adata, OUT_DIR + datasetName + ".0raw")
 adata.write_h5ad(OUT_DIR + datasetName + ".0raw.h5ad")
