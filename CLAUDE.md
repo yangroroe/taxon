@@ -62,10 +62,10 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 
 ## pseudobulk.py: one script, after annot
 
-`pbmc/<dataset>/pseudobulk/<dataset>.pseudobulk.py` reads the final `<dataset>.annot.h5ad` and, for annotL1 and annotL2:
-- `pseudobulk(adata, groupKey, sampleKey, minCells)`: sums raw counts per sample x cell type (drops groups < minCells) -> `<dataset>.pseudobulk.L1/L2.h5ad` (X = summed counts, layers logcpm, obs = sample metadata + celltype + nCells)
-- `pseudobulk_pca(pb)`: CPM + log1p, top 2,000 variable genes, PCA
-- figures in `pseudobulk/figures/`: `plot_pseudobulk_ncells` (.ncells.png), `plot_pseudobulk_pca` (.pca.png), `plot_pseudobulk_pca_per_celltype` (.pca_per_celltype.png)
+`pbmc/<dataset>/pseudobulk/<dataset>.pseudobulk.py` reads the final `<dataset>.annot.h5ad`:
+- `pseudobulk(adata, groupKey="patient", minCells)`: sums raw counts over all cells of each patient -> `<dataset>.pseudobulk.h5ad` (X = summed counts, layers logcpm, obs = patient metadata + nCells; metadata that varies within a patient keeps the first sample's value, logged)
+- `pseudobulk_umap(pb)`: CPM + log1p, top 2,000 variable genes, scale, PCA, neighbours, UMAP
+- `plot_pseudobulk_umap` -> `pseudobulk/figures/<dataset>.pseudobulk.umap.png` (numeric columns such as age on a colour scale)
 
 ## Output contract for `<dataset>.0raw.h5ad`
 
