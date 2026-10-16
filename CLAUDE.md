@@ -63,7 +63,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 ## pseudobulk.py: one script, after annot
 
 `pbmc/<dataset>/pseudobulk/<dataset>.pseudobulk.py` reads the final `<dataset>.annot.h5ad`:
-- `pseudobulk(adata, groupKey="patient", minCells)`: sums raw counts over all cells of each patient -> `<dataset>.pseudobulk.h5ad` (X = summed counts, layers logcpm, obs = patient metadata + nCells; metadata that varies within a patient keeps the first sample's value, logged)
+- `pseudobulk(adata, groupKey="patient", minCells)`: sums raw counts over all cells of each patient -> `<dataset>.pseudobulk.h5ad` (X = summed counts, layers logcpm, obs = patient metadata + nCells; metadata that varies within a patient keeps the first sample's value, logged; timepoint lists all, e.g. T1+T2)
 - `pseudobulk_umap(pb)`: CPM + log1p, top 2,000 variable genes, scale, PCA, neighbours, UMAP
 - `plot_pseudobulk_umap` -> `pseudobulk/figures/<dataset>.pseudobulk.umap.png` (numeric columns such as age on a colour scale)
 

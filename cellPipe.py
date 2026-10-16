@@ -948,10 +948,11 @@ def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", 
 
 
 # ==================================================== PART 4: pseudobulk (xxx.pseudobulk.py) ==================================================== #
-def pseudobulk(adata, groupKey="patient", minCells=10, meta=META_STD):
+def pseudobulk(adata, groupKey="patient", minCells=10, meta=META_STD, joinCols=("timepoint",)):
     """Sum raw counts (X) over all cells of each groupKey value (e.g. one profile per patient).
     obs = metadata columns from `meta`: a column constant within a group keeps that value; one that varies
     (e.g. subtype over two timepoints) keeps the value of the group's first sample and is logged; + nCells.
+    Columns in joinCols instead list all values of the group, e.g. timepoint 'T1+T2'.
     Groups with fewer than minCells cells are dropped (logged)."""
     import scipy.sparse as sp
     codes, uniq = pd.factorize(adata.obs[groupKey].astype(str))
@@ -963,6 +964,9 @@ def pseudobulk(adata, groupKey="patient", minCells=10, meta=META_STD):
     obs = o.groupby("_g").first().loc[np.arange(len(uniq))]
     varies = {c: int((o.groupby("_g")[c].nunique() > 1).sum()) for c in cols}
     varies = {c: n for c, n in varies.items() if n}
+    for c in joinCols:
+        if c in obs.columns:
+            obs[c] = o.groupby("_g")[c].agg(lambda v: "+".join(sorted(v.unique()))).loc[obs.index].values
     if varies:
         log.info(f"[pseudobulk] columns varying within a {groupKey} (first sample's value kept): {varies}")
     obs.insert(0, groupKey, list(uniq))
