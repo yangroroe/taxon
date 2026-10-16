@@ -1016,7 +1016,7 @@ def plot_pseudobulk_pca_per_celltype(pb, path, groupKey, color, minSamples=10, n
         ax.set_xlabel(f"PC1 ({vr[0] * 100:.1f}%)"); ax.set_ylabel(f"PC2 ({vr[1] * 100:.1f}%)")
     for ax in axes.ravel()[len(types):]:
         ax.axis("off")
-    fig.suptitle(f"Pseudobulk PCA per {groupKey}, coloured by {color}", fontsize=18, fontweight="bold")
+    fig.suptitle(f"Pseudobulk PCA per {groupKey}, coloured by {color}", fontsize=18, fontweight="bold", y=1.01)
     plt.tight_layout(); plt.savefig(path, dpi=110, bbox_inches="tight"); plt.close(fig)
     log.info(f"[plot_pseudobulk_pca_per_celltype] Saved {path}")
 
