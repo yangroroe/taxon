@@ -7,7 +7,7 @@ Raw step (xxx.0raw.py) uses:
     check_raw_output, write_meta_csvs
 
 Annotation step (xxx.annot.py) uses:
-    applyQC, umapHarmony, clustNmarkers, write_claude_template, annotateClust
+    applyQC, umapHarmony, clustNmarkers, plot_integration, write_claude_template, annotateClust
 
 Embedding building blocks (used by umapHarmony):
     keep_author_embeddings, check_batch, normalise_log, hvg_pca, run_umap,
@@ -68,15 +68,15 @@ def pipeline_version():
         return "unversioned"
 
 
-def setup_logger(log_path, name=None):
-    """Log to file and stdout. The file is overwritten on each run, so it always describes
-    the latest run. First line: name and cellPipe version, e.g. 'Su20.0raw | cellPipe 516855b'.
-    Returns the root logger."""
+def setup_logger(log_path=None, name=None):
+    """Log to stdout and, if log_path is given, to that file (overwritten on each run, so it
+    always describes the latest run). First line: name and cellPipe version, e.g.
+    'Su20.0raw | cellPipe 516855b'. Returns the root logger."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=[logging.FileHandler(log_path, mode="w"), logging.StreamHandler()],
+        handlers=([logging.FileHandler(log_path, mode="w")] if log_path else []) + [logging.StreamHandler()],
         force=True,
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
@@ -493,6 +493,28 @@ def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbo
         del adata.layers["lognorm"]
         log.info("[embedHarmony] layers['lognorm'] dropped (keep_lognorm=False)")
     return adata
+
+
+def plot_integration(adata, png_path, clusterKey, batchKey="batch"):
+    """Integration check after clustering, one row: unintegrated UMAP by batch | Harmony UMAP by
+    batch | Harmony UMAP by cluster (labels on the clusters). Title gives the number of batches."""
+    n_batch = adata.obs[batchKey].nunique()
+    plot = adata.copy() if any(not isinstance(adata.obs[c].dtype, pd.CategoricalDtype) for c in [batchKey, clusterKey]) else adata
+    for c in [batchKey, clusterKey]:
+        plot.obs[c] = plot.obs[c].astype(str).astype("category")
+    size = max(3, 120000 / plot.n_obs)
+    panels = [("X_umap", batchKey, f"Unintegrated: {batchKey} ({n_batch} batches)", "right margin"),
+              ("X_umap_harmony", batchKey, f"Integrated (Harmony on {batchKey}): {batchKey}", "right margin"),
+              ("X_umap_harmony", clusterKey, f"Integrated: {clusterKey} ({plot.obs[clusterKey].nunique()} clusters)", "on data")]
+    fig, axes = plt.subplots(1, 3, figsize=(36, 10))
+    for ax, (basis, c, title, legend) in zip(axes, panels):
+        sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=size,
+                        legend_loc=legend, legend_fontsize=9, title=title)
+    fig.suptitle(f"Integration: Harmony on '{batchKey}' ({n_batch} batches) | {plot.n_obs:,} cells", fontsize=20, y=1.03)
+    plt.tight_layout()
+    plt.savefig(png_path, dpi=100, bbox_inches="tight")
+    plt.close(fig)
+    log.info(f"[plot_integration] Saved {png_path}")
 
 
 def plot_embeddings(adata, png_path, colors=None, point_size=None):
