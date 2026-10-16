@@ -1000,8 +1000,21 @@ def pseudobulk_umap(pb, nHVG=2000, nPCs=20, nNeighbors=15, seed=0):
     return pb
 
 
-def plot_pseudobulk_umap(pb, path, colors, title, ncol=3):
-    """UMAP of the pseudobulk profiles (one dot per profile), one square panel per obs column."""
+def who_colors(order=("WHO-1", "WHO-12", "WHO-2", "WHO-3", "WHO-4", "WHO-5", "WHO-6", "WHO-7")):
+    """WHO score -> colour on a Spectral gradient (mild blue -> severe red), as in cellPRISM.
+    WHO-1 and WHO-12 share a colour; Healthy grey."""
+    import matplotlib.colors as mcolors
+    steps = list(dict.fromkeys("WHO-1" if g == "WHO-12" else g for g in order))
+    cmap = plt.get_cmap("Spectral_r")(np.linspace(0.05, 0.95, len(steps)))
+    col = {g: mcolors.to_hex(c) for g, c in zip(steps, cmap)}
+    col = {g: col["WHO-1" if g == "WHO-12" else g] for g in order}
+    col["Healthy"] = "#B0B0B0"
+    return col
+
+
+def plot_pseudobulk_umap(pb, path, colors, title, ncol=3, palettes=None):
+    """UMAP of the pseudobulk profiles (one dot per profile), one square panel per obs column.
+    palettes: {obs column: {value: colour}}, e.g. {"subtype": who_colors()}."""
     nrow = -(-len(colors) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(8 * ncol, 6.5 * nrow), squeeze=False)
     pb = pb.copy()
@@ -1010,8 +1023,13 @@ def plot_pseudobulk_umap(pb, path, colors, title, ncol=3):
         if num.notna().mean() > 0.8 and num.nunique() > 10:
             pb.obs[c] = num.values
     for ax, c in zip(axes.ravel(), colors):
+        pal = (palettes or {}).get(c)
+        if pal:                             # order categories as in the palette
+            cats = [v for v in pal if v in set(pb.obs[c].astype(str))]
+            cats += sorted(set(pb.obs[c].astype(str)) - set(cats))
+            pb.obs[c] = pd.Categorical(pb.obs[c].astype(str), categories=cats)
         sc.pl.embedding(pb, basis="X_umap", color=c, ax=ax, show=False, size=120, frameon=False,
-                        legend_loc="right margin", legend_fontsize=10, title=c)
+                        legend_loc="right margin", legend_fontsize=10, title=c, palette=pal)
         ax.set_box_aspect(1)
     for ax in axes.ravel()[len(colors):]:
         ax.axis("off")
