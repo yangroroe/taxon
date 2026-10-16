@@ -45,6 +45,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | `write_meta_csvs(adata, prefix)` | `<prefix>.sample.csv` + `<prefix>.patient.csv` from final cells |
 | `umapHarmony(adata, batchKey, nPCs, pltUMAP)` | annot step 5: normalise + log1p (layers['lognorm'], X stays raw) → 2,000 HVG → PCA → unintegrated UMAP and Harmony UMAP on `batch` |
 | `clustNmarkers(adata, res, pltUMAP, pltDotplot, csvMarkers, csvAgent)` | annot step 6: Leiden (`clustR{res}`) on the Harmony graph, top markers per cluster, agent table for the Claude annotation |
+| `subclustNmarkers(adata, clusterKey, subclusters, key_added, pltDotplot, csvMarkers, csvAgent)` | annot step 6b: re-cluster chosen parents (`{cluster: resolution}`) on their own Harmony PCs; labels `<parent>.<n>` in `clustR3sub`; markers vs sibling subclusters, agent table, dotplot. Used to split mixed clusters (MAIT, memB, Treg, gdT, cDC1, ILC) |
 | `write_claude_template(adata, path, clusterKey)` | empty `claude.csv`, one row per cluster: cluster, celltype, L1, confidence, flag, evidence |
 | `annotateClust(adata, oupCLAUDE, discardCells, clusterKey, pltPrefix)` | annot steps 7–9: adds annotL2, annotL1, annotConf, annotFlag and `qc_std` (False = lowQual/doublet); `discardCells=True` removes the qc_std False cells; figures 1–3 |
 
