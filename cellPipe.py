@@ -6,6 +6,13 @@ Raw step (xxx.0raw.py) uses:
     remove_unexpressed_genes, dedup_genes, drop_incomplete_samples, applyQC,
     check_raw_output, write_meta_csvs
 
+Annotation step (xxx.annot.py) uses:
+    applyQC, umapHarmony, clustNmarkers, write_claude_template, annotateClust
+
+Embedding building blocks (used by umapHarmony):
+    keep_author_embeddings, check_batch, normalise_log, hvg_pca, run_umap,
+    run_harmony, embedHarmony, plot_embeddings
+
 Contract guaranteed by check_raw_output() for xxx.0raw.h5ad (consumed by xxx.annot.py):
     - X holds raw (integer-valued, non-negative) counts
     - var_names are unique gene symbols
@@ -61,7 +68,7 @@ def pipeline_version():
         return "unversioned"
 
 
-def setup_logger(log_path, name):
+def setup_logger(log_path, name=None):
     """Log to file and stdout. The file is overwritten on each run, so it always describes
     the latest run. First line: name and cellPipe version, e.g. 'Su20.0raw | cellPipe 516855b'.
     Returns the root logger."""
@@ -74,7 +81,7 @@ def setup_logger(log_path, name):
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
     logger = logging.getLogger()
-    logger.info(f"{name} | cellPipe {pipeline_version()}")
+    logger.info(f"{name + ' | ' if name else ''}cellPipe {pipeline_version()}")
     return logger
 
 
@@ -169,49 +176,6 @@ QC_HISTS = [
     ("nCount", "Total counts per cell",             "UMI count per cell"),
 ]
 
-
-def plot_qc_histograms(adata, pdf_path, thresholds=None):
-    """QC histogram PDF used to choose and check cutoffs.
-    Pages: one linear histogram per QC metric, then nCount and nGene again on a
-    log x-axis (the low tail being cut is easier to see).
-    thresholds: QC dict as passed to applyQC (None values = not applied); cutoffs are
-    drawn as dashed red lines, labelled with the cutoff and the cells it removes on its
-    own. Pages without a cutoff say "No cutoff applied"."""
-    thresholds = thresholds or {}
-    cutoff_names = {"pctMT": ["minPctMT", "maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
-    pages = [(col, xlabel, title, False) for col, xlabel, title in QC_HISTS]
-    pages += [("nCount", "Total counts per cell (log scale)", "UMI count per cell (log scale)", True),
-              ("nGene", "Number of genes detected per cell (log scale)", "Genes detected per cell (log scale)", True)]
-    with PdfPages(pdf_path) as pdf:
-        for col, xlabel, title, logx in pages:
-            plt.figure()
-            if logx:
-                sns.histplot(x=adata.obs[col].clip(lower=1), bins=100, log_scale=True)
-            else:
-                sns.histplot(data=adata.obs, x=col, bins=50, kde=False)
-            drawn = False
-            for name in cutoff_names.get(col, []):
-                v = thresholds.get(name)
-                if v is None:
-                    continue
-                n_removed = int((~QC_RULES[name](adata.obs, v)).sum())
-                plt.axvline(v, color="red", linestyle="--", linewidth=1,
-                            label=f"{name} = {v:g} ({n_removed:,} cells removed)")
-                drawn = True
-            if drawn:
-                plt.legend(loc="upper right", fontsize=9)
-            else:
-                plt.text(0.98, 0.97, "No cutoff applied", transform=plt.gca().transAxes, ha="right", va="top",
-                         fontsize=9, color="dimgray",
-                         bbox=dict(boxstyle="round", facecolor="white", edgecolor="lightgray", alpha=0.9))
-            plt.xlabel(xlabel)
-            plt.ylabel("Number of cells")
-            plt.title(title)
-            pdf.savefig()
-            plt.close()
-    log.info(f"Saved {pdf_path.rsplit('/', 1)[-1]}")
-
-
 # cutoff name -> rule returning the cells that PASS (inclusive); order = order applied
 QC_RULES = {
     "minPctMT": lambda o, v: o["pctMT"] >= v,
@@ -221,15 +185,100 @@ QC_RULES = {
     "minGene":  lambda o, v: o["nGene"] >= v,
     "maxGene":  lambda o, v: o["nGene"] <= v,
 }
+# annotation-step names accepted as aliases (nUMI1 = min UMI, nUMI2 = max UMI, nGene = min genes,
+# nGene2 = max genes, pctMT = max % mitochondrial)
+QC_ALIASES = {"nUMI1": "minCount", "nUMI2": "maxCount", "nGene": "minGene",
+              "nGene2": "maxGene", "pctMT": "maxPctMT"}
+
+
+def _qc_cutoffs(thresholds):
+    """QC dict -> {standard name: value} for the cutoffs that are set (None values dropped).
+    Accepts the aliases in QC_ALIASES; raises on unknown names."""
+    out = {}
+    for k, v in (thresholds or {}).items():
+        k = QC_ALIASES.get(k, k)
+        if k not in QC_RULES:
+            raise KeyError(f"Unknown QC cutoff '{k}'; use one of {list(QC_RULES)} (or {list(QC_ALIASES)})")
+        if v is not None:
+            out[k] = v
+    return out
+
+
+def plot_qc_histograms(adata, path, thresholds=None):
+    """QC histograms: pctMT, pctRB, pctHB, nGene, nCount, plus nCount and nGene on a log x-axis.
+    thresholds: QC dict as passed to applyQC (None values = not applied); cutoffs are drawn as
+    dashed red lines, labelled with the cutoff and the cells it removes on its own. Panels
+    without a cutoff say "No cutoff applied".
+    path ending in .pdf -> one page per histogram; any other extension (.png) -> one grid figure."""
+    t = _qc_cutoffs(thresholds)
+    cutoff_names = {"pctMT": ["minPctMT", "maxPctMT"], "nGene": ["minGene", "maxGene"], "nCount": ["minCount", "maxCount"]}
+    panels = [(col, xlabel, title, False) for col, xlabel, title in QC_HISTS]
+    panels += [("nCount", "Total counts per cell (log scale)", "UMI count per cell (log scale)", True),
+               ("nGene", "Number of genes detected per cell (log scale)", "Genes detected per cell (log scale)", True)]
+
+    def draw(ax, col, xlabel, title, logx):
+        if logx:
+            sns.histplot(x=adata.obs[col].clip(lower=1), bins=100, log_scale=True, ax=ax)
+        else:
+            sns.histplot(x=adata.obs[col], bins=50, ax=ax)
+        drawn = False
+        for name in cutoff_names.get(col, []):
+            if name not in t:
+                continue
+            n_removed = int((~QC_RULES[name](adata.obs, t[name])).sum())
+            ax.axvline(t[name], color="red", linestyle="--", linewidth=1,
+                       label=f"{name} = {t[name]:g} ({n_removed:,} cells removed)")
+            drawn = True
+        if drawn:
+            ax.legend(loc="upper right", fontsize=9)
+        else:
+            ax.text(0.98, 0.97, "No cutoff applied", transform=ax.transAxes, ha="right", va="top",
+                    fontsize=9, color="dimgray",
+                    bbox=dict(boxstyle="round", facecolor="white", edgecolor="lightgray", alpha=0.9))
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("Number of cells")
+        ax.set_title(title)
+
+    if str(path).lower().endswith(".pdf"):
+        with PdfPages(path) as pdf:
+            for p in panels:
+                fig, ax = plt.subplots()
+                draw(ax, *p)
+                pdf.savefig(fig)
+                plt.close(fig)
+    else:
+        fig, axes = plt.subplots(2, 4, figsize=(22, 9))
+        for ax, p in zip(axes.ravel(), panels):
+            draw(ax, *p)
+        axes.ravel()[-1].axis("off")
+        fig.suptitle(f"QC metrics, {adata.n_obs:,} cells", fontsize=14)
+        plt.tight_layout()
+        plt.savefig(path, dpi=120, bbox_inches="tight")
+        plt.close(fig)
+    log.info(f"Saved {str(path).rsplit('/', 1)[-1]}")
 
 
 def applyQC(adata, minCount=None, maxCount=None, minGene=None, maxGene=None,
-            minPctMT=None, maxPctMT=None, keep_barcodes=None):
-    """Apply cell QC cutoffs (inclusive) one at a time, logging each cutoff and the
-    cells remaining after it. None = cutoff not applied.
-    keep_barcodes: optional extra dataset-specific filter (e.g. outlier removal)."""
+            minPctMT=None, maxPctMT=None, keep_barcodes=None, applyQC=True, pltHist=None, **aliases):
+    """Apply cell QC cutoffs (inclusive) one at a time, logging each cutoff and the cells
+    remaining after it. None = cutoff not applied. Aliases nUMI1, nUMI2, nGene, nGene2, pctMT
+    (annotation-step names) are accepted.
+    Computes nGene/nCount/pctMT/pctRB/pctHB first if they are not in obs.
+    keep_barcodes: optional extra dataset-specific filter (e.g. outlier removal).
+    applyQC=False: metrics (and histograms) only, no cells removed.
+    pltHist: histogram file (.pdf pages or .png grid) with the cutoffs drawn."""
     values = {"minPctMT": minPctMT, "maxPctMT": maxPctMT, "minCount": minCount, "maxCount": maxCount,
               "minGene": minGene, "maxGene": maxGene}
+    values.update(_qc_cutoffs(aliases))
+    metrics = list(QC_RENAME.values())
+    if any(m not in adata.obs.columns for m in metrics):
+        log.info("QC metrics missing from obs: computing them")
+        adata = computeQC(adata, obs_keep=[c for c in adata.obs.columns if c not in metrics])
+    if pltHist:
+        plot_qc_histograms(adata, pltHist, thresholds=values)
+    if not applyQC:
+        log.info(f"QC: applyQC=False, metrics only, all {adata.n_obs:,} cells kept")
+        return adata
     keep = pd.Series(True, index=adata.obs_names)
     if all(v is None for v in values.values()) and keep_barcodes is None:
         log.info("QC: no cutoffs set, all cells kept")
@@ -313,3 +362,447 @@ def check_raw_output(adata, cols=META_STD):
     if problems:
         raise ValueError("[check_raw_output] 0raw contract violated: " + "; ".join(problems))
     log.info("Output contract: OK")
+
+
+# ==================================================== PART 2: embedding + integration ==================================================== #
+# Follows Step 5 of the original pipeline: normalise_total(1e4) -> log1p -> 2,000 HVG -> PCA (no scaling)
+# -> unintegrated neighbours/UMAP and Harmony neighbours/UMAP on `batch`. Stops before clustering/annotation.
+# Differences from the original, by design:
+#   - X keeps raw counts; log-normalised values go to layers["lognorm"] (fixes dotplots drawn from raw counts)
+#   - no full-object copy for the unintegrated UMAP (memory on >1M cells)
+#   - the Harmony neighbour graph is kept in obsp so part 3 can cluster without recomputing it
+#   - only QC-passed cells are present, so no NaN backfilling is needed
+
+def keep_author_embeddings(adata):
+    """Rename author-provided X_pca / X_umap to X_pca_author / X_umap_author before ours overwrite them."""
+    for key in ["X_pca", "X_umap"]:
+        if key in adata.obsm:
+            new = key + "_author"
+            adata.obsm[new] = adata.obsm.pop(key)
+            log.info(f"[keep_author_embeddings] Author embedding {key} kept as {new}")
+    if not any(k.endswith("_author") for k in adata.obsm):
+        log.info("[keep_author_embeddings] No author PCA/UMAP found")
+    return adata
+
+
+def check_batch(adata, batch_key):
+    """Batch column must exist with no missing values. Returns the number of batches."""
+    if batch_key not in adata.obs.columns:
+        raise KeyError(f"[check_batch] obs has no column '{batch_key}'")
+    vals = adata.obs[batch_key].astype(str).str.strip().str.lower()
+    n_missing = int(vals.isin(MISSING_VALUES).sum())
+    if n_missing:
+        raise ValueError(f"[check_batch] {n_missing:,} cells have a missing '{batch_key}'")
+    counts = adata.obs[batch_key].value_counts()
+    log.info(f"[check_batch] {len(counts)} batches in '{batch_key}' "
+             f"(cells per batch: min {counts.min():,}, median {int(counts.median()):,}, max {counts.max():,})")
+    return len(counts)
+
+
+def normalise_log(adata, target_sum=1e4, layer="lognorm"):
+    """normalize_total(target_sum) + log1p into adata.layers[layer]; X keeps raw counts."""
+    X = sc.pp.normalize_total(adata, target_sum=target_sum, inplace=False)["X"]
+    X = X.log1p() if sp.issparse(X) else np.log1p(X)
+    adata.layers[layer] = X
+    log.info(f"[normalise_log] normalize_total({target_sum:g}) + log1p -> layers['{layer}']")
+    return adata
+
+
+def hvg_pca(adata, n_top_genes=2000, n_pcs=50, layer="lognorm", hvg_batch_key=None, seed=0):
+    """HVGs on the log-normalised layer, then PCA (no scaling) on those genes -> obsm['X_pca'].
+    Defaults match the original (seurat flavour, 2,000 genes, 50 PCs). hvg_batch_key=None
+    as in the original; set it to select HVGs per batch."""
+    sc.pp.highly_variable_genes(adata, layer=layer, n_top_genes=n_top_genes,
+                                batch_key=hvg_batch_key)
+    hvg = adata.var["highly_variable"].values
+    sub = sc.AnnData(adata.layers[layer][:, hvg])
+    sc.pp.pca(sub, n_comps=n_pcs, random_state=seed)
+    adata.obsm["X_pca"] = sub.obsm["X_pca"]
+    adata.uns["pca"] = sub.uns["pca"]
+    loadings = np.zeros((adata.n_vars, n_pcs))
+    loadings[hvg] = sub.varm["PCs"]
+    adata.varm["PCs"] = loadings
+    var_ratio = sub.uns["pca"]["variance_ratio"]
+    log.info(f"[hvg_pca] {int(hvg.sum()):,} HVGs -> {n_pcs} PCs "
+             f"(variance explained: PC1 {var_ratio[0]:.1%}, all {var_ratio.sum():.1%})")
+    return adata
+
+
+def run_umap(adata, use_rep, umap_key, neighbors_key=None, n_neighbors=15, seed=42, keep_graph=True):
+    """Neighbours on use_rep, then UMAP stored in obsm[umap_key].
+    neighbors_key=None stores the graph under the default key (used by later clustering)."""
+    sc.pp.neighbors(adata, use_rep=use_rep, n_neighbors=n_neighbors, random_state=seed,
+                    key_added=neighbors_key)
+    stash = adata.obsm.pop("X_umap", None) if umap_key != "X_umap" else None   # sc.tl.umap always writes X_umap
+    sc.tl.umap(adata, random_state=seed, neighbors_key=neighbors_key or "neighbors")
+    adata.obsm[umap_key] = adata.obsm.pop("X_umap")
+    if stash is not None:
+        adata.obsm["X_umap"] = stash
+    if not keep_graph:
+        k = neighbors_key or "neighbors"
+        p = "" if neighbors_key is None else neighbors_key + "_"
+        for key in [p + "connectivities", p + "distances"]:
+            adata.obsp.pop(key, None)
+        adata.uns.pop(k, None)
+    log.info(f"[run_umap] {use_rep} -> neighbours (k={n_neighbors}) -> obsm['{umap_key}']"
+             + ("" if keep_graph else " (graph discarded)"))
+    return adata
+
+
+def run_harmony(adata, batch_key, use_rep="X_pca", key_added="X_pca_harmony", seed=0):
+    """harmonypy on obsm[use_rep] by batch_key -> obsm[key_added] (cells x PCs)."""
+    import harmonypy as hm
+    ho = hm.run_harmony(adata.obsm[use_rep], adata.obs, batch_key, random_state=seed)
+    Z = np.asarray(ho.Z_corr)
+    if Z.shape[0] != adata.n_obs:          # older harmonypy returns PCs x cells
+        Z = Z.T
+    adata.obsm[key_added] = Z
+    log.info(f"[run_harmony] obsm['{use_rep}'] corrected by '{batch_key}' -> obsm['{key_added}']")
+    return adata
+
+
+def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbors=15,
+                 hvg_batch_key=None, keep_lognorm=True):
+    """Part 2 in one call. Produces:
+        layers['lognorm']   log-normalised values (dropped if keep_lognorm=False)
+        obsm['X_pca'], obsm['X_umap']                  unintegrated
+        obsm['X_pca_harmony'], obsm['X_umap_harmony']  Harmony-integrated
+        obsm['X_pca_author'], obsm['X_umap_author']    if the authors provided them
+        obsp connectivities/distances                  Harmony kNN graph, for clustering in part 3
+    With a single batch, Harmony is skipped and the harmony keys hold the unintegrated embeddings."""
+    log_summary(adata, "[embedHarmony] Input")
+    adata = keep_author_embeddings(adata)
+    n_batches = check_batch(adata, batch_key)
+    adata = normalise_log(adata)
+    adata = hvg_pca(adata, n_top_genes=n_top_genes, n_pcs=n_pcs, hvg_batch_key=hvg_batch_key)
+
+    adata = run_umap(adata, "X_pca", "X_umap", neighbors_key="unintegrated",
+                     n_neighbors=n_neighbors, keep_graph=False)
+    if n_batches > 1:
+        adata = run_harmony(adata, batch_key)
+    else:
+        log.info("[embedHarmony] WARNING: only 1 batch; Harmony skipped, X_pca_harmony = X_pca")
+        adata.obsm["X_pca_harmony"] = adata.obsm["X_pca"].copy()
+    adata = run_umap(adata, "X_pca_harmony", "X_umap_harmony", n_neighbors=n_neighbors)
+
+    adata.uns["cellPipe_embed"] = {"batch_key": batch_key, "n_batches": n_batches,
+                                   "n_top_genes": n_top_genes, "n_pcs": n_pcs,
+                                   "n_neighbors": n_neighbors, "harmony": n_batches > 1,
+                                   "version": pipeline_version()}
+    if not keep_lognorm:
+        del adata.layers["lognorm"]
+        log.info("[embedHarmony] layers['lognorm'] dropped (keep_lognorm=False)")
+    return adata
+
+
+def plot_embeddings(adata, png_path, colors=None, point_size=None):
+    """Integration check: rows = unintegrated / Harmony UMAP, columns = obs columns in `colors`.
+    Default colors: batch, then celltype.author if present, then the first of
+    ethnicity / timepoint / sex with more than one value."""
+    if colors is None:
+        colors = ["batch"]
+        if "celltype.author" in adata.obs.columns and adata.obs["celltype.author"].nunique() > 1:
+            colors.append("celltype.author")
+        for c in ["ethnicity", "timepoint", "sex"]:
+            if c in adata.obs.columns and adata.obs[c].nunique() > 1:
+                colors.append(c)
+                break
+    colors = [c for c in colors if c in adata.obs.columns]
+    bases = [("X_umap", "Unintegrated"), ("X_umap_harmony", "Harmony")]
+    plot = adata.copy() if any(not isinstance(adata.obs[c].dtype, pd.CategoricalDtype) for c in colors) else adata
+    for c in colors:
+        if not isinstance(plot.obs[c].dtype, pd.CategoricalDtype):
+            plot.obs[c] = plot.obs[c].astype(str).astype("category")
+    size = point_size or max(0.5, 120000 / max(plot.n_obs, 1))
+    fig, axes = plt.subplots(len(bases), len(colors), figsize=(9 * len(colors), 8 * len(bases)), squeeze=False)
+    for i, (basis, label) in enumerate(bases):
+        for j, c in enumerate(colors):
+            ax = axes[i, j]
+            many = plot.obs[c].nunique() > 40
+            sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, size=size,
+                            legend_loc="none" if many else "right margin", frameon=False)
+            ax.set_title(f"{label}: {c}" + (" (legend hidden, >40 groups)" if many else ""))
+    fig.suptitle(f"n cells: {plot.n_obs:,}", fontsize=16)
+    plt.tight_layout()
+    plt.savefig(png_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    log.info(f"[plot_embeddings] Saved {png_path}")
+
+
+# ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
+# Canonical PBMC marker panel, from the original pipeline's dotplot list (also used for csvAgent).
+PBMC_MARKERS = {
+    "B":     ["CD79A", "CD19", "TCL1A", "IL4R", "CD27", "TNFRSF13B", "TNFRSF17", "MZB1"],
+    "NK":    ["KLRD1", "KLRF1", "NCAM1", "XCL1", "FCGR3A", "FCER1G", "KLRC2", "PRDM1", "IL7R", "KIT"],
+    "CD4T":  ["CD3D", "CD3E", "CD4", "CD27", "CCR7", "SELL", "CCR6", "FAS", "GZMK", "FOXP3", "IL2RA"],
+    "CD8T":  ["CD8A", "CD8B", "GZMB", "GZMH", "SLC4A10", "TRAV1-2", "FXYD2", "PTPN3", "TRDV2", "TRGV9"],
+    "DC":    ["CD68", "IRF7", "LILRA4", "IL3RA", "CLEC9A", "XCR1", "CD1C", "CLEC10A"],
+    "Mono":  ["CD14", "S100A8", "FCGR3A", "LST1", "WNT5A", "C1QA", "MPO", "CEACAM8"],
+    "Other": ["CD34", "SPINK2", "PPBP", "PF4", "HBB", "MKI67", "MALAT1", "NEAT1", "MT-CO2"],
+}
+
+# Columns of the annotation file returned by the Claude step (one row per cluster).
+CLAUDE_COLUMNS = ["cluster", "celltype", "L1", "confidence", "flag", "evidence"]
+CLAUDE_FLAGS = {"", "none", "lowqual", "recluster"}
+DISCARD_LABELS = {"lowqual", "doublet"}
+
+
+def _marker_list(adata, markers=None):
+    """Flatten a marker dict/list, drop duplicates and genes absent from var (logged)."""
+    markers = PBMC_MARKERS if markers is None else markers
+    flat = [g for v in (markers.values() if isinstance(markers, dict) else [markers]) for g in v]
+    flat = list(dict.fromkeys(flat))
+    present = [g for g in flat if g in adata.var_names]
+    dropped = [g for g in flat if g not in adata.var_names]
+    if dropped:
+        log.info(f"[markers] {len(dropped)} panel genes not in data: {dropped}")
+    return present
+
+
+def _add_centroid_labels(ax, coords, labels, fontsize=10):
+    for lab in pd.unique(labels):
+        m = (labels == lab)
+        ax.text(coords[m, 0].mean(), coords[m, 1].mean(), str(lab), fontsize=fontsize,
+                fontweight="bold", ha="center", va="center",
+                bbox=dict(boxstyle="round,pad=0.1", fc="white", alpha=0.6, ec="none"))
+
+
+def _embedding_panel(ax, adata, basis, color, title, labels_on=True):
+    obs_col = adata.obs[color]
+    if not isinstance(obs_col.dtype, pd.CategoricalDtype):
+        adata.obs[color] = obs_col.astype(str).astype("category")
+    many = adata.obs[color].nunique() > 40
+    sc.pl.embedding(adata, basis=basis, color=color, ax=ax, show=False, frameon=False,
+                    size=max(0.5, 120000 / max(adata.n_obs, 1)), sort_order=False,
+                    legend_loc="none" if many else "right margin")
+    if labels_on:
+        _add_centroid_labels(ax, adata.obsm[basis], adata.obs[color].astype(str).values)
+    ax.set_title(title)
+
+
+def umapHarmony(adata, batchKey="batch", nPCs=50, pltUMAP=None, nHVG=2000, keep_lognorm=True):
+    """Step 5: normalise (1e4) + log1p -> HVG -> PCA (no scaling) -> unintegrated UMAP and
+    Harmony on batchKey -> integrated UMAP. Always integrates (one batch: Harmony skipped with a warning).
+    Author X_pca / X_umap are kept as X_pca_author / X_umap_author.
+    X keeps raw counts; log-normalised values in layers['lognorm'].
+    pltUMAP: unintegrated vs Harmony UMAP coloured by batch / author cell type / metadata."""
+    adata = embedHarmony(adata, batch_key=batchKey, n_top_genes=nHVG, n_pcs=nPCs, keep_lognorm=keep_lognorm)
+    if pltUMAP:
+        plot_embeddings(adata, pltUMAP, colors=[c for c in [batchKey, "celltype.author"] if c in adata.obs.columns])
+    return adata
+
+
+def _cluster_means(adata, key, genes, layer="lognorm"):
+    """Mean expression and fraction expressing per cluster for `genes` (sparse-friendly)."""
+    X = adata.layers[layer][:, [adata.var_names.get_loc(g) for g in genes]]
+    X = sp.csr_matrix(X)
+    groups = adata.obs[key].astype(str)
+    cats = pd.Index(pd.unique(groups))
+    codes = cats.get_indexer(groups)
+    M = sp.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(cats), len(codes)))
+    n = np.asarray(M.sum(axis=1)).ravel()[:, None]
+    mean = np.asarray((M @ X).todense()) / n
+    pct = np.asarray((M @ (X > 0).astype(np.float32)).todense()) / n * 100
+    return (pd.DataFrame(mean, index=cats, columns=genes), pd.DataFrame(pct, index=cats, columns=genes))
+
+
+def clustNmarkers(adata, res=3, pltUMAP=None, pltDotplot=None, csvMarkers=None, csvAgent=None,
+                  markers=None, n_top=30, max_cells_per_cluster=1000, n_nearest=3, seed=42):
+    """Step 6: Leiden clustering on the Harmony graph, marker genes, and the tables for the
+    Claude annotation step. Cluster column: f"clustR{res:g}" (res=3 -> clustR3, as in the original).
+      pltUMAP    Harmony UMAP coloured by cluster (labels at centroids) and author cell type
+      pltDotplot canonical PBMC marker panel by cluster (log-normalised values)
+      csvMarkers top `n_top` markers per cluster (Wilcoxon on log-normalised values, up to
+                 `max_cells_per_cluster` cells sampled per cluster)
+      csvAgent   one row per cluster: size, donors, QC medians, Harmony-UMAP centroid, nearest
+                 clusters in Harmony PCA space, author-label majority, top markers, and mean
+                 expression + % expressing for each panel gene."""
+    key = f"clustR{res:g}"
+    if "connectivities" not in adata.obsp:
+        log.info("[clustNmarkers] No neighbour graph found; computing it on X_pca_harmony")
+        sc.pp.neighbors(adata, use_rep="X_pca_harmony", random_state=seed)
+    sc.tl.leiden(adata, flavor="igraph", n_iterations=2, directed=False, resolution=res,
+                 key_added=key, random_state=seed)
+    n_cl = adata.obs[key].nunique()
+    log.info(f"[clustNmarkers] Leiden res={res} -> {n_cl} clusters in obs['{key}']")
+
+    # markers on a per-cluster subsample (Wilcoxon on >1M cells is slow and gains nothing)
+    rng = np.random.default_rng(seed)
+    idx = np.concatenate([rng.choice(np.where(adata.obs[key].values == c)[0],
+                                     size=min(max_cells_per_cluster, int((adata.obs[key] == c).sum())),
+                                     replace=False)
+                          for c in adata.obs[key].cat.categories])
+    sub = sc.AnnData(adata.layers["lognorm"][np.sort(idx)], obs=adata.obs.iloc[np.sort(idx)][[key]].copy(),
+                     var=pd.DataFrame(index=adata.var_names))
+    sc.tl.rank_genes_groups(sub, key, method="wilcoxon", pts=True)
+    mk = sc.get.rank_genes_groups_df(sub, group=None)
+    mk = mk.sort_values(["group", "scores"], ascending=[True, False]).groupby("group", observed=True).head(n_top)
+    mk = mk.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"})
+    if csvMarkers:
+        mk.to_csv(csvMarkers, index=False)
+        log.info(f"[clustNmarkers] Top {n_top} markers per cluster -> {csvMarkers}")
+
+    panel = _marker_list(adata, markers)
+    if csvAgent:
+        obs = adata.obs
+        g = obs.groupby(key, observed=True)
+        tab = pd.DataFrame({"n_cells": g.size()})
+        tab["pct_cells"] = (tab["n_cells"] / adata.n_obs * 100).round(2)
+        if "patient" in obs.columns:
+            tab["n_patients"] = g["patient"].nunique()
+            tab["top_patient_frac"] = g["patient"].agg(lambda s: s.value_counts(normalize=True).iloc[0]).round(3)
+        for m in ["nGene", "nCount", "pctMT"]:
+            if m in obs.columns:
+                tab[f"median_{m}"] = g[m].median().round(2)
+        um = pd.DataFrame(adata.obsm["X_umap_harmony"][:, :2], index=obs.index, columns=["umap_x", "umap_y"])
+        tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
+        pcs = pd.DataFrame(adata.obsm["X_pca_harmony"], index=obs.index).groupby(obs[key], observed=True).mean()
+        d = np.linalg.norm(pcs.values[:, None, :] - pcs.values[None, :, :], axis=2)
+        np.fill_diagonal(d, np.inf)
+        tab["nearest_clusters"] = [";".join(pcs.index[np.argsort(row)[:n_nearest]].astype(str)) for row in d]
+        if "celltype.author" in obs.columns and obs["celltype.author"].nunique() > 1:
+            tab["author_label"] = g["celltype.author"].agg(lambda s: s.value_counts().index[0])
+            tab["author_label_frac"] = g["celltype.author"].agg(lambda s: s.value_counts(normalize=True).iloc[0]).round(3)
+        tab["top_markers"] = mk.groupby(key, observed=True)["gene"].agg(lambda s: ";".join(s.head(10)))
+        mean, pct = _cluster_means(adata, key, panel)
+        tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
+        tab.index.name = key
+        tab.to_csv(csvAgent)
+        log.info(f"[clustNmarkers] Agent table ({len(tab)} clusters x {tab.shape[1]} columns) -> {csvAgent}")
+
+    if pltUMAP:
+        cols = [key] + (["celltype.author"] if "celltype.author" in adata.obs.columns
+                        and adata.obs["celltype.author"].nunique() > 1 else [])
+        fig, axes = plt.subplots(1, len(cols), figsize=(14 * len(cols), 12), squeeze=False)
+        for ax, c in zip(axes[0], cols):
+            _embedding_panel(ax, adata, "X_umap_harmony", c, f"Harmony UMAP: {c}", labels_on=(c == key))
+        plt.tight_layout()
+        plt.savefig(pltUMAP, dpi=120, bbox_inches="tight")
+        plt.close(fig)
+        log.info(f"[clustNmarkers] Saved {pltUMAP}")
+    if pltDotplot:
+        sc.tl.dendrogram(adata, groupby=key, use_rep="X_pca_harmony")
+        dp = sc.pl.dotplot(adata, panel, groupby=key, layer="lognorm", standard_scale="var",
+                           dendrogram=True, show=False, return_fig=True)
+        dp.savefig(pltDotplot, dpi=120, bbox_inches="tight")
+        plt.close("all")
+        log.info(f"[clustNmarkers] Saved {pltDotplot}")
+    return adata
+
+
+def write_claude_template(adata, path, clusterKey="clustR3"):
+    """Empty annotation file for the Claude step: one row per cluster, columns CLAUDE_COLUMNS.
+    celltype = harmonised L2 label; L1 optional (else taken from the L2 prefix before '_');
+    confidence = high / medium / low; flag = none / lowQual / recluster; evidence = one line."""
+    clusters = sorted(adata.obs[clusterKey].astype(str).unique(), key=lambda x: (len(x), x))
+    pd.DataFrame({"cluster": clusters, "celltype": "", "L1": "", "confidence": "",
+                  "flag": "", "evidence": ""}).to_csv(path, index=False)
+    log.info(f"[write_claude_template] {len(clusters)} clusters -> {path}")
+
+
+def _plot_annotation_figure(adata, path, basis, title, panel, meta_color, rep):
+    fig, axes = plt.subplots(2, 2, figsize=(50, 30))
+    fig.suptitle(f"{title} | n cells: {adata.n_obs:,}", fontsize=40, fontweight="bold", y=1.01)
+    sc.tl.dendrogram(adata, groupby="annotL2", use_rep=rep)
+    sc.pl.dotplot(adata, panel, groupby="annotL2", layer="lognorm", standard_scale="var",
+                  dendrogram=True, ax=axes[0, 0], show=False)
+    axes[0, 0].set_title("Marker gene expression by cell type", fontsize=25)
+    _embedding_panel(axes[0, 1], adata, basis, "annotL2", "Cell type (annotL2)")
+    _embedding_panel(axes[1, 0], adata, basis, "batch", "Batch", labels_on=False)
+    _embedding_panel(axes[1, 1], adata, basis, meta_color, meta_color.capitalize(), labels_on=False)
+    plt.tight_layout()
+    plt.savefig(path, dpi=100, bbox_inches="tight")
+    plt.close(fig)
+    log.info(f"[annotateClust] Saved {path}")
+
+
+def annotateClust(adata, oupCLAUDE, discardCells=False, clusterKey="clustR3", pltPrefix=None,
+                  allowedLabels=None, discardLabels=DISCARD_LABELS, markers=None):
+    """Steps 7-9: apply the Claude cluster annotation, optionally discard low-quality cells, plot.
+    oupCLAUDE: CSV with CLAUDE_COLUMNS (only cluster and celltype are required).
+    Adds obs annotL2 (celltype), annotL1 (L1 column, else L2 prefix before '_'), annotConf, annotFlag,
+    and qc_std (True = passes QC; False = labelled lowQual/doublet or flagged lowQual).
+    Stops with an error if a cluster is missing from the file, a label is outside allowedLabels,
+    or a cluster is flagged 'recluster' (subclustering is not implemented yet).
+    discardCells=True removes the qc_std == False cells.
+    pltPrefix: writes <prefix>.figure1_unintegrated.png, <prefix>.figure2_integrated.png and,
+    after discarding, <prefix>.figure3_final.png."""
+    ann = pd.read_csv(oupCLAUDE, dtype=str).fillna("")
+    ann.columns = [c.strip() for c in ann.columns]
+    if clusterKey in ann.columns and "cluster" not in ann.columns:
+        ann = ann.rename(columns={clusterKey: "cluster"})
+    for col in ["cluster", "celltype"]:
+        if col not in ann.columns:
+            raise KeyError(f"[annotateClust] {oupCLAUDE} has no '{col}' column")
+    for col in ["L1", "confidence", "flag", "evidence"]:
+        if col not in ann.columns:
+            ann[col] = ""
+    ann = ann.apply(lambda s: s.str.strip())
+    ann["flag"] = ann["flag"].str.lower()
+
+    clusters = set(adata.obs[clusterKey].astype(str))
+    missing = sorted(clusters - set(ann["cluster"]))
+    blank = sorted(ann.loc[ann["celltype"] == "", "cluster"])
+    if missing or blank:
+        raise ValueError(f"[annotateClust] Clusters without a cell type: missing {missing}, blank {blank}")
+    extra = sorted(set(ann["cluster"]) - clusters)
+    if extra:
+        log.info(f"[annotateClust] WARNING: clusters in the file but not in the data (ignored): {extra}")
+    bad_flags = sorted(set(ann["flag"]) - CLAUDE_FLAGS)
+    if bad_flags:
+        raise ValueError(f"[annotateClust] Unknown flag values {bad_flags}; use none / lowQual / recluster")
+    recl = sorted(ann.loc[ann["flag"] == "recluster", "cluster"])
+    if recl:
+        raise ValueError(f"[annotateClust] Clusters flagged 'recluster': {recl}. Subclustering is not "
+                         "implemented yet; relabel them or remove the flag to continue.")
+    if allowedLabels is not None:
+        ok = set(allowedLabels) | {l for l in ann["celltype"] if l.lower() in discardLabels}
+        bad = sorted(set(ann["celltype"]) - ok)
+        if bad:
+            raise ValueError(f"[annotateClust] Labels not in the harmonised vocabulary: {bad}")
+
+    ann = ann.set_index("cluster")
+    cl = adata.obs[clusterKey].astype(str)
+    adata.obs["annotL2"] = cl.map(ann["celltype"]).values
+    l1 = cl.map(ann["L1"])
+    adata.obs["annotL1"] = np.where(l1 != "", l1, adata.obs["annotL2"].str.split("_").str[0])
+    adata.obs["annotConf"] = cl.map(ann["confidence"]).values
+    adata.obs["annotFlag"] = cl.map(ann["flag"]).replace("", "none").values
+    for c in ["annotL2", "annotL1", "annotConf", "annotFlag"]:
+        adata.obs[c] = adata.obs[c].astype(str).astype("category")
+    counts = adata.obs["annotL2"].value_counts()
+    log.info(f"[annotateClust] {ann.shape[0]} clusters -> {counts.size} cell types:\n{counts.to_string()}")
+
+    panel = _marker_list(adata, markers)
+    meta_color = next((c for c in ["ethnicity", "timepoint", "sex"]
+                       if c in adata.obs.columns and adata.obs[c].nunique() > 1), "batch")
+    if pltPrefix:
+        _plot_annotation_figure(adata, pltPrefix + ".figure1_unintegrated.png", "X_umap",
+                                "Embedding: unintegrated", panel, meta_color, "X_pca")
+        _plot_annotation_figure(adata, pltPrefix + ".figure2_integrated.png", "X_umap_harmony",
+                                "Embedding: Harmony", panel, meta_color, "X_pca_harmony")
+
+    is_low = adata.obs["annotL2"].str.lower().isin(discardLabels) | (adata.obs["annotFlag"] == "lowqual")
+    adata.obs["qc_std"] = ~is_low.values
+    n_low = int(is_low.sum())
+    log.info(f"[annotateClust] qc_std: {adata.n_obs - n_low:,} cells pass, {n_low:,} low-quality/doublet")
+    if discardCells:
+        n0 = adata.n_obs
+        adata = adata[adata.obs["qc_std"].values].copy()
+        log.info(f"[annotateClust] Discarded {n_low:,} low-quality/doublet cells "
+                 f"({n_low / n0 * 100:.2f}% of {n0:,}); {adata.n_obs:,} remain")
+        if pltPrefix:
+            fig, axes = plt.subplots(2, 2, figsize=(50, 30))
+            fig.suptitle(f"Final | n cells: {adata.n_obs:,} | n genes: {adata.n_vars:,}",
+                         fontsize=40, fontweight="bold", y=1.01)
+            _embedding_panel(axes[0, 0], adata, "X_umap", "annotL2", "Unintegrated: annotL2")
+            _embedding_panel(axes[0, 1], adata, "X_umap_harmony", "annotL2", "Harmony: annotL2")
+            _embedding_panel(axes[1, 0], adata, "X_umap", "batch", "Unintegrated: batch", labels_on=False)
+            _embedding_panel(axes[1, 1], adata, "X_umap_harmony", "batch", "Harmony: batch", labels_on=False)
+            plt.tight_layout()
+            plt.savefig(pltPrefix + ".figure3_final.png", dpi=100, bbox_inches="tight")
+            plt.close(fig)
+            log.info(f"[annotateClust] Saved {pltPrefix}.figure3_final.png")
+    else:
+        log.info(f"[annotateClust] {n_low:,} low-quality/doublet cells kept (discardCells=False)")
+    return adata

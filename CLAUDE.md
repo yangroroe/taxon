@@ -43,6 +43,10 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 | `applyQC(adata, minCount, maxCount, minGene, maxGene, minPctMT, maxPctMT, keep_barcodes)` | Inclusive cutoffs, applied one at a time; logs each cutoff and cells remaining |
 | `check_raw_output(adata)` | Enforces the output contract (below); raises on violation |
 | `write_meta_csvs(adata, prefix)` | `<prefix>.sample.csv` + `<prefix>.patient.csv` from final cells |
+| `umapHarmony(adata, batchKey, nPCs, pltUMAP)` | annot step 5: normalise + log1p (layers['lognorm'], X stays raw) → 2,000 HVG → PCA → unintegrated UMAP and Harmony UMAP on `batch` |
+| `clustNmarkers(adata, res, pltUMAP, pltDotplot, csvMarkers, csvAgent)` | annot step 6: Leiden (`clustR{res}`) on the Harmony graph, top markers per cluster, agent table for the Claude annotation |
+| `write_claude_template(adata, path, clusterKey)` | empty `claude.csv`, one row per cluster: cluster, celltype, L1, confidence, flag, evidence |
+| `annotateClust(adata, oupCLAUDE, discardCells, clusterKey, pltPrefix)` | annot steps 7–9: adds annotL2, annotL1, annotConf, annotFlag and `qc_std` (False = lowQual/doublet); `discardCells=True` removes the qc_std False cells; figures 1–3 |
 
 ## Output contract for `<dataset>.0raw.h5ad`
 
@@ -52,7 +56,7 @@ This task: build `AIDA25.0raw.py` for **one dataset (AIDA25)**, using shared fun
 - `var_names` are unique gene symbols.
 - `obs_names` (barcodes) are unique.
 - `obs` has the 10 standard columns (`sample, patient, disease, subtype, timepoint, age, sex, tissue, batch, ethnicity`) + `celltype.author` + `nGene, nCount, pctMT, pctRB, pctHB`, with **no missing values**.
-- Only QC-passed cells. (So `annot.py` no longer needs the `qc_std` column or `backfill_obsm`.)
+- Only cells passing the basic QC cutoffs. Low-quality cells found after annotation are flagged in `annot.py` with `qc_std` (False = lowQual/doublet).
 
 Missing = NaN, `"nan"`, empty, `"none"`, `"null"`. The placeholders `"NIL"`, `"na"` (unknown age) and `"U"` (unknown sex) are valid.
 
