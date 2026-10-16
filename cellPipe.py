@@ -7,7 +7,7 @@ Raw step (xxx.0raw.py) uses:
     check_raw_output, write_meta_csvs
 
 Annotation step (xxx.annot.py) uses:
-    applyQC, umapHarmony, clustNmarkers, plot_integration, write_claude_template, annotateClust
+    applyQC, umapHarmony, clustNmarkers, plot_integration, subclustNmarkers, write_claude_template, annotateClust
 
 Embedding building blocks (used by umapHarmony):
     keep_author_embeddings, check_batch, normalise_log, hvg_pca, run_umap,
@@ -554,13 +554,13 @@ def plot_embeddings(adata, png_path, colors=None, point_size=None):
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
 # Canonical PBMC marker panel, from the original pipeline's dotplot list (also used for csvAgent).
 PBMC_MARKERS = {
-    "B":     ["CD79A", "CD19", "TCL1A", "IL4R", "CD27", "TNFRSF13B", "TNFRSF17", "MZB1"],
+    "B":     ["CD79A", "CD19", "TCL1A", "IGHD", "IL4R", "CD27", "TNFRSF13B", "TNFRSF17", "MZB1"],
     "NK":    ["KLRD1", "KLRF1", "NCAM1", "XCL1", "FCGR3A", "FCER1G", "KLRC2", "PRDM1", "IL7R", "KIT"],
-    "CD4T":  ["CD3D", "CD3E", "CD4", "CD27", "CCR7", "SELL", "CCR6", "FAS", "GZMK", "FOXP3", "IL2RA"],
-    "CD8T":  ["CD8A", "CD8B", "GZMB", "GZMH", "SLC4A10", "TRAV1-2", "FXYD2", "PTPN3", "TRDV2", "TRGV9"],
+    "CD4T":  ["CD3D", "CD3E", "CD4", "CD27", "CCR7", "SELL", "CCR6", "FAS", "GZMK", "FOXP3", "IL2RA", "CTLA4"],
+    "CD8T":  ["CD8A", "CD8B", "GZMB", "GZMH", "SLC4A10", "TRAV1-2", "KLRB1", "FXYD2", "PTPN3", "TRDC", "TRDV2", "TRGV9"],
     "DC":    ["CD68", "IRF7", "LILRA4", "IL3RA", "CLEC9A", "XCR1", "CD1C", "CLEC10A"],
-    "Mono":  ["CD14", "S100A8", "FCGR3A", "LST1", "WNT5A", "C1QA", "MPO", "CEACAM8"],
-    "Other": ["CD34", "SPINK2", "PPBP", "PF4", "HBB", "MKI67", "MALAT1", "NEAT1", "MT-CO2"],
+    "Mono":  ["CD14", "S100A8", "FCGR3A", "LST1", "WNT5A", "C1QA", "MPO", "CEACAM8", "CSF3R", "FCGR3B"],
+    "Other": ["CD34", "SPINK2", "PPBP", "PF4", "HBB", "TPSAB1", "CPA3", "MKI67", "TOP2A", "MALAT1", "NEAT1", "MT-CO2"],
 }
 
 # Columns of the annotation file returned by the Claude step (one row per cluster).
@@ -709,6 +709,94 @@ def clustNmarkers(adata, res=3, pltUMAP=None, pltDotplot=None, csvMarkers=None, 
         dp.savefig(pltDotplot, dpi=120, bbox_inches="tight")
         plt.close("all")
         log.info(f"[clustNmarkers] Saved {pltDotplot}")
+    return adata
+
+
+def _natural_key(label):
+    """'12.3' -> (12, 3), '7' -> (7,) so cluster labels sort numerically."""
+    return tuple(int(p) if p.isdigit() else p for p in str(label).split("."))
+
+
+def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=None, csvMarkers=None,
+                     csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42):
+    """Step 6b: Leiden subclustering of selected clusters, to split mixed clusters (e.g. MAIT inside CD8 GZMK+).
+    subclusters: {parent cluster: Leiden resolution}. Each parent is re-clustered on its own Harmony PCs
+    (new kNN graph on its cells only). Labels '<parent>.<n>' go to obs[key_added] (default clusterKey + 'sub');
+    the other clusters keep their label, so key_added holds the full set of clusters to annotate.
+      csvMarkers  top `n_top` markers of each subcluster vs its sibling subclusters (Wilcoxon, log-normalised)
+      csvAgent    one row per subcluster: size, share of parent, donors, QC medians, top markers, and mean
+                  expression + % expressing for each panel gene
+      pltDotplot  marker panel by subcluster"""
+    key = key_added or clusterKey + "sub"
+    parent_lab = adata.obs[clusterKey].astype(str)
+    lab = parent_lab.copy()
+    rng = np.random.default_rng(seed)
+    mks = []
+    for parent, res in subclusters.items():
+        parent = str(parent)
+        idx = np.where(parent_lab.values == parent)[0]
+        if len(idx) == 0:
+            raise ValueError(f"[subclustNmarkers] cluster '{parent}' not found in obs['{clusterKey}']")
+        sub = sc.AnnData(np.zeros((len(idx), 1), dtype=np.float32), obs=pd.DataFrame(index=adata.obs_names[idx]))
+        sub.obsm["X_pca_harmony"] = np.asarray(adata.obsm["X_pca_harmony"][idx])
+        sc.pp.neighbors(sub, use_rep="X_pca_harmony", n_neighbors=n_neighbors, random_state=seed)
+        sc.tl.leiden(sub, flavor="igraph", n_iterations=2, directed=False, resolution=res, random_state=seed)
+        sublab = parent + "." + sub.obs["leiden"].astype(str).values
+        lab.iloc[idx] = sublab
+        n_sub = len(set(sublab))
+        log.info(f"[subclustNmarkers] {clusterKey} {parent} ({len(idx):,} cells, res={res}) -> {n_sub} subclusters: "
+                 + ", ".join(f"{s} ({n:,})" for s, n in pd.Series(sublab).value_counts().sort_index(key=lambda x: x.map(_natural_key)).items()))
+        if n_sub < 2:
+            continue
+        # markers: each subcluster vs its siblings, on up to max_cells_per_cluster cells per subcluster
+        pick = np.concatenate([rng.choice(idx[sublab == s], size=min(max_cells_per_cluster, int((sublab == s).sum())), replace=False)
+                               for s in sorted(set(sublab), key=_natural_key)])
+        pick = np.sort(pick)
+        m = sc.AnnData(adata.layers["lognorm"][pick], obs=pd.DataFrame({key: lab.values[pick]}, index=adata.obs_names[pick]),
+                       var=pd.DataFrame(index=adata.var_names))
+        sc.tl.rank_genes_groups(m, key, method="wilcoxon", pts=True)
+        df = sc.get.rank_genes_groups_df(m, group=None)
+        df = df.sort_values(["group", "scores"], ascending=[True, False]).groupby("group", observed=True).head(n_top)
+        mks.append(df.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"}))
+    cats = sorted(lab.unique(), key=_natural_key)
+    adata.obs[key] = pd.Categorical(lab.values, categories=cats)
+    adata.uns["subcluster"] = {"clusterKey": clusterKey, "key": key, "resolutions": {str(k): float(v) for k, v in subclusters.items()}}
+    log.info(f"[subclustNmarkers] {adata.obs[clusterKey].nunique()} clusters -> {len(cats)} in obs['{key}']")
+
+    mk = pd.concat(mks) if mks else pd.DataFrame(columns=[key, "gene"])
+    if csvMarkers:
+        mk.to_csv(csvMarkers, index=False)
+        log.info(f"[subclustNmarkers] Top {n_top} markers per subcluster (vs siblings) -> {csvMarkers}")
+    is_sub = lab.str.contains(r"\.").values
+    panel = _marker_list(adata, markers)
+    if csvAgent and is_sub.any():
+        s = adata[is_sub]
+        obs = s.obs
+        g = obs.groupby(key, observed=True)
+        tab = pd.DataFrame({"n_cells": g.size()})
+        parent_n = obs[clusterKey].astype(str).value_counts()
+        tab["pct_of_parent"] = [round(n / parent_n[str(c).split(".")[0]] * 100, 1) for c, n in tab["n_cells"].items()]
+        if "patient" in obs.columns:
+            tab["n_patients"] = g["patient"].nunique()
+            tab["top_patient_frac"] = g["patient"].agg(lambda x: x.value_counts(normalize=True).iloc[0]).round(3)
+        for q in ["nGene", "nCount", "pctMT"]:
+            if q in obs.columns:
+                tab[f"median_{q}"] = g[q].median().round(2)
+        if len(mk):
+            tab["top_markers"] = mk.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10)))
+        mean, pct = _cluster_means(s, key, panel)
+        tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
+        tab = tab.loc[sorted(tab.index, key=_natural_key)]
+        tab.index.name = key
+        tab.to_csv(csvAgent)
+        log.info(f"[subclustNmarkers] Agent table ({len(tab)} subclusters) -> {csvAgent}")
+    if pltDotplot and is_sub.any():
+        s = adata[is_sub].copy()
+        s.obs[key] = s.obs[key].cat.remove_unused_categories()
+        dp = sc.pl.dotplot(s, panel, groupby=key, layer="lognorm", standard_scale="var", show=False, return_fig=True)
+        dp.savefig(pltDotplot, dpi=120, bbox_inches="tight")
+        plt.close("all")
+        log.info(f"[subclustNmarkers] Saved {pltDotplot}")
     return adata
 
 
