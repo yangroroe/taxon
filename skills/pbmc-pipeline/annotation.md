@@ -17,9 +17,9 @@ cluster is missing or has no `celltype`.
 ## First: subcluster or not
 
 `SUBCLUSTER` cluster numbers belong to one clustering only. After a change to QC, `INTEGRATE_BY`, `RES` or 0raw,
-the old numbers point at different clusters, so the `_sub` files and `dotplot_clustR3sub.png` of that run are
-meaningless: judge only from the clustR3 files (`<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv`,
-`dotplot_clustR3.png`).
+the old numbers point at different clusters, so the subcluster rows (parent column filled) and
+`dotplot_clustR3sub.png` of that run are meaningless: judge from the clustR3 rows and `dotplot_clustR3.png`. The subclustered parents have no clustR3 row
+(their subclusters replaced it); if one of them needs checking, set `SUBCLUSTER = {}` and redo RUN 1 first.
 
 - A cluster is worth subclustering when it clearly holds two cell types from the vocabulary (e.g. MAIT markers in a
   subset of CD8 GZMK+, FOXP3/IL2RA in part of CD4 em, TRDV2/TRGV9 in part of CD8) and the minority is large enough to
@@ -34,7 +34,8 @@ meaningless: judge only from the clustR3 files (`<ds>.claude.geneexp.csv`, `<ds>
 - `<ds>.claude.geneexp.csv`: one row per clustR3 cluster: `n_cells`, `pct_cells`, `n_patients`, `top_patient_frac`,
   `median_nGene/nCount/pctMT`, `nearest_clusters`, `top_markers`, and `<gene>_mean` / `<gene>_pct` for every panel gene.
 - `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster (`scores`, `logfoldchanges`, `pct_in`, `pct_out`).
-- `_sub` versions: subclusters vs their sibling subclusters (markers are relative to the parent, not to all cells).
+- Subcluster rows: geneexp has a `parent` column; markers have `reference = sibling subclusters` (relative to the
+  parent, not to all cells). Plain clusters have `reference = all clusters`.
 - `figures/<ds>.annot.dotplot_clustR3.png` and `dotplot_clustR3sub.png`: clusters sorted so the dots form a diagonal (B, CD4T, CD8T, NK, Mono, DC, Other).
 
 ## Label vocabulary

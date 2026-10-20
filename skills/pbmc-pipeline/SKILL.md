@@ -27,7 +27,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
 
 1. **0raw**: `python <ds>.0raw.py` in `0raw/`. Wait for `Saved <ds>.0raw.h5ad` in `0raw/<ds>.0raw.pipeline_log.txt`.
 2. **annot RUN 1**: set `RUN = 1`, run `<ds>.annot.py` in `annot/`. It always starts from `0raw.h5ad`. Writes:
-   - `<ds>.annot.h5ad` (clustered), `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` (+ `_sub` versions for subclusters)
+   - `<ds>.annot.h5ad` (clustered), `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` (one entry per cluster to annotate: subclusters replace their parent)
    - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png`, `.dotplot_clustR3sub.png` (diagonal order), `.integration_clustR3.png`
    - an empty `<ds>.claude.output.csv` (kept as is if it already exists)
 3. **Check QC**: open `qc_histograms.pdf`. If cutoffs need changing, edit them and redo RUN 1.

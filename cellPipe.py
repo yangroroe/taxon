@@ -29,6 +29,8 @@ import scanpy as sc
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import seaborn as sns
+import warnings
+warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)   # scanpy rank_genes_groups spam
 
 # ---------------------------------------------------- constants ---------------------------------------------------- #
 META_STD = ["sample", "patient", "disease", "subtype", "timepoint",
@@ -456,13 +458,30 @@ def run_umap(adata, use_rep, umap_key, neighbors_key=None, n_neighbors=15, seed=
 
 def run_harmony(adata, batch_key, use_rep="X_pca", key_added="X_pca_harmony", seed=0):
     """harmonypy on obsm[use_rep] by batch_key -> obsm[key_added] (cells x PCs)."""
+    import time
     import harmonypy as hm
-    ho = hm.run_harmony(adata.obsm[use_rep], adata.obs, batch_key, random_state=seed)
+    n_b = adata.obs[batch_key].nunique()
+    log.info(f"[run_harmony] Start: {adata.obsm[use_rep].shape[1]} PCs x {adata.n_obs:,} cells, '{batch_key}' ({n_b} groups)")
+    # harmonypy logs its parameters and every iteration through its own handler; keep only the outcome
+    hlog = logging.getLogger("harmonypy")
+    msgs = []
+    class _Keep(logging.Handler):
+        def emit(self, record):
+            msgs.append(record.getMessage())
+    saved = (hlog.handlers[:], hlog.propagate)
+    hlog.handlers, hlog.propagate = [_Keep()], False
+    t0 = time.time()
+    try:
+        ho = hm.run_harmony(adata.obsm[use_rep], adata.obs, batch_key, random_state=seed)
+    finally:
+        hlog.handlers, hlog.propagate = saved
+    outcome = next((m for m in msgs if m.startswith(("Converged", "Stopped"))), "finished")
+    log.info(f"[run_harmony] {outcome}")
     Z = np.asarray(ho.Z_corr)
     if Z.shape[0] != adata.n_obs:          # older harmonypy returns PCs x cells
         Z = Z.T
     adata.obsm[key_added] = Z
-    log.info(f"[run_harmony] obsm['{use_rep}'] corrected by '{batch_key}' -> obsm['{key_added}']")
+    log.info(f"[run_harmony] Done in {(time.time() - t0) / 60:.1f} min: obsm['{use_rep}'] corrected by '{batch_key}' -> obsm['{key_added}']")
     return adata
 
 
@@ -723,7 +742,8 @@ def _natural_key(label):
 
 
 def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=None, csvMarkers=None,
-                     csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42):
+                     csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42,
+                     merge=False):
     """Step 6b: Leiden subclustering of selected clusters, to split mixed clusters (e.g. MAIT inside CD8 GZMK+).
     subclusters: {parent cluster: Leiden resolution}. Each parent is re-clustered on its own Harmony PCs
     (new kNN graph on its cells only). Labels '<parent>.<n>' go to obs[key_added] (default clusterKey + 'sub');
@@ -731,12 +751,15 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
       csvMarkers  top `n_top` markers of each subcluster vs its sibling subclusters (Wilcoxon, log-normalised)
       csvAgent    one row per subcluster: size, share of parent, donors, QC medians, top markers, and mean
                   expression + % expressing for each panel gene
-      pltDotplot  marker panel by subcluster"""
+      pltDotplot  marker panel by subcluster
+    merge=True: csvMarkers / csvAgent are the clustNmarkers tables; the subcluster rows replace their parent's
+      rows there (one table per file, one entry per cluster to annotate) instead of writing separate files.
+      Marker rows get reference = "all clusters" or "sibling subclusters"; agent rows from subclusters get parent."""
     key = key_added or clusterKey + "sub"
     parent_lab = adata.obs[clusterKey].astype(str)
     lab = parent_lab.copy()
     rng = np.random.default_rng(seed)
-    mks = []
+    mks, done = [], []
     for parent, res in subclusters.items():
         parent = str(parent)
         idx = np.where(parent_lab.values == parent)[0]
@@ -749,8 +772,7 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
         sublab = parent + "." + sub.obs["leiden"].astype(str).values
         lab.iloc[idx] = sublab
         n_sub = len(set(sublab))
-        log.info(f"[subclustNmarkers] {clusterKey} {parent} ({len(idx):,} cells, res={res}) -> {n_sub} subclusters: "
-                 + ", ".join(f"{s} ({n:,})" for s, n in pd.Series(sublab).value_counts().sort_index(key=lambda x: x.map(_natural_key)).items()))
+        done.append(f"{parent}->{n_sub}")
         if n_sub < 2:
             continue
         # markers: each subcluster vs its siblings, on up to max_cells_per_cluster cells per subcluster
@@ -766,12 +788,20 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
     cats = sorted(lab.unique(), key=_natural_key)
     adata.obs[key] = pd.Categorical(lab.values, categories=cats)
     adata.uns["subcluster"] = {"clusterKey": clusterKey, "key": key, "resolutions": {str(k): float(v) for k, v in subclusters.items()}}
-    log.info(f"[subclustNmarkers] {adata.obs[clusterKey].nunique()} clusters -> {len(cats)} in obs['{key}']")
+    log.info(f"[subclustNmarkers] Subclustered {', '.join(done)}: {adata.obs[clusterKey].nunique()} clusters -> "
+             f"{len(cats)} in obs['{key}']")
 
     mk = pd.concat(mks) if mks else pd.DataFrame(columns=[key, "gene"])
+    parents = {str(p) for p in subclusters}
     if csvMarkers:
+        if merge:
+            main = pd.read_csv(csvMarkers, dtype={clusterKey: str})
+            main = main[~main[clusterKey].isin(parents)].rename(columns={clusterKey: key}).assign(reference="all clusters")
+            mk = pd.concat([main, mk.assign(reference="sibling subclusters")], ignore_index=True)
+            mk[key] = mk[key].astype(str)
+            mk = mk.iloc[sorted(range(len(mk)), key=lambda i: (_natural_key(mk[key].iat[i]), i))]
         mk.to_csv(csvMarkers, index=False)
-        log.info(f"[subclustNmarkers] Top {n_top} markers per subcluster (vs siblings) -> {csvMarkers}")
+        log.info(f"[subclustNmarkers] Markers {'merged into' if merge else '->'} {csvMarkers}")
     is_sub = lab.str.contains(r"\.").values
     panel = _marker_list(adata, markers)
     if csvAgent and is_sub.any():
@@ -791,10 +821,14 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
             tab["top_markers"] = mk.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10)))
         mean, pct = _cluster_means(s, key, panel)
         tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
+        tab.insert(0, "parent", [str(c).split(".")[0] for c in tab.index])
+        if merge:
+            main = pd.read_csv(csvAgent, dtype={clusterKey: str}).set_index(clusterKey)
+            tab = pd.concat([main[~main.index.isin(parents)], tab])
         tab = tab.loc[sorted(tab.index, key=_natural_key)]
         tab.index.name = key
         tab.to_csv(csvAgent)
-        log.info(f"[subclustNmarkers] Agent table ({len(tab)} subclusters) -> {csvAgent}")
+        log.info(f"[subclustNmarkers] Agent table ({len(tab)} rows) {'merged into' if merge else '->'} {csvAgent}")
     if pltDotplot and is_sub.any():
         s = adata[is_sub].copy()
         s.obs[key] = s.obs[key].cat.remove_unused_categories()
