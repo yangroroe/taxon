@@ -519,21 +519,44 @@ def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbo
     return adata
 
 
+MAX_PATIENTS_PLOT = 30   # above this, UMAP panels coloured by patient are coloured by batch instead
+
+
+def _plot_key(adata, col, max_patients=MAX_PATIENTS_PLOT, fallback="batch"):
+    """Column to colour by: 'patient' with more than max_patients values is replaced by `fallback`."""
+    if col == "patient" and adata.obs[col].nunique() > max_patients and fallback in adata.obs:
+        return fallback
+    return col
+
+
+def _legend_ncol(col, n):
+    """Patient legends use up to 2 columns; every other legend 1."""
+    return 2 if col == "patient" and n > 15 else 1
+
+
 def plot_integration(adata, png_path, clusterKey, batchKey="batch"):
     """Integration check after clustering, one row: unintegrated UMAP by batch | Harmony UMAP by
     batch | Harmony UMAP by cluster (labels on the clusters). Title gives the number of batches."""
     n_batch = adata.obs[batchKey].nunique()
-    plot = adata.copy() if any(not isinstance(adata.obs[c].dtype, pd.CategoricalDtype) for c in [batchKey, clusterKey]) else adata
-    for c in [batchKey, clusterKey]:
+    colKey = _plot_key(adata, batchKey)                 # >30 patients: colour by batch instead
+    n_col = adata.obs[colKey].nunique()
+    if colKey != batchKey:
+        log.info(f"[plot_integration] {n_batch} {batchKey}s > {MAX_PATIENTS_PLOT}: coloured by {colKey} instead")
+    plot = adata.copy() if any(not isinstance(adata.obs[c].dtype, pd.CategoricalDtype) for c in [colKey, clusterKey]) else adata
+    for c in [colKey, clusterKey]:
         plot.obs[c] = plot.obs[c].astype(str).astype("category")
     size = max(3, 120000 / plot.n_obs)
-    panels = [("X_umap", batchKey, f"Unintegrated: {batchKey} ({n_batch} batches)", "right margin"),
-              ("X_umap_harmony", batchKey, f"Integrated (Harmony on {batchKey}): {batchKey}", "right margin"),
+    panels = [("X_umap", colKey, f"Unintegrated: {colKey} ({n_col})", "right margin"),
+              ("X_umap_harmony", colKey, f"Integrated (Harmony on {batchKey}): {colKey}", "right margin"),
               ("X_umap_harmony", clusterKey, f"Integrated: {clusterKey} ({plot.obs[clusterKey].nunique()} clusters)", "on data")]
     fig, axes = plt.subplots(1, 3, figsize=(36, 10))
     for ax, (basis, c, title, legend) in zip(axes, panels):
         sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=size,
                         legend_loc=legend, legend_fontsize=9, title=title)
+        h, l = ax.get_legend_handles_labels()
+        if legend == "right margin" and h:
+            ax.legend(h, l, ncol=_legend_ncol(c, len(l)), loc="center left", bbox_to_anchor=(1.0, 0.5),
+                      fontsize=9, frameon=False, markerscale=2)
     fig.suptitle(f"Integration: Harmony on '{batchKey}' ({n_batch} batches) | {plot.n_obs:,} cells", fontsize=20, y=1.03)
     plt.tight_layout()
     plt.savefig(png_path, dpi=100, bbox_inches="tight")
@@ -966,8 +989,20 @@ def _centroid_labels(ax, adata, basis, groupby, fontsize=TEXTFS):
 
 
 def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol=3):
-    """Grid of large square UMAP panels, one-column legends.
-    panels: list of (basis, obs column, panel title); columns in `labelled` get centroid labels."""
+    """Grid of large square UMAP panels, one-column legends (patient: up to 2 columns).
+    panels: list of (basis, obs column, panel title); columns in `labelled` get centroid labels.
+    A 'patient' panel with more than MAX_PATIENTS_PLOT patients is coloured by batch instead (duplicates dropped)."""
+    swapped, seen, keep = set(), set(), []
+    for basis, c, t in panels:
+        c2 = _plot_key(adata, c)
+        if c2 != c:
+            swapped.add(c)
+            t = t.replace(c, c2) if c in t else c2
+        if (basis, c2) not in seen:                      # e.g. patient -> batch next to a batch panel
+            seen.add((basis, c2)); keep.append((basis, c2, t))
+    panels = keep
+    if swapped:
+        log.info(f"[plot_umaps] {adata.obs['patient'].nunique()} patients > {MAX_PATIENTS_PLOT}: patient panels coloured by batch")
     plot = adata.copy()
     for c in {c for _, c, _ in panels}:
         plot.obs[c] = plot.obs[c].astype(str).astype("category")
@@ -982,7 +1017,7 @@ def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol
         ax.set_box_aspect(1)
         h, l = ax.get_legend_handles_labels()
         if h:
-            ax.legend(h, l, ncol=1, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=LEGENDFS,
+            ax.legend(h, l, ncol=_legend_ncol(c, len(l)), loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=LEGENDFS,
                       frameon=False, markerscale=2)
     for ax in axes.ravel()[len(panels):]:
         ax.axis("off")
