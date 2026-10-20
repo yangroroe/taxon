@@ -14,6 +14,21 @@ cluster is missing or has no `celltype`.
 
 `lowQual` and `doublet` rows (and `flag = lowQual`) are removed in RUN 2.
 
+## First: subcluster or not
+
+`SUBCLUSTER` cluster numbers belong to one clustering only. After a change to QC, `INTEGRATE_BY`, `RES` or 0raw,
+the old numbers point at different clusters, so the `_sub` files and `dotplot_clustR3sub.png` of that run are
+meaningless: judge only from the clustR3 files (`<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv`,
+`dotplot_clustR3.png`).
+
+- A cluster is worth subclustering when it clearly holds two cell types from the vocabulary (e.g. MAIT markers in a
+  subset of CD8 GZMK+, FOXP3/IL2RA in part of CD4 em, TRDV2/TRGV9 in part of CD8) and the minority is large enough to
+  matter (roughly >10% of the cluster or a rare type you would otherwise lose).
+- **None worth it**: tell the maintainer to set `SUBCLUSTER = {}` before RUN 2, and fill the CSV with one row per **clustR3**
+  cluster (replace the template's subcluster rows).
+- **Some worth it**: list them with the evidence and stop. the maintainer sets `SUBCLUSTER = {cluster: 0.8, ...}` and redoes
+  RUN 1; annotate after that, at `clustR3sub` level.
+
 ## Inputs to read
 
 - `<ds>.claude.geneexp.csv`: one row per clustR3 cluster: `n_cells`, `pct_cells`, `n_patients`, `top_patient_frac`,

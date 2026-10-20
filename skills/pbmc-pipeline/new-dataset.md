@@ -15,7 +15,8 @@ Template: Su20 (`pbmc/Su20/0raw/Su20.0raw.py`, `pbmc/Su20/annot/Su20.annot.py`).
    - Author cell types go in `celltype.author` if the dataset provides them.
    - `DROP_SAMPLES` in USER INPUT.
 4. **annot.py**: set `GROUP_ORDER` to the dataset's subtype values, `SUBCLUSTER = {}` (Su20's parents do not apply),
-   and the QC cutoffs (start from `maxPctMT = 10`, check the histograms).
+   and the QC cutoffs (start from `maxPctMT = 10`, check the histograms). Keep the RUN 2 copy to
+   `datasets_processed/pbmc_<ds>.annot.h5ad` (`PROCESSED_H5AD` + `shutil.copy2` after the final save) — required for every dataset.
 5. Run 0raw, check its log (cells, samples, patients, `Output contract: OK`) against the paper, then follow the
    normal RUN 1 / annotate / RUN 2 steps in SKILL.md.
 

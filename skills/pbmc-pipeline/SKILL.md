@@ -16,7 +16,7 @@ monster2 is shared with teammates and the maintainer's boss. Read [server-rules.
 | Script | Does | Main output |
 |---|---|---|
 | `0raw/<ds>.0raw.py` | load raw counts, sample + cell metadata, batch, drop `DROP_SAMPLES` and incomplete samples. **No QC.** | `<ds>.0raw.h5ad`, `<ds>.0raw.sample.csv`, `.patient.csv` |
-| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden + subclusters. `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv` |
+| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden + subclusters. `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv`, copy `datasets_processed/pbmc_<ds>.annot.h5ad` |
 
 Every setting lives in the boxed **USER INPUT** block at the top of each script. Edit only there.
 annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`{cluster: resolution}`), `DOTPLOT_ORDER`, figure settings.
@@ -31,8 +31,12 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
    - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png`, `.dotplot_clustR3sub.png` (diagonal order), `.integration_clustR3.png`
    - an empty `<ds>.claude.output.csv` (kept as is if it already exists)
 3. **Check QC**: open `qc_histograms.pdf`. If cutoffs need changing, edit them and redo RUN 1.
-4. **Annotate**: fill in `<ds>.claude.output.csv`, see [annotation.md](annotation.md).
+4. **Subcluster check + annotate**: decide whether any clustR3 cluster is mixed enough to subcluster, then fill in
+   `<ds>.claude.output.csv`, see [annotation.md](annotation.md).
 5. **annot RUN 2**: set `RUN = 2`, run again. Loads `annot.h5ad`, annotates, writes figure1/figure2 (all cells), removes lowQual/doublet, overwrites `<ds>.annot.h5ad`, writes `<ds>.annot.sample.csv` / `.patient.csv`, figure3, `dotplot_final`, `plot.composition`.
+   **RUN 2 always copies the final object to `/home/ouyangjfc/home/yylim/datasets_processed/pbmc_<ds>.annot.h5ad`**
+   (overwrites the previous copy; check the log line `Copied final ...`). Every annot.py must keep this step:
+   if a dataset's script lacks it, add it before RUN 2 (see new-dataset.md).
    Relabelling only needs RUN 2 again, not RUN 1.
 
 Background command (do not start it without the maintainer's go-ahead; check `free -g` first):
