@@ -68,15 +68,20 @@ def pipeline_version():
         return "unversioned"
 
 
-def setup_logger(log_path=None, name=None):
-    """Log to stdout and, if log_path is given, to that file (overwritten on each run, so it
-    always describes the latest run). First line: name and cellPipe version, e.g.
+def setup_logger(log_path=None, name=None, mode="w"):
+    """Log to stdout and, if log_path is given, to that file. mode="w" overwrites the file on each
+    run (it describes the latest run); mode="a" appends each run to it, after a blank line, so the
+    file keeps the history of every run. First line of each run: name and cellPipe version, e.g.
     'Su20.0raw | cellPipe 516855b'. Returns the root logger."""
+    import os
+    if log_path and mode == "a" and os.path.exists(log_path) and os.path.getsize(log_path) > 0:
+        with open(log_path, "a") as f:
+            f.write("\n")
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
-        handlers=([logging.FileHandler(log_path, mode="w")] if log_path else []) + [logging.StreamHandler()],
+        handlers=([logging.FileHandler(log_path, mode=mode)] if log_path else []) + [logging.StreamHandler()],
         force=True,
     )
     logging.getLogger("harmonypy").setLevel(logging.WARNING)
@@ -930,6 +935,39 @@ def plot_dotplot_final(adata, path, groupby="annotL2", markers=None):
                   standard_scale="var", show=False, return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
     log.info(f"[plot_dotplot_final] Saved {path}")
+
+
+def plot_dotplot_diagonal(adata, path, groupby, markers=None, groupOrder=None, cells=None, layer="lognorm"):
+    """Marker panel dotplot by cluster, ordered so the dots form a diagonal.
+    Genes follow groupOrder (keys of markers, e.g. B, CD4T, CD8T, NK, Mono, DC, Other; a gene listed in
+    several groups is kept in the first). Each cluster is placed under the group it scores highest on
+    (mean of the min-max scaled cluster means of that group's genes), strongest first within a group.
+    cells: optional boolean mask to plot a subset (e.g. only the subclusters)."""
+    markers = PBMC_MARKERS if markers is None else markers
+    groupOrder = list(markers) if groupOrder is None else list(groupOrder)
+    panel, seen = {}, set()
+    for grp in groupOrder:
+        genes = [g for g in markers[grp] if g in adata.var_names and g not in seen]
+        seen.update(genes)
+        if genes:
+            panel[grp] = genes
+    genes = [g for v in panel.values() for g in v]
+    sub = adata if cells is None else adata[np.asarray(cells)]
+    mean, _ = _cluster_means(sub, groupby, genes, layer=layer)
+    scaled = (mean - mean.min()) / (mean.max() - mean.min()).replace(0, 1)
+    score = pd.DataFrame({grp: scaled[v].mean(axis=1) for grp, v in panel.items()})
+    best = score.idxmax(axis=1)
+    rank = best.map({grp: i for i, grp in enumerate(panel)})
+    order = sorted(score.index, key=lambda c: (rank[c], -score.loc[c, best[c]]))
+    # small object (panel genes only) so the full matrix is never copied
+    X = sub[:, genes].layers[layer]
+    plot = sc.AnnData(X=sp.csr_matrix(X), var=pd.DataFrame(index=genes),
+                      obs=pd.DataFrame({groupby: pd.Categorical(sub.obs[groupby].astype(str).values, categories=order)},
+                                       index=sub.obs_names))
+    sc.pl.dotplot(plot, panel, groupby=groupby, standard_scale="var", show=False,
+                  return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
+    plt.close("all")
+    log.info(f"[plot_dotplot_diagonal] {len(order)} clusters by {' > '.join(panel)} -> Saved {path}")
 
 
 def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", sample="sample"):
