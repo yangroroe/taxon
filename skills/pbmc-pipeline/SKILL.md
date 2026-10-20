@@ -16,22 +16,23 @@ monster2 is shared with teammates and the maintainer's boss. Read [server-rules.
 | Script | Does | Main output |
 |---|---|---|
 | `0raw/<ds>.0raw.py` | load raw counts, sample + cell metadata, batch, drop `DROP_SAMPLES` and incomplete samples. **No QC.** | `<ds>.0raw.h5ad`, `<ds>.0raw.sample.csv`, `.patient.csv` |
-| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden + subclusters. `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv`, copy `datasets_processed/pbmc_<ds>.annot.h5ad` |
+| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden (`SUBCLUSTER = False`), or subcluster chosen clusters of the saved object (`SUBCLUSTER = True`). `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv`, copy `datasets_processed/pbmc_<ds>.annot.h5ad` |
 
 Every setting lives in the boxed **USER INPUT** block at the top of each script. Edit only there.
-annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`{cluster: resolution}`), `DOTPLOT_ORDER`, figure settings.
+annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`False` = QC + clustering; `True` = only subcluster, never recluster), `SUBCLUSTER_RES` (`{"6": 0.8, ...}`), `DOTPLOT_ORDER`, figure settings.
 
 ## Running a dataset
 
 The whole script runs each time; `RUN` picks the block. Never run parts of it unless the maintainer is working interactively.
 
 1. **0raw**: `python <ds>.0raw.py` in `0raw/`. Wait for `Saved <ds>.0raw.h5ad` in `0raw/<ds>.0raw.pipeline_log.txt`.
-2. **annot RUN 1**: set `RUN = 1`, run `<ds>.annot.py` in `annot/`. It always starts from `0raw.h5ad`. Writes:
-   - `<ds>.annot.h5ad` (clustered), `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` (one entry per cluster to annotate: subclusters replace their parent)
-   - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png`, `.dotplot_clustR3sub.png` (diagonal order), `.integration_clustR3.png`
-   - an empty `<ds>.claude.output.csv` (kept as is if it already exists)
+2. **annot RUN 1**: set `RUN = 1`, `SUBCLUSTER = False`, run `<ds>.annot.py` in `annot/`. Starts from `0raw.h5ad`. Writes:
+   - `<ds>.annot.h5ad` (clustered), `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` (one entry per clustR3 cluster)
+   - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png` (diagonal order), `.integration_clustR3.png`
+   - an empty `<ds>.claude.output.csv` (rewritten while empty; kept once cell types are filled in)
 3. **Check QC**: open `qc_histograms.pdf`. If cutoffs need changing, edit them and redo RUN 1.
-4. **Subcluster check + annotate**: decide whether any clustR3 cluster is mixed enough to subcluster, then fill in
+4. **Subcluster (optional) + annotate**: Claude names mixed clusters; the maintainer sets `SUBCLUSTER = True` +
+   `SUBCLUSTER_RES` and runs RUN 1 again (subclustering only, minutes; repeatable). Then fill in
    `<ds>.claude.output.csv`, see [annotation.md](annotation.md).
 5. **annot RUN 2**: set `RUN = 2`, run again. Loads `annot.h5ad`, annotates, writes figure1/figure2 (all cells), removes lowQual/doublet, overwrites `<ds>.annot.h5ad`, writes `<ds>.annot.sample.csv` / `.patient.csv`, figure3, `dotplot_final`, `plot.composition`.
    **RUN 2 always copies the final object to `/home/ouyangjfc/home/yylim/datasets_processed/pbmc_<ds>.annot.h5ad`**

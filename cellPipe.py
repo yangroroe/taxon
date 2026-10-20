@@ -741,94 +741,128 @@ def _natural_key(label):
     return tuple(int(p) if p.isdigit() else p for p in str(label).split("."))
 
 
+def _rank_markers(adata, key, labels, cells, n_top, layer="lognorm"):
+    """Wilcoxon markers of each label vs all other labels among `cells` (row indices); top n_top per group."""
+    m = sc.AnnData(adata.layers[layer][cells], obs=pd.DataFrame({key: labels[cells]}, index=adata.obs_names[cells]),
+                   var=pd.DataFrame(index=adata.var_names))
+    sc.tl.rank_genes_groups(m, key, method="wilcoxon", pts=True)
+    df = sc.get.rank_genes_groups_df(m, group=None)
+    df = df.sort_values(["group", "scores"], ascending=[True, False]).groupby("group", observed=True).head(n_top)
+    return df.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"})
+
+
 def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=None, csvMarkers=None,
                      csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42,
-                     merge=False):
-    """Step 6b: Leiden subclustering of selected clusters, to split mixed clusters (e.g. MAIT inside CD8 GZMK+).
-    subclusters: {parent cluster: Leiden resolution}. Each parent is re-clustered on its own Harmony PCs
-    (new kNN graph on its cells only). Labels '<parent>.<n>' go to obs[key_added] (default clusterKey + 'sub');
-    the other clusters keep their label, so key_added holds the full set of clusters to annotate.
-      csvMarkers  top `n_top` markers of each subcluster vs its sibling subclusters (Wilcoxon, log-normalised)
-      csvAgent    one row per subcluster: size, share of parent, donors, QC medians, top markers, and mean
+                     merge=False, res_all=0.8, min_cells=100, min_frac=0.01, global_cells_per_cluster=300):
+    """Step 6b: Leiden subclustering, to split mixed clusters (e.g. MAIT inside CD8 GZMK+).
+    subclusters: {parent cluster: Leiden resolution}, "all" (every cluster at res_all), or {"all": res, "6": 1.2, ...}
+    (every cluster at res, with per-cluster overrides). Each parent is re-clustered independently (own cells, fixed
+    seed), so changing one parent's resolution leaves the other subclusters unchanged. Each parent is re-clustered
+    on its own cells (new kNN graph on the global Harmony PCs). Subclusters smaller than max(min_cells, min_frac x
+    parent size) are folded into the nearest sibling (Harmony PC centroids); a parent left with one subcluster keeps
+    its label. Labels '<parent>.<n>' (n = 0 for the largest) go to obs[key_added] (default clusterKey + 'sub').
+      csvMarkers  top `n_top` markers per subcluster vs its sibling subclusters (reference = "sibling subclusters")
+      csvAgent    one row per subcluster: parent, size, share of parent, donors, QC medians, top markers, and mean
                   expression + % expressing for each panel gene
       pltDotplot  marker panel by subcluster
-    merge=True: csvMarkers / csvAgent are the clustNmarkers tables; the subcluster rows replace their parent's
-      rows there (one table per file, one entry per cluster to annotate) instead of writing separate files.
-      Marker rows get reference = "all clusters" or "sibling subclusters"; agent rows from subclusters get parent."""
+    merge=True: csvMarkers / csvAgent are (re)written at key_added level from adata alone: one row per cluster to
+      annotate (subclusters replace their parent), markers vs ALL other clusters of the whole dataset for every cluster
+      (reference = "all clusters", up to global_cells_per_cluster cells each) plus the sibling markers. Nothing is
+      re-clustered at clusterKey level, so it can be rerun on a saved object with new resolutions."""
     key = key_added or clusterKey + "sub"
     parent_lab = adata.obs[clusterKey].astype(str)
+    if isinstance(subclusters, str):
+        if subclusters != "all":
+            raise ValueError("[subclustNmarkers] subclusters must be a dict or 'all'")
+        subclusters = {"all": res_all}
+    subclusters = {str(k): v for k, v in subclusters.items()}
+    if "all" in subclusters:   # {"all": 0.8, "6": 1.2}: every cluster at 0.8, cluster 6 at 1.2
+        base = subclusters.pop("all")
+        subclusters = {c: subclusters.get(c, base) for c in sorted(parent_lab.unique(), key=_natural_key)}
     lab = parent_lab.copy()
     rng = np.random.default_rng(seed)
-    mks, done = [], []
+    pcs = np.asarray(adata.obsm["X_pca_harmony"])
+    mks, split, n_folded = [], [], 0
     for parent, res in subclusters.items():
         parent = str(parent)
         idx = np.where(parent_lab.values == parent)[0]
         if len(idx) == 0:
             raise ValueError(f"[subclustNmarkers] cluster '{parent}' not found in obs['{clusterKey}']")
+        if len(idx) < 2 * min_cells:
+            continue                                   # too small to give two subclusters of min_cells
         sub = sc.AnnData(np.zeros((len(idx), 1), dtype=np.float32), obs=pd.DataFrame(index=adata.obs_names[idx]))
-        sub.obsm["X_pca_harmony"] = np.asarray(adata.obsm["X_pca_harmony"][idx])
-        sc.pp.neighbors(sub, use_rep="X_pca_harmony", n_neighbors=n_neighbors, random_state=seed)
+        sub.obsm["X_pca_harmony"] = pcs[idx]
+        sc.pp.neighbors(sub, use_rep="X_pca_harmony", n_neighbors=min(n_neighbors, len(idx) - 1), random_state=seed)
         sc.tl.leiden(sub, flavor="igraph", n_iterations=2, directed=False, resolution=res, random_state=seed)
-        sublab = parent + "." + sub.obs["leiden"].astype(str).values
+        raw = sub.obs["leiden"].astype(str).values
+        sizes = pd.Series(raw).value_counts()
+        big = sizes[sizes >= max(min_cells, min_frac * len(idx))].index.tolist()
+        if len(big) < 2:
+            continue                                   # nothing worth splitting: parent keeps its label
+        cent = {b: pcs[idx][raw == b].mean(axis=0) for b in big}
+        for s_ in sizes.index.difference(big):         # fold small subclusters into the nearest big sibling
+            c = pcs[idx][raw == s_].mean(axis=0)
+            raw[raw == s_] = min(big, key=lambda b: np.linalg.norm(cent[b] - c))
+            n_folded += 1
+        order = pd.Series(raw).value_counts().index    # renumber: .0 = largest
+        sublab = np.array([f"{parent}.{list(order).index(r)}" for r in raw])
         lab.iloc[idx] = sublab
-        n_sub = len(set(sublab))
-        done.append(f"{parent}->{n_sub}")
-        if n_sub < 2:
-            continue
-        # markers: each subcluster vs its siblings, on up to max_cells_per_cluster cells per subcluster
-        pick = np.concatenate([rng.choice(idx[sublab == s], size=min(max_cells_per_cluster, int((sublab == s).sum())), replace=False)
-                               for s in sorted(set(sublab), key=_natural_key)])
-        pick = np.sort(pick)
-        m = sc.AnnData(adata.layers["lognorm"][pick], obs=pd.DataFrame({key: lab.values[pick]}, index=adata.obs_names[pick]),
-                       var=pd.DataFrame(index=adata.var_names))
-        sc.tl.rank_genes_groups(m, key, method="wilcoxon", pts=True)
-        df = sc.get.rank_genes_groups_df(m, group=None)
-        df = df.sort_values(["group", "scores"], ascending=[True, False]).groupby("group", observed=True).head(n_top)
-        mks.append(df.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"}))
+        split.append(f"{parent}->{len(order)}")
+        pick = np.sort(np.concatenate([rng.choice(idx[sublab == s_], size=min(max_cells_per_cluster, int((sublab == s_).sum())),
+                                                  replace=False) for s_ in sorted(set(sublab), key=_natural_key)]))
+        mks.append(_rank_markers(adata, key, lab.values, pick, n_top))
     cats = sorted(lab.unique(), key=_natural_key)
     adata.obs[key] = pd.Categorical(lab.values, categories=cats)
     adata.uns["subcluster"] = {"clusterKey": clusterKey, "key": key, "resolutions": {str(k): float(v) for k, v in subclusters.items()}}
-    log.info(f"[subclustNmarkers] Subclustered {', '.join(done)}: {adata.obs[clusterKey].nunique()} clusters -> "
-             f"{len(cats)} in obs['{key}']")
+    log.info(f"[subclustNmarkers] {len(subclusters)} clusters tried, {len(split)} split ({', '.join(split) or 'none'}), "
+             f"{n_folded} small subclusters folded: {parent_lab.nunique()} clusters -> {len(cats)} in obs['{key}']")
 
-    mk = pd.concat(mks) if mks else pd.DataFrame(columns=[key, "gene"])
-    parents = {str(p) for p in subclusters}
+    parents = {p.split("->")[0] for p in split}
+    mk_sib = (pd.concat(mks) if mks else pd.DataFrame(columns=[key, "gene"])).assign(reference="sibling subclusters")
+    mk_all = None
+    if merge:   # markers of every cluster vs all other clusters in the whole dataset
+        labs = lab.values
+        pick = np.sort(np.concatenate([rng.choice(np.where(labs == c)[0], size=min(global_cells_per_cluster, int((labs == c).sum())),
+                                                  replace=False) for c in cats]))
+        mk_all = _rank_markers(adata, key, labs, pick, n_top).assign(reference="all clusters")
     if csvMarkers:
-        if merge:
-            main = pd.read_csv(csvMarkers, dtype={clusterKey: str})
-            main = main[~main[clusterKey].isin(parents)].rename(columns={clusterKey: key}).assign(reference="all clusters")
-            mk = pd.concat([main, mk.assign(reference="sibling subclusters")], ignore_index=True)
-            mk[key] = mk[key].astype(str)
-            mk = mk.iloc[sorted(range(len(mk)), key=lambda i: (_natural_key(mk[key].iat[i]), i))]
+        mk = pd.concat([mk_all, mk_sib], ignore_index=True) if merge else mk_sib
+        mk[key] = mk[key].astype(str)
+        mk = mk.iloc[sorted(range(len(mk)), key=lambda i: (_natural_key(mk[key].iat[i]), mk["reference"].iat[i] != "all clusters", i))]
         mk.to_csv(csvMarkers, index=False)
-        log.info(f"[subclustNmarkers] Markers {'merged into' if merge else '->'} {csvMarkers}")
+        log.info(f"[subclustNmarkers] Markers {'(vs whole dataset + vs siblings) merged into' if merge else '(vs siblings) ->'} {csvMarkers}")
     is_sub = lab.str.contains(r"\.").values
     panel = _marker_list(adata, markers)
-    if csvAgent and is_sub.any():
-        s = adata[is_sub]
+    top10 = lambda df: df.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10))) if df is not None and len(df) else None
+    if csvAgent and (merge or is_sub.any()):
+        # merge=True: built from adata for every cluster to annotate (no old CSV is read), so repeated
+        # subclustering passes on the same clustering always give the same table
+        s = adata if merge else adata[is_sub]
         obs = s.obs
         g = obs.groupby(key, observed=True)
         tab = pd.DataFrame({"n_cells": g.size()})
+        tab.insert(0, "parent", [str(c).split(".")[0] for c in tab.index])
         parent_n = obs[clusterKey].astype(str).value_counts()
-        tab["pct_of_parent"] = [round(n / parent_n[str(c).split(".")[0]] * 100, 1) for c, n in tab["n_cells"].items()]
+        tab["pct_of_parent"] = [round(n / parent_n[p] * 100, 1) for p, n in zip(tab["parent"], tab["n_cells"])]
+        tab["pct_cells"] = (tab["n_cells"] / adata.n_obs * 100).round(2)
         if "patient" in obs.columns:
             tab["n_patients"] = g["patient"].nunique()
             tab["top_patient_frac"] = g["patient"].agg(lambda x: x.value_counts(normalize=True).iloc[0]).round(3)
         for q in ["nGene", "nCount", "pctMT"]:
             if q in obs.columns:
                 tab[f"median_{q}"] = g[q].median().round(2)
-        if len(mk):
-            tab["top_markers"] = mk.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10)))
+        if "X_umap_harmony" in s.obsm:
+            um = pd.DataFrame(np.asarray(s.obsm["X_umap_harmony"])[:, :2], index=obs.index, columns=["umap_x", "umap_y"])
+            tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
+        if merge:
+            tab["top_markers"] = top10(mk_all)
+        tab["top_markers_vs_siblings"] = top10(mk_sib)
         mean, pct = _cluster_means(s, key, panel)
         tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
-        tab.insert(0, "parent", [str(c).split(".")[0] for c in tab.index])
-        if merge:
-            main = pd.read_csv(csvAgent, dtype={clusterKey: str}).set_index(clusterKey)
-            tab = pd.concat([main[~main.index.isin(parents)], tab])
         tab = tab.loc[sorted(tab.index, key=_natural_key)]
         tab.index.name = key
         tab.to_csv(csvAgent)
-        log.info(f"[subclustNmarkers] Agent table ({len(tab)} rows) {'merged into' if merge else '->'} {csvAgent}")
+        log.info(f"[subclustNmarkers] Agent table ({len(tab)} rows) -> {csvAgent}")
     if pltDotplot and is_sub.any():
         s = adata[is_sub].copy()
         s.obs[key] = s.obs[key].cat.remove_unused_categories()

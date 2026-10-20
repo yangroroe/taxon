@@ -1,6 +1,6 @@
 # Filling in `<ds>.claude.output.csv`
 
-One row per cluster in `clustR3sub` (or `clustR3` when `SUBCLUSTER = {}`). RUN 2 stops with an error if a
+One row per cluster in `clustR3sub` after a subclustering pass, otherwise `clustR3`. RUN 2 stops with an error if a
 cluster is missing or has no `celltype`.
 
 | Column | Fill with |
@@ -9,33 +9,34 @@ cluster is missing or has no `celltype`.
 | `celltype` | an L2 label from the vocabulary below, or `lowQual` / `doublet` |
 | `L1` | the matching L1 from the vocabulary (`LymT4`, `MyeMn`, ...). **Always fill it**: left blank, the pipeline uses the text before `_` (`LymT41`), which is not an L1 group. Use `lowQual` / `doublet` for those rows |
 | `confidence` | `high` / `medium` / `low` |
-| `flag` | `none`, or `lowQual` (drop the cluster but keep its label). `recluster` stops RUN 2 — subcluster it via `SUBCLUSTER` and redo RUN 1 instead |
+| `flag` | `none`, or `lowQual` (drop the cluster but keep its label). `recluster` stops RUN 2 — add it to `SUBCLUSTER_RES` and run the subclustering pass instead |
 | `evidence` | one line: the markers / numbers that decided it, e.g. `CD3D CD8A GZMK high, SLC4A10 TRAV1-2 high -> MAIT` |
 
 `lowQual` and `doublet` rows (and `flag = lowQual`) are removed in RUN 2.
 
-## First: subcluster or not
+## Subclusters (you choose them)
 
-`SUBCLUSTER` cluster numbers belong to one clustering only. After a change to QC, `INTEGRATE_BY`, `RES` or 0raw,
-the old numbers point at different clusters, so the subcluster rows (parent column filled) and
-`dotplot_clustR3sub.png` of that run are meaningless: judge from the clustR3 rows and `dotplot_clustR3.png`. The subclustered parents have no clustR3 row
-(their subclusters replaced it); if one of them needs checking, set `SUBCLUSTER = {}` and redo RUN 1 first.
+RUN 1 (`SUBCLUSTER = False`) only clusters (clustR3) and never subclusters. Read the clustR3 tables and dotplot and
+list the clusters that clearly hold two cell types (e.g. MAIT in CD8 GZMK+, FOXP3/IL2RA in part of CD4 em,
+TRDV2/TRGV9 in part of CD8, cDC1 in cDC2) with the minority large enough to matter (~>10% or a rare type).
 
-- A cluster is worth subclustering when it clearly holds two cell types from the vocabulary (e.g. MAIT markers in a
-  subset of CD8 GZMK+, FOXP3/IL2RA in part of CD4 em, TRDV2/TRGV9 in part of CD8) and the minority is large enough to
-  matter (roughly >10% of the cluster or a rare type you would otherwise lose).
-- **None worth it**: tell the maintainer to set `SUBCLUSTER = {}` before RUN 2, and fill the CSV with one row per **clustR3**
-  cluster (replace the template's subcluster rows).
-- **Some worth it**: list them with the evidence and stop. the maintainer sets `SUBCLUSTER = {cluster: 0.8, ...}` and redoes
-  RUN 1; annotate after that, at `clustR3sub` level.
+- **None**: annotate clustR3 directly (template already has one row per clustR3 cluster), then RUN 2.
+- **Some**: give the maintainer `SUBCLUSTER_RES = {"6": 0.8, "8": 1.0, ...}` and stop. the maintainer sets `SUBCLUSTER = True`, keeps
+  `RUN = 1` and runs: it loads the saved annot.h5ad, subclusters only those clusters (no QC, no reclustering, minutes)
+  and rewrites the claude tables + template at clustR3sub level. Then annotate every row.
+- A subcluster still mixed, or noise splits: change that cluster's resolution in `SUBCLUSTER_RES` and rerun the
+  subclustering pass. Each pass starts again from the same clustR3, and other clusters' subclusters stay identical.
+- Subclusters under max(100 cells, 1% of the parent) are folded into a sibling; a cluster that does not split keeps
+  its clustR3 label. Sibling subclusters of the same cell type get the same label (they merge in annotL2).
 
 ## Inputs to read
 
-- `<ds>.claude.geneexp.csv`: one row per clustR3 cluster: `n_cells`, `pct_cells`, `n_patients`, `top_patient_frac`,
-  `median_nGene/nCount/pctMT`, `nearest_clusters`, `top_markers`, and `<gene>_mean` / `<gene>_pct` for every panel gene.
-- `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster (`scores`, `logfoldchanges`, `pct_in`, `pct_out`).
-- Subcluster rows: geneexp has a `parent` column; markers have `reference = sibling subclusters` (relative to the
-  parent, not to all cells). Plain clusters have `reference = all clusters`.
+- `<ds>.claude.geneexp.csv`: one row per cluster to annotate: `parent`, `n_cells`, `pct_of_parent`, `n_patients`,
+  `top_patient_frac`, `median_nGene/nCount/pctMT`, `top_markers` (vs the whole dataset: identity),
+  `top_markers_vs_siblings` (what separates it inside its parent), and `<gene>_mean` / `<gene>_pct` for every panel gene.
+- `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster, `reference = all clusters` (vs the whole dataset)
+  and, for subclusters, `reference = sibling subclusters` (vs the other subclusters of the same parent). Read
+  `top_markers` in geneexp first; open this file only for clusters you cannot call from it.
 - `figures/<ds>.annot.dotplot_clustR3.png` and `dotplot_clustR3sub.png`: clusters sorted so the dots form a diagonal (B, CD4T, CD8T, NK, Mono, DC, Other).
 
 ## Label vocabulary
@@ -84,7 +85,7 @@ Only these labels (plus `lowQual`, `doublet`). If a cluster fits none, say so to
 4. **Patient-specific**: `top_patient_frac` > ~0.5 means one patient drives the cluster. Still label it by markers, but
    mention it in `evidence` and set `confidence` no higher than `medium`.
 5. **Mixed clusters**: if one cluster holds two cell types (e.g. MAIT inside CD8 GZMK+, Treg inside CD4 em), do not
-   force a label: recommend adding it to `SUBCLUSTER` and redoing RUN 1.
+   force a label: recommend subclustering it (`SUBCLUSTER_RES`) or a higher resolution if it is already a subcluster.
 6. Rare types in PBMC (`MyeMn3_Macro`, `MyeMn4_Neu`, `LymNK4_ILC`, `MyeDC3_cDC1`) need their specific markers clearly
    expressed (`_pct` well above other clusters), not just a weak signal.
 7. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
