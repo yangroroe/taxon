@@ -101,9 +101,12 @@ tiny (< ~30 cells, too small to call). Name the weak points in `evidence`.
 2. **Cross-check with the cluster's own markers (`claude.markers.csv`, every cluster).** The marker-file call
    should be visible in the cluster's top 30 vs all clusters (and vs siblings for subclusters):
    - **high** needs it: the label's lineage / subtype genes, or genes known for that type, among the top markers with
-     `pct_in` well above `pct_out`. If the top markers point elsewhere, or a subtype's defining gene is in only a
-     minority of cells (e.g. the label rests on a gene at ~10% while the top markers describe another type), it is a
-     weak point; relabel or recommend subclustering when the top markers clearly describe another type.
+     `pct_in` well above `pct_out`. If they are absent it is a weak point, not a reason to relabel. Relabel only when
+     the top markers clearly describe another *specific* type; top markers that are just lineage-generic (shared by
+     the whole lineage) do not argue against a subtype.
+   - Rare / low-detection subtypes: their defining genes often sit at ~5-20% because of dropout and miss the top 30.
+     Keep the label when several of the type's genes are enriched together (several-fold above every other cluster
+     of the lineage) and the cluster's share of the lineage fits the expected frequency; cap confidence at medium.
    - **lowQual** needs it: top markers dominated by MT- / ribosomal / `qc` genes with low fold change, or no lineage
      genes. Strong lineage genes (high fold change, high `pct_in`) on top mean a real population with low depth:
      lower to `medium` / `low` or label the lineage instead. Check that the type is not one with naturally low nGene.
