@@ -610,10 +610,18 @@ def plot_embeddings(adata, png_path, colors=None, point_size=None):
 MARKERS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "markers", "pbmcMarkers.csv")
 
 
-def load_markers(path=MARKERS_CSV):
-    """{L1: [genes]} from the marker CSV: positive rows (Dir = pos), groups and genes in file order, each gene once
-    per group (a gene may appear in several groups). Includes the Type = qc rows (L1 = Other)."""
-    m = pd.read_csv(path)
+def marker_path(name=None):
+    """Marker CSV path: None = pbmcMarkers.csv; a bare file name is looked up in the pipeline's markers/ folder."""
+    if name is None:
+        return MARKERS_CSV
+    return name if os.path.isfile(name) else os.path.join(os.path.dirname(MARKERS_CSV), name)
+
+
+def load_markers(path=None):
+    """{L1: [genes]} from a marker CSV (see marker_path): positive rows (Dir = pos), groups and genes in file order,
+    each gene once per group (a gene may appear in several groups). Includes the Type = qc rows (L1 = Other).
+    Negative rows (Dir = neg) are annotation rules, not panel genes."""
+    m = pd.read_csv(marker_path(path))
     m = m[m["Dir"].astype(str).str.lower() == "pos"]
     return {l1: list(dict.fromkeys(g["Gene"])) for l1, g in m.groupby("L1", sort=False)}
 
@@ -1099,6 +1107,7 @@ def plot_dotplot_diagonal(adata, path, groupby, markers=None, groupOrder=None, c
     cells: optional boolean mask to plot a subset (e.g. only the subclusters)."""
     markers = load_markers() if markers is None else markers
     groupOrder = list(markers) if groupOrder is None else list(groupOrder)
+    groupOrder = [g for g in groupOrder if g in markers] + [g for g in markers if g not in groupOrder]   # tolerate other files
     panel, seen = {}, set()
     for grp in groupOrder:
         genes = [g for g in markers[grp] if g in adata.var_names and g not in seen]

@@ -19,7 +19,7 @@ monster2 is shared with teammates and the maintainer's boss. Read [server-rules.
 | `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden (`SUBCLUSTER = False`), or subcluster chosen clusters of the saved object (`SUBCLUSTER = True`). `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv`, copy `datasets_processed/pbmc_<ds>.annot.h5ad` |
 
 Every setting lives in the boxed **USER INPUT** block at the top of each script. Edit only there.
-annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`False` = QC + clustering; `True` = only subcluster, never recluster), `SUBCLUSTER_RES` (`{"6": 0.8, ...}`), `DOTPLOT_ORDER`, figure settings.
+annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`False` = QC + clustering; `True` = only subcluster, never recluster), `SUBCLUSTER_RES` (`{"6": 0.8, ...}`), `MARKERS` (marker file: panel genes + annotation vocabulary, default `pbmcMarkers.csv`), `DOTPLOT_ORDER` (L1 groups of `MARKERS`), figure settings.
 
 ## Running a dataset
 
