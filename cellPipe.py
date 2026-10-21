@@ -21,6 +21,7 @@ Contract guaranteed by check_raw_output() for xxx.0raw.h5ad (consumed by xxx.ann
     - only QC-passed cells are kept
 """
 import logging
+import os
 
 import numpy as np
 import pandas as pd
@@ -599,16 +600,17 @@ def plot_embeddings(adata, png_path, colors=None, point_size=None):
 
 
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
-# Canonical PBMC marker panel, from the original pipeline's dotplot list (also used for csvAgent).
-PBMC_MARKERS = {
-    "B":     ["CD79A", "CD19", "TCL1A", "IGHD", "IL4R", "CD27", "TNFRSF13B", "TNFRSF17", "MZB1"],
-    "NK":    ["KLRD1", "KLRF1", "NCAM1", "XCL1", "FCGR3A", "FCER1G", "KLRC2", "PRDM1", "IL7R", "KIT"],
-    "CD4T":  ["CD3D", "CD3E", "CD4", "CD27", "CCR7", "SELL", "CCR6", "FAS", "GZMK", "FOXP3", "IL2RA", "CTLA4"],
-    "CD8T":  ["CD8A", "CD8B", "GZMB", "GZMH", "SLC4A10", "TRAV1-2", "KLRB1", "FXYD2", "PTPN3", "TRDC", "TRDV2", "TRGV9"],
-    "DC":    ["CD68", "IRF7", "LILRA4", "IL3RA", "CLEC9A", "XCR1", "CD1C", "CLEC10A"],
-    "Mono":  ["CD14", "S100A8", "FCGR3A", "LST1", "WNT5A", "C1QA", "MPO", "CEACAM8", "CSF3R", "FCGR3B"],
-    "Other": ["CD34", "SPINK2", "PPBP", "PF4", "HBB", "TPSAB1", "CPA3", "MKI67", "TOP2A", "MALAT1", "NEAT1", "MT-CO2"],
-}
+# PBMC marker panel: read from markers/pbmcMarkers.csv next to this file (one source for the dotplots, the
+# claude.geneexp.csv panel columns and the annotation vocabulary). Grouped by L1, in file order.
+MARKERS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "markers", "pbmcMarkers.csv")
+
+
+def load_markers(path=MARKERS_CSV):
+    """{L1: [genes]} from the marker CSV: positive rows (Dir = pos), groups and genes in file order, each gene once
+    per group (a gene may appear in several groups). Includes the Type = qc rows (L1 = Other)."""
+    m = pd.read_csv(path)
+    m = m[m["Dir"].astype(str).str.lower() == "pos"]
+    return {l1: list(dict.fromkeys(g["Gene"])) for l1, g in m.groupby("L1", sort=False)}
 
 # Columns of the annotation file returned by the Claude step (one row per cluster).
 CLAUDE_COLUMNS = ["cluster", "celltype", "L1", "confidence", "flag", "evidence"]
@@ -618,7 +620,7 @@ DISCARD_LABELS = {"lowqual", "doublet"}
 
 def _marker_list(adata, markers=None):
     """Flatten a marker dict/list, drop duplicates and genes absent from var (logged)."""
-    markers = PBMC_MARKERS if markers is None else markers
+    markers = load_markers() if markers is None else markers
     flat = [g for v in (markers.values() if isinstance(markers, dict) else [markers]) for g in v]
     flat = list(dict.fromkeys(flat))
     present = [g for g in flat if g in adata.var_names]
@@ -1056,8 +1058,8 @@ def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol
 
 
 def plot_dotplot_final(adata, path, groupby="annotL2", markers=None):
-    """PBMC marker panel (PBMC_MARKERS) by cell type, lognorm, scaled per gene."""
-    markers = PBMC_MARKERS if markers is None else markers
+    """PBMC marker panel (markers/pbmcMarkers.csv, by L1) by cell type, lognorm, scaled per gene."""
+    markers = load_markers() if markers is None else markers
     markers = {k: [g for g in v if g in adata.var_names] for k, v in markers.items()}
     plot = adata.copy()
     plot.obs[groupby] = plot.obs[groupby].astype(str).astype("category")
@@ -1073,7 +1075,7 @@ def plot_dotplot_diagonal(adata, path, groupby, markers=None, groupOrder=None, c
     several groups is kept in the first). Each cluster is placed under the group it scores highest on
     (mean of the min-max scaled cluster means of that group's genes), strongest first within a group.
     cells: optional boolean mask to plot a subset (e.g. only the subclusters)."""
-    markers = PBMC_MARKERS if markers is None else markers
+    markers = load_markers() if markers is None else markers
     groupOrder = list(markers) if groupOrder is None else list(groupOrder)
     panel, seen = {}, set()
     for grp in groupOrder:

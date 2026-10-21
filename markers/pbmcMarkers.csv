@@ -3,6 +3,7 @@ LymBC1_naiveB,LymBC,naiveB,lineage,pos,CD19
 LymBC1_naiveB,LymBC,naiveB,lineage,pos,CD79A
 LymBC1_naiveB,LymBC,naiveB,marker,pos,IL4R
 LymBC1_naiveB,LymBC,naiveB,marker,pos,TCL1A
+LymBC1_naiveB,LymBC,naiveB,marker,pos,IGHD
 LymBC2_memB,LymBC,memB,lineage,pos,CD19
 LymBC2_memB,LymBC,memB,lineage,pos,CD79A
 LymBC2_memB,LymBC,memB,marker,pos,CD27
@@ -45,6 +46,7 @@ LymT43_CD4Treg,LymT4,CD4Treg,lineage,pos,CD3E
 LymT43_CD4Treg,LymT4,CD4Treg,lineage,pos,CD4
 LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,FOXP3
 LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,IL2RA
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,CTLA4
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD27
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD3D
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD3E
@@ -75,6 +77,7 @@ LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8A
 LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8B
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,SLC4A10
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,TRAV1-2
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,KLRB1
 LymTn1_dnT,LymTn,dnT,lineage,pos,CD3D
 LymTn1_dnT,LymTn,dnT,lineage,pos,CD3E
 LymTn1_dnT,LymTn,dnT,lineage,neg,CD4
@@ -87,6 +90,7 @@ LymTn2_gdT,LymTn,gdT,lineage,neg,CD4
 LymTn2_gdT,LymTn,gdT,lineage,neg,CD8A
 LymTn2_gdT,LymTn,gdT,marker,pos,TRDV2
 LymTn2_gdT,LymTn,gdT,marker,pos,TRGV9
+LymTn2_gdT,LymTn,gdT,marker,pos,TRDC
 MyeDC1_pDC,MyeDC,pDC,lineage,pos,CD68
 MyeDC1_pDC,MyeDC,pDC,marker,pos,IL3RA
 MyeDC1_pDC,MyeDC,pDC,marker,pos,IRF7
@@ -109,8 +113,17 @@ MyeMn3_Macro,MyeMn,Macro,marker,pos,WNT5A
 MyeMn4_Neu,MyeMn,Neu,lineage,pos,CD68
 MyeMn4_Neu,MyeMn,Neu,marker,pos,CEACAM8
 MyeMn4_Neu,MyeMn,Neu,marker,pos,MPO
+MyeMn4_Neu,MyeMn,Neu,marker,pos,CSF3R
+MyeMn4_Neu,MyeMn,Neu,marker,pos,FCGR3B
 Other1_HSPC,Other,HSPC,marker,pos,CD34
 Other1_HSPC,Other,HSPC,marker,pos,SPINK2
 Other2_Platelet,Other,Platelet,marker,pos,PF4
 Other2_Platelet,Other,Platelet,marker,pos,PPBP
 Other3_RBC,Other,RBC,marker,pos,HBB
+QC_genes,Other,mast,qc,pos,CPA3
+QC_genes,Other,mast,qc,pos,TPSAB1
+QC_genes,Other,proliferation,qc,pos,MKI67
+QC_genes,Other,proliferation,qc,pos,TOP2A
+QC_genes,Other,quality,qc,pos,MALAT1
+QC_genes,Other,quality,qc,pos,NEAT1
+QC_genes,Other,quality,qc,pos,MT-CO2

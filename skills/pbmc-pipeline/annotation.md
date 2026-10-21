@@ -42,11 +42,12 @@ TRDV2/TRGV9 in part of CD8, cDC1 in cDC2) with the minority large enough to matt
 ## Label vocabulary
 
 Source of truth: `/home/ouyangjfc/home/yylim/datasets/pipeline/markers/pbmcMarkers.csv` (re-read it; it may have changed).
-Only these labels (plus `lowQual`, `doublet`). If a cluster fits none, say so to the maintainer rather than inventing a label.
+Only these labels (plus `lowQual`, `doublet`). Rows with `Type = qc` (`Celltype = QC_genes`) are not labels:
+CPA3/TPSAB1 flag mast cells, MKI67/TOP2A proliferation, MALAT1/NEAT1/MT-CO2 low quality (use them as evidence). If a cluster fits none, say so to the maintainer rather than inventing a label.
 
 | L1 | celltype (L2) | positive markers (`-` = negative) |
 |---|---|---|
-| LymBC | LymBC1_naiveB | CD19 CD79A IL4R TCL1A |
+| LymBC | LymBC1_naiveB | CD19 CD79A IL4R TCL1A IGHD |
 | LymBC | LymBC2_memB | CD19 CD79A CD27 TNFRSF13B |
 | LymBC | LymBC3_plasmaB | MZB1 TNFRSF13B TNFRSF17 |
 | LymNK | LymNK1_CD56NK | KLRD1 KLRF1 NCAM1 XCL1 |
@@ -55,21 +56,21 @@ Only these labels (plus `lowQual`, `doublet`). If a cluster fits none, say so to
 | LymNK | LymNK4_ILC | KLRD1 KLRF1 IL7R KIT |
 | LymT4 | LymT41_CD4Tnaive | CD3D CD3E CD4 CD27 CCR7 SELL |
 | LymT4 | LymT42_CD4Tem | CD3D CD3E CD4 CD27 CCR6 FAS GZMK |
-| LymT4 | LymT43_CD4Treg | CD3D CD3E CD4 CD27 FOXP3 IL2RA |
+| LymT4 | LymT43_CD4Treg | CD3D CD3E CD4 CD27 FOXP3 IL2RA CTLA4 |
 | LymT4 | LymT44_CD4Tcyto | CD3D CD3E CD4 CD27 GZMB GZMH |
 | LymT8 | LymT81_CD8Tnaive | CD3D CD3E CD8A CD8B CCR7 SELL |
 | LymT8 | LymT82_CD8Tgzmk | CD3D CD3E CD8A CD8B FAS GZMK |
 | LymT8 | LymT83_CD8Tgzmb | CD3D CD3E CD8A CD8B GZMB GZMH |
-| LymT8 | LymT84_CD8Tmait | CD3D CD3E CD8A CD8B SLC4A10 TRAV1-2 |
+| LymT8 | LymT84_CD8Tmait | CD3D CD3E CD8A CD8B SLC4A10 TRAV1-2 KLRB1 |
 | LymTn | LymTn1_dnT | CD3D CD3E -CD4 -CD8A FXYD2 PTPN3 |
-| LymTn | LymTn2_gdT | CD3D CD3E -CD4 -CD8A TRDV2 TRGV9 |
+| LymTn | LymTn2_gdT | CD3D CD3E -CD4 -CD8A TRDV2 TRGV9 TRDC |
 | MyeDC | MyeDC1_pDC | CD68 IL3RA IRF7 LILRA4 |
 | MyeDC | MyeDC2_cDC2 | CD68 CD1C CLEC10A |
 | MyeDC | MyeDC3_cDC1 | CD68 CLEC9A XCR1 |
 | MyeMn | MyeMn1_CD14Mono | CD68 CD14 S100A8 |
 | MyeMn | MyeMn2_CD16Mono | CD68 FCGR3A LST1 |
 | MyeMn | MyeMn3_Macro | CD68 C1QA WNT5A |
-| MyeMn | MyeMn4_Neu | CD68 CEACAM8 MPO |
+| MyeMn | MyeMn4_Neu | CD68 CEACAM8 MPO CSF3R FCGR3B |
 | Other | Other1_HSPC | CD34 SPINK2 |
 | Other | Other2_Platelet | PF4 PPBP |
 | Other | Other3_RBC | HBB |

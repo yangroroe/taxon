@@ -49,6 +49,8 @@ def annotPB(
     AnnData
         The updated AnnData with new columns in `.obs` and provenance in `.uns`.
     """
+    if "Type" in pbMarkers.columns:
+        pbMarkers = pbMarkers[pbMarkers["Type"] != "qc"]   # qc rows (mast, proliferation, quality) are not cell types
     if not inplace:
         ad = adata.copy()
     else:
