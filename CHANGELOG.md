@@ -5,6 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-21
+- Skill: gene-free annotation rules (vocabulary table removed; marker file is the only gene source); rules for reading % of cells expressing (dropout, background); confidence rubric (count weak points). (uncommitted)
 - CLAUDE.md rewritten as generic rules (AIDA25 handoff, dataset cutoffs and outdated workflow removed); skill: no dataset names or cutoffs in its rules. `b1dd720`
 - SKILL.md: "How to annotate" summary (expression with negatives first, then quality, then position check). `e97ccf4`
 - CHANGELOG.md added (backfilled from 2026-10-15); skill rule: log every change here. `ea0d19b`
