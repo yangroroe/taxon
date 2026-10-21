@@ -9,7 +9,7 @@ required edits here when a pipeline change needs them.
   MyeDC4_ASDC, Other4_MastBaso), markers chosen from `pbmcMarkers_literature.csv` + measured detection, with
   `pct_expected` / `pct_range` / `n_datasets` / `Note` columns. Try it with `MARKERS = "pbmcMarkers_v2.csv"`.
   `markers/validation/`: % expressed per cell type in 14 healthy PBMC datasets (`pctExpressed/`, `pctExpressed_range.csv`)
-  and the scripts that make them. Skill: judge `_pct` against `pct_expected` when the marker file has it. (commit pending)
+  and the scripts that make them. Skill: judge `_pct` against `pct_expected` when the marker file has it. `131d7c7`
 - Skill: missing top markers are a weak point, not a reason to relabel; low-detection subtypes keep their label
   when several of their genes are enriched together (lesson from Su20 Treg). `d94c14b`
 - Skill: every cluster is cross-checked against its own top markers (`claude.markers.csv`, pct_in/pct_out);
