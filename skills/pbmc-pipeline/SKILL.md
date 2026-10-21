@@ -52,6 +52,22 @@ echo $!          # record this PID
 Progress: `tail -f <ds>.annot.pipeline_log.txt` (appended each run; each run starts with `===== RUN n =====`). Errors: `tail -50 <ds>.annot.nohup.out`.
 RUN 1 on ~530k cells takes most of its time in Harmony (PyTorch on CPU, faster with more `N_THREADS`) and the two UMAPs (single-threaded).
 
+## How to annotate (summary; full rules and vocabulary in [annotation.md](annotation.md), read it before annotating)
+
+Labels come only from the dataset's `MARKERS` file (+ `lowQual`, `doublet`). Decide each cluster in this order:
+
+1. **Gene expression decides.** Lineage first, then subtype. Positive markers clearly expressed **and** negative
+   markers (`Dir = neg`) low, roughly < 15% (CD8T: CD4 low; CD4T: CD8A/CD8B low; NK: CD3D/CD3E low; B: CD3D/CD14
+   low; naive T: GZMB/GZMK low; CD14 mono: FCGR3A low). Use `top_markers` (vs whole dataset) for identity and
+   `top_markers_vs_siblings` inside a split parent.
+2. **Quality.** lowQual: low nGene/nCount, high pctMT, MALAT1/NEAT1/MT- genes on top, no clear lineage.
+   doublet: two lineages high together. Patient-driven (`top_patient_frac` > ~0.5): label, but medium at most.
+3. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage and a sensible order
+   (naive -> memory -> effector). A mismatch lowers confidence and is noted in `evidence`; it never overrides
+   clear marker evidence.
+4. **Evidence** cites positives and one negative, e.g. `CD8A 84%, CCR7 58%; CD4 2%`. Show the maintainer a summary
+   (low-confidence rows, removed clusters) before RUN 2.
+
 ## Other tasks
 
 - **New dataset**: [new-dataset.md](new-dataset.md).
