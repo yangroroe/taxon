@@ -38,6 +38,8 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
    **RUN 2 always copies the final object to `/home/ouyangjfc/home/yylim/datasets_processed/pbmc_<ds>.annot.h5ad`**
    (overwrites the previous copy; check the log line `Copied final ...`). Every annot.py must keep this step:
    if a dataset's script lacks it, add it before RUN 2 (see new-dataset.md).
+   Figures 1/2 always include the lowQual/doublet cells: RUN 2 keeps the removed cells' labels and UMAP positions in
+   `uns['removed_cells']` of the final object, and a later RUN 2 plots them again (`cp.with_removed`).
    Relabelling only needs RUN 2 again, not RUN 1.
 
 Background command (do not start it without the maintainer's go-ahead; check `free -g` first):

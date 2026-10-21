@@ -966,14 +966,46 @@ def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, di
     return adata
 
 
+REMOVED_COLS = ["annotL2", "annotL1", "batch", "patient", "disease", "subtype", "sample"]
+
+
 def removeLowQual(adata):
-    """Step 8: keep the qc_std True cells and drop the qc_std column (the final object)."""
+    """Step 8: keep the qc_std True cells and drop the qc_std column (the final object).
+    The removed cells' labels and UMAP positions are kept in uns['removed_cells'] (appended on reruns), so
+    with_removed() can still plot figures 1/2 with every cell after RUN 2 is run again on the final object."""
     n0 = adata.n_obs
-    adata = adata[adata.obs["qc_std"].astype(str).values == "True"].copy()
+    gone = adata.obs["qc_std"].astype(str).values != "True"
+    new = {"obs": adata.obs.loc[gone, [c for c in REMOVED_COLS if c in adata.obs]].astype(str)}
+    for b in ["X_umap", "X_umap_harmony"]:
+        if b in adata.obsm:
+            new[b] = np.asarray(adata.obsm[b])[gone]
+    old = adata.uns.get("removed_cells")
+    if old is not None and len(old["obs"]):
+        new = {k: (pd.concat([old[k], new[k]]) if k == "obs" else np.vstack([old[k], new[k]])) for k in new}
+    adata = adata[~gone].copy()
     del adata.obs["qc_std"]
+    adata.uns["removed_cells"] = new
     log.info(f"[removeLowQual] Removed {n0 - adata.n_obs:,} lowQual/doublet cells "
-             f"({(n0 - adata.n_obs) / n0 * 100:.2f}%); {adata.n_obs:,} remain")
+             f"({(n0 - adata.n_obs) / n0 * 100:.2f}%); {adata.n_obs:,} remain; {len(new['obs']):,} kept for figures 1/2")
     return adata
+
+
+def with_removed(adata):
+    """Object for figures 1/2: adata plus the cells removed by an earlier RUN 2 (uns['removed_cells']),
+    with qc_std False for those. Plot-only: obs + UMAPs, no expression."""
+    old = adata.uns.get("removed_cells")
+    if old is None or not len(old["obs"]):
+        return adata
+    cols = [c for c in REMOVED_COLS if c in adata.obs and c in old["obs"]]
+    o = pd.concat([adata.obs[cols].astype(str).assign(qc_std=adata.obs["qc_std"].astype(str) if "qc_std" in adata.obs else "True"),
+                   old["obs"][cols].astype(str).assign(qc_std="False")])
+    o.index = o.index.astype(str)
+    plot = sc.AnnData(obs=o)
+    for b in ["X_umap", "X_umap_harmony"]:
+        if b in adata.obsm and b in old:
+            plot.obsm[b] = np.vstack([np.asarray(adata.obsm[b]), np.asarray(old[b])])
+    log.info(f"[with_removed] figures 1/2 include {len(old['obs']):,} cells removed by an earlier RUN 2")
+    return plot
 
 
 # ---------------------------------------------------- final figures ---------------------------------------------------- #
@@ -1081,94 +1113,3 @@ def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", 
     ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=9, title=celltype)
     plt.tight_layout(); plt.savefig(path, dpi=120, bbox_inches="tight"); plt.close("all")
     log.info(f"[plot_composition] Saved {path}")
-
-
-# ==================================================== PART 4: pseudobulk (xxx.pseudobulk.py) ==================================================== #
-def pseudobulk(adata, groupKey="patient", minCells=10, meta=META_STD, joinCols=("timepoint",)):
-    """Sum raw counts (X) over all cells of each groupKey value (e.g. one profile per patient).
-    obs = metadata columns from `meta`: a column constant within a group keeps that value; one that varies
-    (e.g. subtype over two timepoints) keeps the value of the group's first sample and is logged; + nCells.
-    Columns in joinCols instead list all values of the group, e.g. timepoint 'T1+T2'.
-    Groups with fewer than minCells cells are dropped (logged)."""
-    import scipy.sparse as sp
-    codes, uniq = pd.factorize(adata.obs[groupKey].astype(str))
-    ind = sp.csr_matrix((np.ones(len(codes)), (codes, np.arange(len(codes)))), shape=(len(uniq), adata.n_obs))
-    X = sp.csr_matrix(ind @ sp.csr_matrix(adata.X))
-    cols = [c for c in meta if c in adata.obs.columns and c != groupKey]
-    o = adata.obs[cols].astype(str).copy()
-    o["_g"] = codes
-    obs = o.groupby("_g").first().loc[np.arange(len(uniq))]
-    varies = {c: int((o.groupby("_g")[c].nunique() > 1).sum()) for c in cols}
-    varies = {c: n for c, n in varies.items() if n}
-    for c in joinCols:
-        if c in obs.columns:
-            obs[c] = o.groupby("_g")[c].agg(lambda v: "+".join(sorted(v.unique()))).loc[obs.index].values
-    if varies:
-        log.info(f"[pseudobulk] columns varying within a {groupKey} (first sample's value kept): {varies}")
-    obs.insert(0, groupKey, list(uniq))
-    obs["nCells"] = np.bincount(codes)
-    obs.index = list(uniq)
-    pb = sc.AnnData(X=X, obs=obs, var=pd.DataFrame(index=adata.var_names))
-    keep = pb.obs["nCells"].values >= minCells
-    log.info(f"[pseudobulk] {len(uniq):,} {groupKey} profiles, {(~keep).sum():,} dropped (< {minCells} cells), {keep.sum():,} kept")
-    pb = pb[keep].copy()
-    for c in pb.obs.columns:
-        if c != "nCells":
-            pb.obs[c] = pb.obs[c].astype("category")
-    return pb
-
-
-def pseudobulk_umap(pb, nHVG=2000, nPCs=20, nNeighbors=15, seed=0):
-    """CPM + log1p into layers['logcpm'] (X stays raw sums), top variable genes, scale, PCA,
-    neighbours, UMAP -> obsm['X_umap']."""
-    pb.layers["logcpm"] = pb.X.copy()
-    sc.pp.normalize_total(pb, target_sum=1e6, layer="logcpm")
-    sc.pp.log1p(pb, layer="logcpm")
-    tmp = sc.AnnData(pb.layers["logcpm"].copy(), obs=pb.obs[[]].copy(), var=pb.var[[]].copy())
-    sc.pp.highly_variable_genes(tmp, n_top_genes=min(nHVG, tmp.n_vars), flavor="seurat")
-    tmp = tmp[:, tmp.var["highly_variable"]].copy()
-    sc.pp.scale(tmp, zero_center=True)
-    sc.tl.pca(tmp, n_comps=min(nPCs, tmp.n_obs - 1, tmp.n_vars - 1), random_state=seed)
-    sc.pp.neighbors(tmp, n_neighbors=min(nNeighbors, tmp.n_obs - 1), random_state=seed)
-    sc.tl.umap(tmp, random_state=seed)
-    pb.obsm["X_pca"], pb.obsm["X_umap"] = tmp.obsm["X_pca"], tmp.obsm["X_umap"]
-    log.info(f"[pseudobulk_umap] {tmp.n_vars:,} variable genes, {tmp.obsm['X_pca'].shape[1]} PCs, UMAP")
-    return pb
-
-
-def who_colors(order=("WHO-1", "WHO-12", "WHO-2", "WHO-3", "WHO-4", "WHO-5", "WHO-6", "WHO-7")):
-    """WHO score -> colour on a Spectral gradient (mild blue -> severe red), as in cellPRISM.
-    WHO-1 and WHO-12 share a colour; Healthy grey."""
-    import matplotlib.colors as mcolors
-    steps = list(dict.fromkeys("WHO-1" if g == "WHO-12" else g for g in order))
-    cmap = plt.get_cmap("Spectral_r")(np.linspace(0.05, 0.95, len(steps)))
-    col = {g: mcolors.to_hex(c) for g, c in zip(steps, cmap)}
-    col = {g: col["WHO-1" if g == "WHO-12" else g] for g in order}
-    col["Healthy"] = "#B0B0B0"
-    return col
-
-
-def plot_pseudobulk_umap(pb, path, colors, title, ncol=3, palettes=None):
-    """UMAP of the pseudobulk profiles (one dot per profile), one square panel per obs column.
-    palettes: {obs column: {value: colour}}, e.g. {"subtype": who_colors()}."""
-    nrow = -(-len(colors) // ncol)
-    fig, axes = plt.subplots(nrow, ncol, figsize=(8 * ncol, 6.5 * nrow), squeeze=False)
-    pb = pb.copy()
-    for c in colors:                        # numeric metadata (e.g. age) -> continuous colour scale
-        num = pd.to_numeric(pb.obs[c].astype(str), errors="coerce")
-        if num.notna().mean() > 0.8 and num.nunique() > 10:
-            pb.obs[c] = num.values
-    for ax, c in zip(axes.ravel(), colors):
-        pal = (palettes or {}).get(c)
-        if pal:                             # order categories as in the palette
-            cats = [v for v in pal if v in set(pb.obs[c].astype(str))]
-            cats += sorted(set(pb.obs[c].astype(str)) - set(cats))
-            pb.obs[c] = pd.Categorical(pb.obs[c].astype(str), categories=cats)
-        sc.pl.embedding(pb, basis="X_umap", color=c, ax=ax, show=False, size=120, frameon=False,
-                        legend_loc="right margin", legend_fontsize=10, title=c, palette=pal)
-        ax.set_box_aspect(1)
-    for ax in axes.ravel()[len(colors):]:
-        ax.axis("off")
-    fig.suptitle(f"{title}: {pb.n_obs:,} profiles", fontsize=18, fontweight="bold", y=1.01)
-    plt.tight_layout(); plt.savefig(path, dpi=120, bbox_inches="tight"); plt.close(fig)
-    log.info(f"[plot_pseudobulk_umap] Saved {path}")
