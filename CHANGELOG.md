@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-21
 - Skill: every cluster is cross-checked against its own top markers (`claude.markers.csv`, pct_in/pct_out);
-  high, lowQual and doublet calls must show there, else a weak point. (commit pending)
+  high, lowQual and doublet calls must show there, else a weak point. `d1ab7f9`
 - Skill: gene-free annotation rules (vocabulary table removed; marker file is the only gene source); rules for reading % of cells expressing (dropout, background); confidence rubric (count weak points). `e2cf2d0`
 - CLAUDE.md rewritten as generic rules (AIDA25 handoff, dataset cutoffs and outdated workflow removed); skill: no dataset names or cutoffs in its rules. `b1dd720`
 - SKILL.md: "How to annotate" summary (expression with negatives first, then quality, then position check). `e97ccf4`
