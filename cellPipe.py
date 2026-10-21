@@ -519,7 +519,7 @@ def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbo
     return adata
 
 
-MAX_PATIENTS_PLOT = 30   # above this, UMAP panels coloured by patient are coloured by batch instead
+MAX_PATIENTS_PLOT = 30   # above this, patient is not plotted (UMAP grids drop the panel; integration plot uses batch)
 
 
 def _plot_key(adata, col, max_patients=MAX_PATIENTS_PLOT, fallback="batch"):
@@ -991,18 +991,13 @@ def _centroid_labels(ax, adata, basis, groupby, fontsize=TEXTFS):
 def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol=3):
     """Grid of large square UMAP panels, one-column legends (patient: up to 2 columns).
     panels: list of (basis, obs column, panel title); columns in `labelled` get centroid labels.
-    A 'patient' panel with more than MAX_PATIENTS_PLOT patients is coloured by batch instead (duplicates dropped)."""
-    swapped, seen, keep = set(), set(), []
-    for basis, c, t in panels:
-        c2 = _plot_key(adata, c)
-        if c2 != c:
-            swapped.add(c)
-            t = t.replace(c, c2) if c in t else c2
-        if (basis, c2) not in seen:                      # e.g. patient -> batch next to a batch panel
-            seen.add((basis, c2)); keep.append((basis, c2, t))
+    'patient' panels are dropped when there are more than MAX_PATIENTS_PLOT patients; so are columns missing from obs."""
+    n_pat = adata.obs["patient"].nunique() if "patient" in adata.obs else 0
+    keep = [p for p in panels if p[1] in adata.obs and not (p[1] == "patient" and n_pat > MAX_PATIENTS_PLOT)]
+    if len(keep) < len(panels):
+        log.info(f"[plot_umaps] Not plotted: {sorted({p[1] for p in panels} - {p[1] for p in keep})}"
+                 + (f" ({n_pat} patients > {MAX_PATIENTS_PLOT})" if n_pat > MAX_PATIENTS_PLOT else ""))
     panels = keep
-    if swapped:
-        log.info(f"[plot_umaps] {adata.obs['patient'].nunique()} patients > {MAX_PATIENTS_PLOT}: patient panels coloured by batch")
     plot = adata.copy()
     for c in {c for _, c, _ in panels}:
         plot.obs[c] = plot.obs[c].astype(str).astype("category")
