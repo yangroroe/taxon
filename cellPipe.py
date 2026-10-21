@@ -393,6 +393,11 @@ def keep_author_embeddings(adata):
     return adata
 
 
+def _groups(n, key):
+    """'10 batches', '142 patients', '6 samples': count + plural of the grouping column."""
+    return f"{n} " + ("batches" if key == "batch" else key + "s")
+
+
 def check_batch(adata, batch_key):
     """Batch column must exist with no missing values. Returns the number of batches."""
     if batch_key not in adata.obs.columns:
@@ -402,8 +407,8 @@ def check_batch(adata, batch_key):
     if n_missing:
         raise ValueError(f"[check_batch] {n_missing:,} cells have a missing '{batch_key}'")
     counts = adata.obs[batch_key].value_counts()
-    log.info(f"[check_batch] {len(counts)} batches in '{batch_key}' "
-             f"(cells per batch: min {counts.min():,}, median {int(counts.median()):,}, max {counts.max():,})")
+    log.info(f"[check_batch] {_groups(len(counts), batch_key)} in '{batch_key}' "
+             f"(cells per group: min {counts.min():,}, median {int(counts.median()):,}, max {counts.max():,})")
     return len(counts)
 
 
@@ -558,7 +563,7 @@ def plot_integration(adata, png_path, clusterKey, batchKey="batch"):
         if legend == "right margin" and h:
             ax.legend(h, l, ncol=_legend_ncol(c, len(l)), loc="center left", bbox_to_anchor=(1.0, 0.5),
                       fontsize=9, frameon=False, markerscale=2)
-    fig.suptitle(f"Integration: Harmony on '{batchKey}' ({n_batch} batches) | {plot.n_obs:,} cells", fontsize=20, y=1.03)
+    fig.suptitle(f"Integration: Harmony on '{batchKey}' ({_groups(n_batch, batchKey)}) | {plot.n_obs:,} cells", fontsize=20, y=1.03)
     plt.tight_layout()
     plt.savefig(png_path, dpi=100, bbox_inches="tight")
     plt.close(fig)
@@ -1055,6 +1060,23 @@ def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol
     plt.savefig(path, dpi=100, bbox_inches="tight")
     plt.close(fig)
     log.info(f"[plot_umaps] Saved {path}")
+
+
+def plot_author_annotation(adata, path, col="celltype.author"):
+    """figure0: the authors' cell type labels, on the authors' UMAP (obsm X_umap_author) if the raw file had one,
+    otherwise on the Harmony UMAP. Skipped (logged) when the dataset has no author labels (all NIL / missing)."""
+    if col not in adata.obs or adata.obs[col].astype(str).str.strip().str.lower().isin(MISSING_VALUES | {"nil"}).all():
+        log.info(f"[plot_author_annotation] No author cell types in obs['{col}']: figure0 skipped")
+        return
+    basis = next((b for b in ["X_umap_author", "X_umap_harmony", "X_umap"] if b in adata.obsm), None)
+    if basis is None:
+        log.info("[plot_author_annotation] No UMAP in obsm: figure0 skipped")
+        return
+    where = "author UMAP" if basis == "X_umap_author" else ("Harmony UMAP" if basis == "X_umap_harmony" else "UMAP")
+    plot = sc.AnnData(obs=adata.obs[[col]].astype(str).copy())    # light object: labels + one embedding
+    plot.obsm[basis] = np.asarray(adata.obsm[basis])[:, :2]
+    plot_umaps(plot, [(basis, col, f"{col} ({where})")], path, f"Author annotation ({adata.obs[col].nunique()} types)",
+               labelled=(col,), ncol=1)
 
 
 def plot_dotplot_final(adata, path, groupby="annotL2", markers=None):
