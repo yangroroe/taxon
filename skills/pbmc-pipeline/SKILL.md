@@ -57,3 +57,6 @@ RUN 1 on ~530k cells takes most of its time in Harmony (PyTorch on CPU, faster w
 - **New dataset**: [new-dataset.md](new-dataset.md).
 - **Integration key**: `INTEGRATE_BY = "patient"` removes donor effects but patient is confounded with disease severity in disease cohorts; `"batch"` (sequencing chip) keeps biology. Compare the `batch`, `patient`, `disease`, `subtype` panels of figure 2 before choosing.
 - **Changing `cellPipe.py`**: it serves every dataset. Keep existing defaults and signatures, add options instead; test on small synthetic AnnData, never the real data; ask before committing.
+- **Log every change** to `cellPipe.py`, `markers/` or this skill in `/home/ouyangjfc/home/yylim/datasets/pipeline/CHANGELOG.md`:
+  a line under today's date (newest first) saying what changed, any edit dataset scripts need, and the commit hash.
+  Read CHANGELOG.md only when asked what changed or when a dataset script seems out of date.

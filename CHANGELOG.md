@@ -1,0 +1,44 @@
+# Pipeline changelog
+
+Changes to `cellPipe.py`, `markers/` and `skills/pbmc-pipeline/`. Newest first; one line per change, with its commit.
+Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`) are not in this repo: note their
+required edits here when a pipeline change needs them.
+
+## 2026-10-21
+- Merged `claude.geneexp.csv` has `nearest_clusters` again (3 closest by Harmony PCA centroid, every row); skill adds a
+  position check after marker-based labelling (lowers confidence, never overrides markers). `1573e57`
+- `pbmcMarkers.csv`: 35 negative markers (`Dir = neg`); skill rule: negatives must be low, cited in evidence.
+  `MARKERS` setting: each dataset names its marker file (`load_markers(name or path)`). Dataset scripts: add
+  `MARKERS = "pbmcMarkers.csv"` and pass `markers=PANEL`. `72d3e38`
+- `figure0_authorAnnotation`: author cell types on the author UMAP, else the Harmony UMAP; skipped without author
+  labels. Titles and logs name the integration key ("142 patients", not "142 batches"). `a569286`
+- Marker panel read from `markers/pbmcMarkers.csv` (grouped by L1); `PBMC_MARKERS` dict removed. CSV gains CTLA4,
+  IGHD, KLRB1, TRDC, CSF3R, FCGR3B (markers) and CPA3, TPSAB1, MKI67, TOP2A, MALAT1, NEAT1, MT-CO2 (`Type = qc`).
+  Dataset scripts: `DOTPLOT_ORDER` uses L1 names (LymBC, LymT4, ...). `94a6ddf`
+- Pseudobulk removed (`pseudobulk`, `pseudobulk_umap`, `who_colors`, `plot_pseudobulk_umap`). RUN 2 keeps removed
+  lowQual/doublet cells in `uns["removed_cells"]`; `with_removed()` puts them back in figures 1/2 on reruns. `306b8e3`
+- No patient panels in UMAP grids when > 30 patients; integration plot uses batch instead. `ff88fe2`
+- Figure 3 grid: 2 columns when patient is not plotted (dataset script change).
+
+## 2026-10-20
+- Patient legends max 2 columns; first version of the > 30 patients rule (superseded by `ff88fe2`). `478ece3`
+- Subclustering is a separate pass on the saved clustering (`SUBCLUSTER = True` + `SUBCLUSTER_RES`, never
+  reclusters); subclusters get markers vs the whole dataset and vs siblings; small subclusters folded. `1584d51`
+- Subcluster rows merged into the claude CSVs (no `_sub` files); Harmony and subclustering log a few lines only;
+  pandas PerformanceWarning silenced. `7bc4b38`
+- Skill: RUN 2 copies the final object to `datasets_processed/`; subcluster-or-not step. `b14eddc`
+- `pbmc-pipeline` Claude skill added (linked from `~/.claude/skills`). `93b7cd3`
+- `setup_logger(mode="a")` appends logs; diagonal clustering dotplot (`plot_dotplot_diagonal`). `1757420`
+- Dataset scripts (Su20): QC moved from 0raw.py to annot.py RUN 1; User Input block at the top; `RUN` switch;
+  `INTEGRATE_BY`; `N_THREADS`; claude file names (`claude.geneexp/markers/output.csv`); no clustered h5ad.
+
+## 2026-10-16
+- Pseudobulk functions added (removed again 2026-10-21). `90eef6c` .. `df55f37`
+- annot RUN 2 does everything: `plot_umaps`, `plot_dotplot_final`, `plot_composition`, `removeLowQual`. `8f4a337`
+- `subclustNmarkers` and extra panel markers (MAIT, gdT, Treg, memB, mast, neutrophils). `c57446f`, `593cd16`
+- Embedding (part 2) and annotation (part 3) functions, `qc_std`, `plot_integration`. `bf46bd6`, `55eca09`
+- Single-run QC with the `QC` dict; `minPctMT`. `4f7a1ee`, `18fd7fb`, `fb6a858`
+
+## 2026-10-15
+- Initial shared pipeline (`cellPipe.py`, `CLAUDE.md`, `markers/`), shared-server rules, QC histograms with labelled
+  cutoffs, `log_summary`, logging with the cellPipe commit in each log. `5404a92` .. `ebb950d`
