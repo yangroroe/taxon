@@ -34,6 +34,8 @@ TRDV2/TRGV9 in part of CD8, cDC1 in cDC2) with the minority large enough to matt
 - `<ds>.claude.geneexp.csv`: one row per cluster to annotate: `parent`, `n_cells`, `pct_of_parent`, `n_patients`,
   `top_patient_frac`, `median_nGene/nCount/pctMT`, `top_markers` (vs the whole dataset: identity),
   `top_markers_vs_siblings` (what separates it inside its parent), and `<gene>_mean` / `<gene>_pct` for every panel gene.
+  Position: `nearest_clusters` (3 closest clusters by Harmony PCA centroid) and `umap_x` / `umap_y` (Harmony UMAP
+  centroid). Use nearest_clusters for neighbours; UMAP distances between far-apart groups are not reliable.
 - `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster, `reference = all clusters` (vs the whole dataset)
   and, for subclusters, `reference = sibling subclusters` (vs the other subclusters of the same parent). Read
   `top_markers` in geneexp first; open this file only for clusters you cannot call from it.
@@ -97,5 +99,11 @@ CPA3/TPSAB1 flag mast cells, MKI67/TOP2A proliferation, MALAT1/NEAT1/MT-CO2 low 
    force a label: recommend subclustering it (`SUBCLUSTER_RES`) or a higher resolution if it is already a subcluster.
 6. Rare types in PBMC (`MyeMn3_Macro`, `MyeMn4_Neu`, `LymNK4_ILC`, `MyeDC3_cDC1`) need their specific markers clearly
    expressed (`_pct` well above other clusters), not just a weak signal.
-7. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
+7. **Position check (after labelling, before the summary)**: for each cluster, its `nearest_clusters` should mostly
+   share its L1 lineage (e.g. a CD4 naive cluster next to other LymT4 / LymT8 clusters; monocytes next to
+   monocytes / DCs), and within a lineage the order should make sense (naive -> memory -> effector T;
+   naive -> memory B -> plasma). If the neighbours are another lineage, re-check the cluster as a doublet,
+   mislabel or transitional state: lower `confidence` and say so in `evidence` (e.g. `nearest: 15, 17 (mono)`).
+   Position is a check, never a decider: it does not override clear marker evidence.
+8. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
    before RUN 2 is started.

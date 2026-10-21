@@ -892,6 +892,12 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
         if "X_umap_harmony" in s.obsm:
             um = pd.DataFrame(np.asarray(s.obsm["X_umap_harmony"])[:, :2], index=obs.index, columns=["umap_x", "umap_y"])
             tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
+        if "X_pca_harmony" in s.obsm:   # 3 closest clusters by Harmony PCA centroid (more faithful than UMAP distance)
+            pcs = pd.DataFrame(np.asarray(s.obsm["X_pca_harmony"]), index=obs.index).groupby(obs[key], observed=True).mean()
+            dist = np.linalg.norm(pcs.values[:, None, :] - pcs.values[None, :, :], axis=2)
+            np.fill_diagonal(dist, np.inf)
+            near = pd.Series([";".join(pcs.index[np.argsort(r)[:3]].astype(str)) for r in dist], index=pcs.index.astype(str))
+            tab["nearest_clusters"] = near.reindex(tab.index.astype(str)).values
         if merge:
             tab["top_markers"] = top10(mk_all)
         tab["top_markers_vs_siblings"] = top10(mk_sib)
