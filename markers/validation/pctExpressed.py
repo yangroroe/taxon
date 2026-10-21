@@ -129,6 +129,7 @@ def run(name):
     out.to_csv(V + f"pctExpressed/{name}.pctExpressed.csv", index=False)
     print(f"{name}: {int(keep.sum()):,} labelled cells, {out.Celltype.nunique()} types, {len(genes)} genes, {time.time()-t0:.0f}s", flush=True)
 CHECK = "--check" in sys.argv
-for name in ([a for a in sys.argv[1:] if a != "--check"] or D):
-    try: run(name)
-    except Exception as ex: print(f"{name}: FAILED {type(ex).__name__}: {ex}", flush=True)
+if __name__ == "__main__":   # importable: markers/reference/umapReference.py reuses the dataset list and label maps
+    for name in ([a for a in sys.argv[1:] if a != "--check"] or D):
+        try: run(name)
+        except Exception as ex: print(f"{name}: FAILED {type(ex).__name__}: {ex}", flush=True)

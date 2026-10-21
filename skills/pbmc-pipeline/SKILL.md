@@ -65,7 +65,8 @@ full support):
    lowQual and doublet calls must be visible there (rules in annotation.md), else a weak point.
 3. **Quality.** lowQual: low nGene/nCount, high pctMT, MT-/ribosomal or `qc` genes on top, no clear lineage.
    doublet: two lineages high together. Patient-driven (`top_patient_frac` > ~0.5): label, medium at most.
-4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage; a mismatch lowers
+4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage and match the usual neighbours in
+   `markers/reference/pbmcNeighbours_<healthy|disease>.csv` (overall map vs `pbmcUMAPreference_*.png`); a mismatch lowers
    confidence and never overrides clear marker evidence.
 5. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
    positives and one negative as % of cells. Show the maintainer a summary before RUN 2.

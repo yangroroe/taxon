@@ -42,9 +42,8 @@ T = {
  "Other1_HSPC": ("Other", "CD34 SPINK2 PRSS57 CYTL1 SMIM24 EGFL7", "", "", ""),
  "Other2_Platelet": ("Other", "PPBP PF4 GNG11 TUBB1 GP9 NRGN", "", "", ""),
  "Other3_RBC": ("Other", "HBB HBA1 ALAS2 AHSP HBM CA1", "", "", ""),
- "Other4_MastBaso": ("Other", "CPA3 MS4A2 HDC GATA2 CLC KIT TPSAB1", "CD3E CD14 CD1C", "", "new: basophils (CLC, HDC) and CD34+ mast-cell progenitors (KIT, TPSAB1); rare; not measured yet"),
 }
-QC = [("proliferation", "MKI67"), ("proliferation", "TOP2A"), ("quality", "MALAT1"), ("quality", "NEAT1"), ("quality", "MT-CO2")]
+QC = [("mast", "CPA3"), ("mast", "TPSAB1"), ("proliferation", "MKI67"), ("proliferation", "TOP2A"), ("quality", "MALAT1"), ("quality", "NEAT1"), ("quality", "MT-CO2")]
 rows = []
 def stat(ct, g):
     k = (ALIAS.get(ct, ct), g)

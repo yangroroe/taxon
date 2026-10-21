@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 import scanpy as sc
+import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import seaborn as sns
@@ -1041,6 +1042,125 @@ def _centroid_labels(ax, adata, basis, groupby, fontsize=TEXTFS):
                 ha="center", va="center", bbox=dict(boxstyle="round,pad=0.1", fc="white", alpha=0.5, ec="none"))
 
 
+# Compartment colours: every L1 group has a base hue; its cell types get distinct shades of it (light -> dark).
+L1_COLORS = {"LymBC": "#2171b5", "LymT4": "#238b45", "LymT8": "#cb181d", "LymTn": "#6a51a3", "LymNK": "#e6550d",
+             "MyeMn": "#8c510a", "MyeDC": "#c51b7d", "Other": "#525252"}
+DISCARD_COLOR = "#d9d9d9"
+
+
+def annot_palette(labels, markers=None):
+    """{label: hex colour} for annotation labels (annotL2 cell types or annotL1 groups), coloured by compartment (L1).
+    Cell types of one L1 group get shades of its hue, spread from light to dark so they stay distinct.
+    L1 comes from the marker file (markers = file name/path, default pbmcMarkers.csv), else the text before '_'.
+    Returns None if any label has no known compartment (the caller keeps the default palette)."""
+    m = pd.read_csv(marker_path(markers))
+    l1_of = dict(zip(m["Celltype"], m["L1"]))
+    labels = [str(x) for x in labels]
+    group = {}
+    for lab in labels:
+        if lab.lower() in DISCARD_LABELS:
+            continue
+        l1 = lab if lab in L1_COLORS else l1_of.get(lab, next((k for k in L1_COLORS if lab.startswith(k)), lab.split("_")[0]))
+        if l1 not in L1_COLORS:
+            return None
+        group.setdefault(l1, []).append(lab)
+    pal = {lab: DISCARD_COLOR for lab in labels if lab.lower() in DISCARD_LABELS}
+    for l1, labs in group.items():
+        base = np.array(matplotlib.colors.to_rgb(L1_COLORS[l1]))
+        labs = sorted(labs, key=_natural_key)
+        n = len(labs)
+        for i, lab in enumerate(labs):
+            t = 0.0 if n == 1 else -0.45 + 0.8 * i / (n - 1)     # -0.45 (lighter) ... +0.35 (darker)
+            rgb = base + (1 - base) * -t if t < 0 else base * (1 - t)
+            pal[lab] = matplotlib.colors.to_hex(np.clip(rgb, 0, 1))
+    return pal
+
+
+HEALTHY_LABELS = {"healthy", "control", "controls", "hc", "normal", "nil", "none", "ctrl"}
+HEALTHY_COLOR = "#bdbdbd"
+ORDINAL_COLS = ("subtype", "severity", "timepoint", "who", "stage", "grade")
+
+
+def _ordinal_value(cat):
+    """Number for an ordered label: 'WHO-4' -> 4, 'T2' -> 2, 'Day28' -> 28; a run of consecutive digits is a range,
+    'WHO-123' -> 2 and 'WHO-67' -> 6.5 (COMBAT-style). None if the label has no number."""
+    import re
+    nums = re.findall(r"\d+", str(cat))
+    if not nums:
+        return None
+    d = nums[0]
+    if len(d) > 1 and all(int(b) - int(a) == 1 for a, b in zip(d, d[1:])):
+        return float(np.mean([int(x) for x in d]))
+    return float(d)
+
+
+def ordinal_palette(series, col=""):
+    """{category: colour} for an ordered column (WHO score, severity, timepoint): healthy/control/NIL grey, the rest a
+    light -> dark gradient (YlOrRd) by order. Order = the categorical order if the column is an ordered categorical,
+    else the number in each label. None when the column does not look ordinal (then the default palette is used)."""
+    cats = list(series.cat.categories) if isinstance(series.dtype, pd.CategoricalDtype) else sorted(pd.unique(series.astype(str)))
+    rest = [c for c in cats if str(c).strip().lower() not in HEALTHY_LABELS]
+    if isinstance(series.dtype, pd.CategoricalDtype) and series.cat.ordered:
+        order = rest
+    else:
+        if str(col).lower() not in ORDINAL_COLS or len(rest) < 2:
+            return None
+        vals = {c: _ordinal_value(c) for c in rest}
+        if any(v is None for v in vals.values()):
+            return None
+        order = sorted(rest, key=lambda c: (vals[c], str(c)))
+    cmap = plt.get_cmap("YlOrRd")
+    pal = {c: HEALTHY_COLOR for c in cats if c not in rest}
+    for i, c in enumerate(order):
+        pal[c] = matplotlib.colors.to_hex(cmap(0.3 + 0.7 * (i / max(len(order) - 1, 1))))
+    return pal
+
+
+def _text_color(c):
+    """Readable text colour: light shades are darkened (label text is drawn on white)."""
+    rgb = np.array(matplotlib.colors.to_rgb(c))
+    lum = rgb @ [0.299, 0.587, 0.114]
+    return matplotlib.colors.to_hex(rgb * (0.55 / lum) if lum > 0.55 else rgb)
+
+
+def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
+    """Labels outside the cloud of cells (left or right, by the side of their centroid), spread so they do not
+    overlap, each joined to its population's centre by a thin line (like ggrepel with segments). The centre is the
+    cell closest to the population's median, so it always lies on the population."""
+    coords = np.asarray(coords)[:, :2]
+    labels = np.asarray(labels).astype(str)
+    x0, y0 = coords.min(axis=0); x1, y1 = coords.max(axis=0)
+    cx, w, h = (x0 + x1) / 2, x1 - x0, y1 - y0
+    anchors = []
+    for lab in pd.unique(labels):
+        pts = coords[labels == lab]
+        med = np.median(pts, axis=0)
+        anchors.append((lab, pts[np.argmin(((pts - med) ** 2).sum(axis=1))]))
+    # vertical room per label in data units (axes are ~18 in tall in plot_umaps)
+    step = max(h * fontsize * 1.6 / 72 / 18, h / max(len(anchors), 1) / 2.2) if len(anchors) else 0
+    pad = 0.06 * w
+    for side in ["left", "right"]:
+        sel = sorted([a for a in anchors if (a[1][0] < cx) == (side == "left")], key=lambda a: a[1][1])
+        ys = [a[1][1] for a in sel]
+        for i in range(1, len(ys)):                       # push up until labels are `step` apart
+            ys[i] = max(ys[i], ys[i - 1] + step)
+        if ys and ys[-1] > y1:                            # shift back down if the column runs off the top
+            shift = ys[-1] - y1
+            ys = [y - shift for y in ys]
+            for i in range(len(ys) - 2, -1, -1):
+                ys[i] = min(ys[i], ys[i + 1] - step)
+        xl = x0 - pad if side == "left" else x1 + pad
+        for (lab, (ax_, ay_)), ly in zip(sel, ys):
+            ax.plot([ax_, xl], [ay_, ly], color="#444444", lw=1.2, zorder=4)
+            ax.scatter([ax_], [ay_], s=25, color="black", zorder=5)
+            ax.text(xl, ly, f" {lab} " if side == "right" else f" {lab} ", fontsize=fontsize, fontweight="bold",
+                    ha="right" if side == "left" else "left", va="center", zorder=6,
+                    color=_text_color((color_of or {}).get(lab, "black")))
+    xr = 0.45 * w                                         # room for the label columns
+    ax.set_xlim(x0 - pad - xr, x1 + pad + xr)
+    ax.set_ylim(min(y0, *(a[1][1] for a in anchors)) - step, y1 + step)
+
+
 def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol=3):
     """Grid of large square UMAP panels, one-column legends (patient: up to 2 columns).
     panels: list of (basis, obs column, panel title); columns in `labelled` get centroid labels.
@@ -1052,15 +1172,27 @@ def plot_umaps(adata, panels, path, title, labelled=("annotL2", "annotL1"), ncol
                  + (f" ({n_pat} patients > {MAX_PATIENTS_PLOT})" if n_pat > MAX_PATIENTS_PLOT else ""))
     panels = keep
     plot = adata.copy()
+    pals = {}
     for c in {c for _, c, _ in panels}:
-        plot.obs[c] = plot.obs[c].astype(str).astype("category")
+        ordered = isinstance(plot.obs[c].dtype, pd.CategoricalDtype) and plot.obs[c].cat.ordered
+        if not ordered:
+            plot.obs[c] = plot.obs[c].astype(str).astype("category")
+        opal = ordinal_palette(plot.obs[c], c)            # WHO score / severity / timepoint: gradient, healthy grey
+        if opal:                                           # legend in gradient order: healthy first, then low -> high
+            plot.obs[c] = plot.obs[c].cat.reorder_categories(list(opal))
+            plot.uns[f"{c}_colors"] = [opal[k] for k in plot.obs[c].cat.categories]
+        if c in ("annotL2", "annotL1"):                   # compartment colours (shades of one hue per L1)
+            pal = annot_palette(plot.obs[c].cat.categories)
+            if pal:
+                plot.uns[f"{c}_colors"] = [pal[k] for k in plot.obs[c].cat.categories]
+                pals[c] = pal
     nrow = -(-len(panels) // ncol)
     fig, axes = plt.subplots(nrow, ncol, figsize=(26 * ncol, 22 * nrow), squeeze=False)
     for ax, (basis, c, t) in zip(axes.ravel(), panels):
         sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
                         legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
         if c in labelled:
-            _centroid_labels(ax, plot, basis, c)
+            _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c))
         ax.set_title(t, fontsize=TITLE_FS)
         ax.set_box_aspect(1)
         h, l = ax.get_legend_handles_labels()

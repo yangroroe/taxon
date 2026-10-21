@@ -5,6 +5,14 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-21
+- UMAP plots (`plot_umaps`): annotL2/annotL1 coloured by compartment (`annot_palette`: one hue per L1, distinct shades
+  per cell type); labels placed outside the cells with a line to each population centre (`_repel_labels`); ordered
+  columns (WHO score, severity, timepoint, or any ordered categorical) get a light -> dark gradient with healthy /
+  control / NIL grey (`ordinal_palette`). No change needed in dataset scripts. (commit pending)
+- `pbmcMarkers.csv`: Other4_MastBaso removed (31 types); CPA3/TPSAB1 back as `qc` mast genes. (commit pending)
+- `markers/reference/`: rough PBMC layout reference from 12 healthy / 6 disease labelled datasets (`umapReference.py`):
+  aligned median UMAP position per cell type, usual nearest neighbours (Harmony PCA), plots. Skill position check now
+  compares clusters' neighbours and the overall map with it. `validation/pctExpressed.py` is importable. (commit pending)
 - `markers/` cleaned: unused `pbmcAnnot.py` removed (not used by the pipeline; Terekhova23 keeps its own copy); the three
   % expressed scripts merged into `markers/validation/pctExpressed.py` (all 14 datasets, healthy donors; `--check` counts
   labelled cells only). Results unchanged, not recomputed. `2f85f47`

@@ -147,5 +147,14 @@ tiny (< ~30 cells, too small to call). Name the weak points in `evidence`.
    L1, and within a lineage the order should make sense (e.g. naive -> memory -> effector). If the neighbours are
    another lineage, re-check it as a doublet, mislabel or transitional state: lower `confidence` and say so in
    `evidence` (e.g. `nearest: 15, 17 (other lineage)`). Position never overrides clear marker evidence.
+   **Compare with the PBMC reference layout** (`markers/reference/`; `_healthy` files for healthy cohorts, `_disease`
+   for disease cohorts): `pbmcNeighbours_<state>.csv` lists, for each cell type, the types that are usually among its
+   3 nearest by Harmony-PCA centre (`freq` = share of datasets). For each labelled cluster, map its `nearest_clusters`
+   to their labels and check that at least one is the same type or a reference neighbour with `freq` >= 0.5 (use rows
+   with `n_datasets_both` >= 3; Other types and types seen in 1-2 datasets are not reliable). No match = a weak point
+   and a reason to re-check the label. Then look at the whole map: the labelled UMAP (figure 3) should follow the
+   overall trend of `pbmcUMAPreference_<state>.png` (CD4/CD8 naive -> memory -> effector CD8 -> NK continuum; B
+   branch; monocytes with DCs; small Other types apart). Orientation differs between datasets; compare
+   relationships, not coordinates. Report big departures in the summary (e.g. NK sitting with monocytes).
 9. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
    before RUN 2 is started.
