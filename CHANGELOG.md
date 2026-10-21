@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-21
-- SKILL.md: "How to annotate" summary (expression with negatives first, then quality, then position check). (uncommitted)
+- SKILL.md: "How to annotate" summary (expression with negatives first, then quality, then position check). `e97ccf4`
 - CHANGELOG.md added (backfilled from 2026-10-15); skill rule: log every change here. `ea0d19b`
 - Merged `claude.geneexp.csv` has `nearest_clusters` again (3 closest by Harmony PCA centroid, every row); skill adds a
   position check after marker-based labelling (lowers confidence, never overrides markers). `1573e57`
