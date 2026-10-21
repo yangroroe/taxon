@@ -56,9 +56,10 @@ part of the cluster), with the minority large enough to matter (~>10% of the clu
   (% of the cluster's cells with any count of the gene) and `<gene>_mean` (mean log-normalised expression).
   Position: `nearest_clusters` (3 closest clusters by Harmony PCA centroid) and `umap_x` / `umap_y` (Harmony UMAP
   centroid). Use nearest_clusters for neighbours; UMAP distances between far-apart groups are not reliable.
-- `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster with `pct_in` / `pct_out` (% expressing inside the
-  cluster vs the reference), `reference = all clusters` and, for subclusters, `reference = sibling subclusters`.
-  Read `top_markers` in geneexp first; open this file only for clusters you cannot call from it.
+- `<ds>.claude.markers.csv`: top 30 Wilcoxon markers per cluster (data-driven, not limited to the marker file) with
+  `logfoldchanges` and `pct_in` / `pct_out` (% expressing inside the cluster vs the reference),
+  `reference = all clusters` and, for subclusters, `reference = sibling subclusters`. Read it for **every** cluster
+  (step 2 of How to decide): it is the independent check on the marker-file call.
 - `figures/<ds>.annot.dotplot_clustR3.png` (and `_clustR3sub.png`): marker-file genes by L1 group, clusters in
   diagonal order; dot size = % expressing, colour = mean expression.
 
@@ -86,7 +87,8 @@ A weak point is any of:
 - a competing label almost as well supported (e.g. a sibling subtype's markers also enriched);
 - patient-driven (`top_patient_frac` > ~0.5);
 - quality warning without being lowQual (lower nGene than its lineage, raised pctMT, stress genes on top);
-- `nearest_clusters` mostly of another L1.
+- `nearest_clusters` mostly of another L1;
+- the cluster's own top markers (`claude.markers.csv`) do not support the call (step 2).
 
 **high** = no weak points. **medium** = exactly one. **low** = two or more, or a mixed cluster labelled by its
 majority. `lowQual` / `doublet` rows: **high** when the pattern is clear, **medium** when borderline or the cluster is
@@ -96,19 +98,32 @@ tiny (< ~30 cells, too small to call). Name the weak points in `evidence`.
 
 1. **Gene expression decides.** Lineage first (from lineage positives), then the subtype (marker positives), and
    check the label's negatives are low. A failed negative lowers `confidence` or points to a doublet / mixed cluster.
-2. **lowQual**: low `median_nGene` / `median_nCount` vs similar clusters, high `median_pctMT`, top markers dominated by
+2. **Cross-check with the cluster's own markers (`claude.markers.csv`, every cluster).** The marker-file call
+   should be visible in the cluster's top 30 vs all clusters (and vs siblings for subclusters):
+   - **high** needs it: the label's lineage / subtype genes, or genes known for that type, among the top markers with
+     `pct_in` well above `pct_out`. If the top markers point elsewhere, or a subtype's defining gene is in only a
+     minority of cells (e.g. the label rests on a gene at ~10% while the top markers describe another type), it is a
+     weak point; relabel or recommend subclustering when the top markers clearly describe another type.
+   - **lowQual** needs it: top markers dominated by MT- / ribosomal / `qc` genes with low fold change, or no lineage
+     genes. Strong lineage genes (high fold change, high `pct_in`) on top mean a real population with low depth:
+     lower to `medium` / `low` or label the lineage instead. Check that the type is not one with naturally low nGene.
+   - **doublet** needs it: genes of the second lineage among the top 30 (vs all or vs siblings). If they appear only in
+     the marker-file `_pct`, not in the top markers, the call is `medium` at most.
+   - Top markers naming a type missing from the marker file: report it to the maintainer (and suggest marker-file rows).
+   Cite the deciding top marker in `evidence` as `GENE in/out%`, e.g. `<gene> 87/3%`.
+3. **lowQual**: low `median_nGene` / `median_nCount` vs similar clusters, high `median_pctMT`, top markers dominated by
    MT- / ribosomal genes or the marker file's quality (`qc`) genes, and no clear lineage.
-3. **doublet**: lineage positives of two lineages high in the same cluster, usually with higher `median_nGene` /
+4. **doublet**: lineage positives of two lineages high in the same cluster, usually with higher `median_nGene` /
    `median_nCount` than either lineage alone. A small cell-fragment signal (e.g. platelet genes) on top of a clear
    lineage = cells carrying that fragment; label by the clear lineage unless the fragment signal dominates.
-4. **Patient-specific**: `top_patient_frac` > ~0.5 means one patient drives the cluster. Still label it by markers, but
+5. **Patient-specific**: `top_patient_frac` > ~0.5 means one patient drives the cluster. Still label it by markers, but
    mention it in `evidence` and set `confidence` no higher than `medium`.
-5. **Mixed clusters**: do not force a label: recommend subclustering it (`SUBCLUSTER_RES`) or a higher resolution if
+6. **Mixed clusters**: do not force a label: recommend subclustering it (`SUBCLUSTER_RES`) or a higher resolution if
    it is already a subcluster.
-6. **Rare types** need their specific markers clearly enriched (`_pct` well above every other cluster), not a weak signal.
-7. **Position check (after labelling, before the summary)**: each cluster's `nearest_clusters` should mostly share its
+7. **Rare types** need their specific markers clearly enriched (`_pct` well above every other cluster), not a weak signal.
+8. **Position check (after labelling, before the summary)**: each cluster's `nearest_clusters` should mostly share its
    L1, and within a lineage the order should make sense (e.g. naive -> memory -> effector). If the neighbours are
    another lineage, re-check it as a doublet, mislabel or transitional state: lower `confidence` and say so in
    `evidence` (e.g. `nearest: 15, 17 (other lineage)`). Position never overrides clear marker evidence.
-8. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
+9. Fill every row, then show the maintainer a summary (cluster -> label, confidence, anything low-confidence or flagged)
    before RUN 2 is started.

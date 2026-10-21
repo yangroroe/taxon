@@ -59,11 +59,13 @@ Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) co
 
 1. **Gene expression decides.** Lineage positives in most cells, subtype positives enriched vs other clusters (dropout
    keeps some true markers at 10-30%), and the label's negatives (`Dir = neg`) low, roughly < 15%.
-2. **Quality.** lowQual: low nGene/nCount, high pctMT, MT-/ribosomal or `qc` genes on top, no clear lineage.
+2. **Cross-check every cluster with its own top markers** (`claude.markers.csv`, `pct_in` / `pct_out`): high,
+   lowQual and doublet calls must be visible there (rules in annotation.md), else a weak point.
+3. **Quality.** lowQual: low nGene/nCount, high pctMT, MT-/ribosomal or `qc` genes on top, no clear lineage.
    doublet: two lineages high together. Patient-driven (`top_patient_frac` > ~0.5): label, medium at most.
-3. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage; a mismatch lowers
+4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage; a mismatch lowers
    confidence and never overrides clear marker evidence.
-4. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
+5. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
    positives and one negative as % of cells. Show the maintainer a summary before RUN 2.
 
 ## Other tasks
