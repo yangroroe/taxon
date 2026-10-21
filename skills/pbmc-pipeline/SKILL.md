@@ -55,7 +55,9 @@ RUN 1 on ~530k cells takes most of its time in Harmony (PyTorch on CPU, faster w
 ## How to annotate (summary; full rules in [annotation.md](annotation.md), read it before annotating)
 
 Genes and labels come only from the dataset's `MARKERS` file (+ `lowQual`, `doublet`); no genes are listed here.
-Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) compared across clusters:
+Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) compared across clusters and, when the
+marker file has `pct_expected` / `pct_range`, against each gene's measured norm (a low-detection gene at its expected % is
+full support):
 
 1. **Gene expression decides.** Lineage positives in most cells, subtype positives enriched vs other clusters (dropout
    keeps some true markers at 10-30%), and the label's negatives (`Dir = neg`) low, roughly < 15%.

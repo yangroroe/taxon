@@ -27,6 +27,9 @@ To add or change markers, edit that file only.
 | `Type` | `lineage` (shared by the lineage), `marker` (specific to this type), `negative`, or `qc` |
 | `Dir` | `pos` = should be expressed; `neg` = should be low |
 | `Gene` | gene symbol (also a `<gene>_pct` / `<gene>_mean` column in geneexp) |
+| `pct_expected` | (if present) median % of cells of this type expressing the gene, measured in healthy PBMC datasets |
+| `pct_range` | (if present) min-max of that % across datasets; `n_datasets` = how many datasets measured it |
+| `Note` | (if present) cell-type caveats, e.g. a gene that is lowly detected or not a clean negative |
 
 - Labels are the `Celltype` values whose `Type` is not `qc`, plus `lowQual` and `doublet`. If a cluster fits none,
   say so to the maintainer rather than inventing a label.
@@ -65,6 +68,21 @@ part of the cluster), with the minority large enough to matter (~>10% of the clu
 
 ## Reading % of cells expressing (`_pct`)
 
+**With `pct_expected` in the marker file**, judge each gene against its own norm, not a fixed cutoff:
+- A positive at or near `pct_expected` (inside `pct_range`) is full support, even when low: a gene expected at
+  ~30% and seen at 30% is as strong as a gene expected at 95% and seen at 95%.
+- A positive far below its range (e.g. under half of `pct_expected`) is a weak point; if most of the cluster's
+  positives are low, suspect lowQual, a mixed cluster or the wrong label.
+- A negative is judged against the `pct_expected` of that gene in the types where it is a positive: well below
+  them = fine; close to them = a weak point (doublet / mixed / mislabel).
+- If almost every gene in almost every cluster sits below its range, the dataset is shallower than the reference
+  (depth, chemistry): rely on enrichment between clusters and say so in the summary.
+- `pct_expected` comes from healthy donors; disease can shift some genes (interferon, activation, HLA class II).
+  Rows without `pct_expected` (new or rare types) fall back to the rules below.
+- Read the `Note` column before calling a type.
+
+**Without `pct_expected`** (or in addition to it):
+
 `_pct` is the main evidence; `_mean` confirms it. Always compare a cluster with the other clusters, not only with a
 fixed number: lowly expressed genes are detected in only part of the cells that truly express them (dropout), and
 very abundant genes leak a low background into every cluster (ambient RNA).
@@ -83,6 +101,7 @@ very abundant genes leak a low background into every cluster (ambient RNA).
 
 A weak point is any of:
 - a negative above ~15% or clearly above background;
+- (with `pct_expected`) the label's positives mostly below their `pct_range`;
 - subtype markers only modestly enriched (less than ~2-3x the other clusters of the lineage) or carried by one gene;
 - a competing label almost as well supported (e.g. a sibling subtype's markers also enriched);
 - patient-driven (`top_patient_frac` > ~0.5);
