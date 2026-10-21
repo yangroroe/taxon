@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-21
 - Skill: missing top markers are a weak point, not a reason to relabel; low-detection subtypes keep their label
-  when several of their genes are enriched together (lesson from Su20 Treg). (commit pending)
+  when several of their genes are enriched together (lesson from Su20 Treg). `d94c14b`
 - Skill: every cluster is cross-checked against its own top markers (`claude.markers.csv`, pct_in/pct_out);
   high, lowQual and doublet calls must show there, else a weak point. `d1ab7f9`
 - Skill: gene-free annotation rules (vocabulary table removed; marker file is the only gene source); rules for reading % of cells expressing (dropout, background); confidence rubric (count weak points). `e2cf2d0`
