@@ -5,6 +5,13 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-21
+- `markers/` cleaned: unused `pbmcAnnot.py` removed (not used by the pipeline; Terekhova23 keeps its own copy); the three
+  % expressed scripts merged into `markers/validation/pctExpressed.py` (all 14 datasets, healthy donors; `--check` counts
+  labelled cells only). Results unchanged, not recomputed. (commit pending)
+- `pbmcMarkers.csv` replaced by the v2 panel (old v1 deleted; it is in git history): 32 types, `pct_expected` /
+  `pct_range` / `n_datasets` / `Note` columns. All v1 cell-type names and L1 groups kept; new types LymBC4_intB,
+  LymNK5_prolifNK, LymTn3_prolifT, MyeDC4_ASDC, Other4_MastBaso; 207 panel genes (was 84), so dotplots are wider.
+  Rebuilt by `markers/validation/build_pbmcMarkers.py`. Datasets with `MARKERS = "pbmcMarkers.csv"` use it on their next run. (commit pending)
 - Draft `markers/pbmcMarkers_v2.csv` (not the default): 32 types (adds LymBC4_intB, LymNK5_prolifNK, LymTn3_prolifT,
   MyeDC4_ASDC, Other4_MastBaso), markers chosen from `pbmcMarkers_literature.csv` + measured detection, with
   `pct_expected` / `pct_range` / `n_datasets` / `Note` columns. Try it with `MARKERS = "pbmcMarkers_v2.csv"`.

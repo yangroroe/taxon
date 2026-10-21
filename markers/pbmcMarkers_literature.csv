@@ -1,51 +1,51 @@
 Celltype,L1,Status,Type,Dir,Gene,n_papers,Source,Source_DOI,In_current,Note
-LymBC1_naiveB,LymBC,existing,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC1_naiveB,LymBC,existing,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC1_naiveB,LymBC,existing,lineage,pos,CD79A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymBC1_naiveB,LymBC,existing,lineage,pos,CD79B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC1_naiveB,LymBC,existing,lineage,pos,CD79B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC1_naiveB,LymBC,existing,lineage,pos,CD19,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymBC1_naiveB,LymBC,existing,marker,pos,IGHD,2,AZ2;STW;CAN;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,
 LymBC1_naiveB,LymBC,existing,marker,pos,IGHM,2,AZ2;STW;CAN;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,
 LymBC1_naiveB,LymBC,existing,marker,pos,TCL1A,2,AZ2;STW;CAN;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,
 LymBC1_naiveB,LymBC,existing,marker,pos,IL4R,2,AZ2;STW;CAN;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,
-LymBC1_naiveB,LymBC,existing,marker,pos,FCER2,2,AZ2;STW;CAN,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,
-LymBC1_naiveB,LymBC,existing,marker,pos,YBX3,2,AZ2;STW;CAN,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,
+LymBC1_naiveB,LymBC,existing,marker,pos,FCER2,2,AZ2;STW;CAN,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,
+LymBC1_naiveB,LymBC,existing,marker,pos,YBX3,2,AZ2;STW;CAN,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,
 LymBC1_naiveB,LymBC,existing,marker,pos,IGHG3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B naive kappa
 LymBC1_naiveB,LymBC,existing,marker,pos,CD37,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B naive kappa
 LymBC1_naiveB,LymBC,existing,marker,pos,CXCR4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B naive lambda
 LymBC1_naiveB,LymBC,existing,negative,neg,CD27,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymBC1_naiveB,LymBC,existing,negative,neg,TNFRSF13B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC1_naiveB,LymBC,existing,negative,neg,AIM2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymBC1_naiveB,LymBC,existing,negative,neg,TNFRSF13B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC1_naiveB,LymBC,existing,negative,neg,AIM2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymBC1_naiveB,LymBC,existing,negative,neg,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymBC1_naiveB,LymBC,existing,negative,neg,CD14,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymBC_intB,LymBC,new,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymBC_intB,LymBC,new,lineage,pos,CD79A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymBC_intB,LymBC,new,lineage,pos,CD19,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC_intB,LymBC,new,lineage,pos,CD79B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC_intB,LymBC,new,marker,pos,TNFRSF13B,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
-LymBC_intB,LymBC,new,marker,pos,BANK1,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
-LymBC_intB,LymBC,new,marker,pos,LINC01857,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
-LymBC_intB,LymBC,new,marker,pos,AIM2,2,AZ2;STW,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
-LymBC_intB,LymBC,new,marker,pos,RALGPS2,2,AZ2;STW,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,no,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
-LymBC_intB,LymBC,new,marker,pos,IGHM,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,shared with naive B; intermediate has lower TCL1A
-LymBC_intB,LymBC,new,marker,pos,IGHD,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,shared with naive B; intermediate has lower TCL1A
+LymBC_intB,LymBC,new,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymBC_intB,LymBC,new,lineage,pos,CD79A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymBC_intB,LymBC,new,lineage,pos,CD19,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC_intB,LymBC,new,lineage,pos,CD79B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC_intB,LymBC,new,marker,pos,TNFRSF13B,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
+LymBC_intB,LymBC,new,marker,pos,BANK1,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
+LymBC_intB,LymBC,new,marker,pos,LINC01857,2,AZ2;STW;AZ3,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
+LymBC_intB,LymBC,new,marker,pos,AIM2,2,AZ2;STW,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
+LymBC_intB,LymBC,new,marker,pos,RALGPS2,2,AZ2;STW,10.1016/j.cell.2021.04.048;10.3389/fimmu.2021.602539,yes,"between naive and memory: keeps IGHM/IGHD, gains TNFRSF13B/AIM2; atypical/DN2 cells (FCRL5 ITGAX TBX21) fall here or are a separate optional type"
+LymBC_intB,LymBC,new,marker,pos,IGHM,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,shared with naive B; intermediate has lower TCL1A
+LymBC_intB,LymBC,new,marker,pos,IGHD,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,shared with naive B; intermediate has lower TCL1A
 LymBC_intB,LymBC,new,marker,pos,MARCKS,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B intermediate kappa
 LymBC_intB,LymBC,new,marker,pos,CD24,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B intermediate kappa
 LymBC_intB,LymBC,new,marker,pos,FCRL2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B intermediate kappa
 LymBC_intB,LymBC,new,marker,pos,TNFRSF13C,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B intermediate lambda
 LymBC_intB,LymBC,new,marker,pos,CD22,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B intermediate lambda
-LymBC_intB,LymBC,new,negative,neg,CD3D,0,CAN,,no,
-LymBC_intB,LymBC,new,negative,neg,CD14,0,CAN,,no,
-LymBC2_memB,LymBC,existing,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC_intB,LymBC,new,negative,neg,CD3D,0,CAN,,yes,
+LymBC_intB,LymBC,new,negative,neg,CD14,0,CAN,,yes,
+LymBC2_memB,LymBC,existing,lineage,pos,MS4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC2_memB,LymBC,existing,lineage,pos,CD79A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC2_memB,LymBC,existing,lineage,pos,CD19,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymBC2_memB,LymBC,existing,lineage,pos,CD79B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymBC2_memB,LymBC,existing,lineage,pos,CD79B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymBC2_memB,LymBC,existing,marker,pos,TNFRSF13B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymBC2_memB,LymBC,existing,marker,pos,COCH,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC2_memB,LymBC,existing,marker,pos,COCH,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC2_memB,LymBC,existing,marker,pos,SSPN,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymBC2_memB,LymBC,existing,marker,pos,TNFRSF13C,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymBC2_memB,LymBC,existing,marker,pos,CD27,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymBC2_memB,LymBC,existing,marker,pos,AIM2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC2_memB,LymBC,existing,marker,pos,TEX9,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymBC2_memB,LymBC,existing,marker,pos,AIM2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC2_memB,LymBC,existing,marker,pos,TEX9,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymBC2_memB,LymBC,existing,marker,pos,BANK1,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: B memory kappa, B memory lambda"
 LymBC2_memB,LymBC,existing,marker,pos,LINC01781,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: B memory kappa, B memory lambda"
 LymBC2_memB,LymBC,existing,marker,pos,RALGPS2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B memory kappa
@@ -54,9 +54,9 @@ LymBC2_memB,LymBC,existing,marker,pos,IGHA2,1,AZ3,10.1016/j.cell.2021.04.048,no,
 LymBC2_memB,LymBC,existing,marker,pos,BLK,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: B memory lambda
 LymBC2_memB,LymBC,existing,marker,pos,IGHG1,0,CAN,,no,class-switched memory only
 LymBC2_memB,LymBC,existing,marker,pos,IGHA1,0,CAN,,no,class-switched memory only
-LymBC2_memB,LymBC,existing,negative,neg,TCL1A,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,IGHD is kept by unswitched (IgM+IgD+CD27+) memory
+LymBC2_memB,LymBC,existing,negative,neg,TCL1A,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,IGHD is kept by unswitched (IgM+IgD+CD27+) memory
 LymBC2_memB,LymBC,existing,negative,neg,FCER2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,IGHD is kept by unswitched (IgM+IgD+CD27+) memory
-LymBC2_memB,LymBC,existing,negative,neg,IGHD,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,IGHD is kept by unswitched (IgM+IgD+CD27+) memory
+LymBC2_memB,LymBC,existing,negative,neg,IGHD,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,IGHD is kept by unswitched (IgM+IgD+CD27+) memory
 LymBC2_memB,LymBC,existing,negative,neg,CD3D,0,CAN,,yes,
 LymBC2_memB,LymBC,existing,negative,neg,CD14,0,CAN,,yes,
 LymBC_atypB,LymBC,optional (not agreed),marker,pos,FCRL5,1,STW;CAN,10.3389/fimmu.2021.602539,no,atypical / DN2 / age-associated B; expanded in infection and autoimmunity
@@ -65,14 +65,14 @@ LymBC_atypB,LymBC,optional (not agreed),marker,pos,TBX21,1,STW;CAN,10.3389/fimmu
 LymBC_atypB,LymBC,optional (not agreed),marker,pos,FCRL3,1,STW;CAN,10.3389/fimmu.2021.602539,no,atypical / DN2 / age-associated B; expanded in infection and autoimmunity
 LymBC_atypB,LymBC,optional (not agreed),marker,pos,ZEB2,1,STW;CAN,10.3389/fimmu.2021.602539,no,atypical / DN2 / age-associated B; expanded in infection and autoimmunity
 LymBC3_plasmaB,LymBC,existing,marker,pos,MZB1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymBC3_plasmaB,LymBC,existing,marker,pos,JCHAIN,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC3_plasmaB,LymBC,existing,marker,pos,JCHAIN,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC3_plasmaB,LymBC,existing,marker,pos,TNFRSF17,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymBC3_plasmaB,LymBC,existing,marker,pos,DERL3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymBC3_plasmaB,LymBC,existing,marker,pos,TXNDC5,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymBC3_plasmaB,LymBC,existing,marker,pos,DERL3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymBC3_plasmaB,LymBC,existing,marker,pos,TXNDC5,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymBC3_plasmaB,LymBC,existing,marker,pos,POU2AF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymBC3_plasmaB,LymBC,existing,marker,pos,PRDM1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC3_plasmaB,LymBC,existing,marker,pos,XBP1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymBC3_plasmaB,LymBC,existing,marker,pos,TNFRSF13B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC3_plasmaB,LymBC,existing,marker,pos,PRDM1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC3_plasmaB,LymBC,existing,marker,pos,XBP1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymBC3_plasmaB,LymBC,existing,marker,pos,TNFRSF13B,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymBC3_plasmaB,LymBC,existing,marker,pos,ITM2C,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Plasma
 LymBC3_plasmaB,LymBC,existing,marker,pos,IGHA1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Plasma
 LymBC3_plasmaB,LymBC,existing,marker,pos,TXNDC11,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Plasma
@@ -93,29 +93,29 @@ LymNK1_CD56NK,LymNK,existing,lineage,pos,NKG7,1,AZ2;CAN,10.1016/j.cell.2021.04.0
 LymNK1_CD56NK,LymNK,existing,lineage,pos,GNLY,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK1_CD56NK,LymNK,existing,lineage,pos,TYROBP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK1_CD56NK,LymNK,existing,marker,pos,XCL1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymNK1_CD56NK,LymNK,existing,marker,pos,XCL2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK1_CD56NK,LymNK,existing,marker,pos,KLRC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK1_CD56NK,LymNK,existing,marker,pos,GZMK,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK1_CD56NK,LymNK,existing,marker,pos,SELL,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymNK1_CD56NK,LymNK,existing,marker,pos,XCL2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK1_CD56NK,LymNK,existing,marker,pos,KLRC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK1_CD56NK,LymNK,existing,marker,pos,GZMK,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK1_CD56NK,LymNK,existing,marker,pos,SELL,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymNK1_CD56NK,LymNK,existing,marker,pos,NCAM1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymNK1_CD56NK,LymNK,existing,marker,pos,SPINK2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK1_CD56NK,LymNK,existing,marker,pos,GPR183,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_CD56bright
 LymNK1_CD56NK,LymNK,existing,marker,pos,IL2RB,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_CD56bright
 LymNK1_CD56NK,LymNK,existing,marker,pos,CD44,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_CD56bright
-LymNK1_CD56NK,LymNK,existing,negative,neg,CD3E,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
+LymNK1_CD56NK,LymNK,existing,negative,neg,CD3E,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
 LymNK1_CD56NK,LymNK,existing,negative,neg,CD3D,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
-LymNK1_CD56NK,LymNK,existing,negative,neg,FCGR3A,0,CAN,,no,
-LymNK1_CD56NK,LymNK,existing,negative,neg,FGFBP2,0,CAN,,no,
+LymNK1_CD56NK,LymNK,existing,negative,neg,FCGR3A,0,CAN,,yes,
+LymNK1_CD56NK,LymNK,existing,negative,neg,FGFBP2,0,CAN,,yes,
 LymNK2_CD16NK,LymNK,existing,lineage,pos,KLRD1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymNK2_CD16NK,LymNK,existing,lineage,pos,KLRF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymNK2_CD16NK,LymNK,existing,lineage,pos,NKG7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymNK2_CD16NK,LymNK,existing,lineage,pos,GNLY,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymNK2_CD16NK,LymNK,existing,lineage,pos,TYROBP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymNK2_CD16NK,LymNK,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK2_CD16NK,LymNK,existing,marker,pos,SPON2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK2_CD16NK,LymNK,existing,marker,pos,PRF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK2_CD16NK,LymNK,existing,marker,pos,GZMB,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK2_CD16NK,LymNK,existing,marker,pos,FCER1G,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK2_CD16NK,LymNK,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK2_CD16NK,LymNK,existing,marker,pos,SPON2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK2_CD16NK,LymNK,existing,marker,pos,PRF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK2_CD16NK,LymNK,existing,marker,pos,GZMB,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK2_CD16NK,LymNK,existing,marker,pos,FCER1G,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymNK2_CD16NK,LymNK,existing,marker,pos,FCGR3A,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymNK2_CD16NK,LymNK,existing,marker,pos,KLRC2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_1
 LymNK2_CD16NK,LymNK,existing,marker,pos,S100A4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_1
@@ -134,65 +134,65 @@ LymNK2_CD16NK,LymNK,existing,marker,pos,SELL,1,AZ3,10.1016/j.cell.2021.04.048,no
 LymNK2_CD16NK,LymNK,existing,marker,pos,GZMK,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_4
 LymNK2_CD16NK,LymNK,existing,marker,pos,SPTSSB,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_4
 LymNK2_CD16NK,LymNK,existing,marker,pos,TCF7,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK_4
-LymNK2_CD16NK,LymNK,existing,negative,neg,CD3E,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
+LymNK2_CD16NK,LymNK,existing,negative,neg,CD3E,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
 LymNK2_CD16NK,LymNK,existing,negative,neg,CD3D,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
-LymNK2_CD16NK,LymNK,existing,negative,neg,XCL1,0,CAN,,no,
-LymNK2_CD16NK,LymNK,existing,negative,neg,SPINK2,0,CAN,,no,
+LymNK2_CD16NK,LymNK,existing,negative,neg,XCL1,0,CAN,,yes,
+LymNK2_CD16NK,LymNK,existing,negative,neg,SPINK2,0,CAN,,yes,
 LymNK3_AdapNK,LymNK,existing,lineage,pos,KLRD1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymNK3_AdapNK,LymNK,existing,lineage,pos,KLRF1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymNK3_AdapNK,LymNK,existing,lineage,pos,NKG7,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK3_AdapNK,LymNK,existing,lineage,pos,GNLY,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK3_AdapNK,LymNK,existing,lineage,pos,TYROBP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK3_AdapNK,LymNK,existing,marker,pos,KLRC2,1,SCH;CAN,10.1016/j.immuni.2015.02.008,yes,CMV+ donors only; KLRC2 (NKG2C) is lowly detected
-LymNK3_AdapNK,LymNK,existing,marker,pos,GZMH,1,SCH;CAN,10.1016/j.immuni.2015.02.008,no,CMV+ donors only; KLRC2 (NKG2C) is lowly detected
+LymNK3_AdapNK,LymNK,existing,marker,pos,GZMH,1,SCH;CAN,10.1016/j.immuni.2015.02.008,yes,CMV+ donors only; KLRC2 (NKG2C) is lowly detected
 LymNK3_AdapNK,LymNK,existing,marker,pos,CD52,1,SCH;CAN,10.1016/j.immuni.2015.02.008,no,CMV+ donors only; KLRC2 (NKG2C) is lowly detected
-LymNK3_AdapNK,LymNK,existing,negative,neg,FCER1G,1,SCH,10.1016/j.immuni.2015.02.008,no,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
-LymNK3_AdapNK,LymNK,existing,negative,neg,KLRC1,1,SCH,10.1016/j.immuni.2015.02.008,no,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
-LymNK3_AdapNK,LymNK,existing,negative,neg,ZBTB16,1,SCH,10.1016/j.immuni.2015.02.008,no,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
-LymNK3_AdapNK,LymNK,existing,negative,neg,CD3E,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
-LymNK3_AdapNK,LymNK,existing,negative,neg,CD3D,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
-LymNK_prolif,LymNK,new,lineage,pos,KLRF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymNK3_AdapNK,LymNK,existing,negative,neg,FCER1G,1,SCH,10.1016/j.immuni.2015.02.008,yes,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
+LymNK3_AdapNK,LymNK,existing,negative,neg,KLRC1,1,SCH,10.1016/j.immuni.2015.02.008,yes,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
+LymNK3_AdapNK,LymNK,existing,negative,neg,ZBTB16,1,SCH,10.1016/j.immuni.2015.02.008,yes,adaptive NK lose FcRgamma (FCER1G) and PLZF (ZBTB16)
+LymNK3_AdapNK,LymNK,existing,negative,neg,CD3E,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
+LymNK3_AdapNK,LymNK,existing,negative,neg,CD3D,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
+LymNK_prolif,LymNK,new,lineage,pos,KLRF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymNK_prolif,LymNK,new,lineage,pos,TYROBP,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,lineage,pos,KLRD1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymNK_prolif,LymNK,new,lineage,pos,KLRD1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymNK_prolif,LymNK,new,lineage,pos,NKG7,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymNK_prolif,LymNK,new,lineage,pos,GNLY,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,marker,pos,TYMS,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,marker,pos,PCLAF,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,marker,pos,MKI67,1,AZ2,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,marker,pos,TOP2A,1,AZ2,10.1016/j.cell.2021.04.048,no,
+LymNK_prolif,LymNK,new,marker,pos,TYMS,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK_prolif,LymNK,new,marker,pos,PCLAF,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymNK_prolif,LymNK,new,marker,pos,MKI67,1,AZ2,10.1016/j.cell.2021.04.048,yes,
+LymNK_prolif,LymNK,new,marker,pos,TOP2A,1,AZ2,10.1016/j.cell.2021.04.048,yes,
 LymNK_prolif,LymNK,new,marker,pos,CENPF,1,AZ2,10.1016/j.cell.2021.04.048,no,
-LymNK_prolif,LymNK,new,marker,pos,STMN1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
+LymNK_prolif,LymNK,new,marker,pos,STMN1,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,marker,pos,FCER1G,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,marker,pos,PCNA,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,marker,pos,CLSPN,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,marker,pos,TRDC,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,marker,pos,SMC2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: NK Proliferating
 LymNK_prolif,LymNK,new,negative,neg,CD3E,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
-LymNK_prolif,LymNK,new,negative,neg,CD3D,0,CAN,,no,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
+LymNK_prolif,LymNK,new,negative,neg,CD3D,0,CAN,,yes,NK express TRDC transcript (AZ): do not use TRDC as an NK negative
 LymNK4_ILC,LymNK,existing,marker,pos,KIT,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
-LymNK4_ILC,LymNK,existing,marker,pos,TNFRSF4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
-LymNK4_ILC,LymNK,existing,marker,pos,TNFRSF18,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
-LymNK4_ILC,LymNK,existing,marker,pos,IL1R1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
+LymNK4_ILC,LymNK,existing,marker,pos,TNFRSF4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
+LymNK4_ILC,LymNK,existing,marker,pos,TNFRSF18,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
+LymNK4_ILC,LymNK,existing,marker,pos,IL1R1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
 LymNK4_ILC,LymNK,existing,marker,pos,SOX4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
 LymNK4_ILC,LymNK,existing,marker,pos,IL7R,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
 LymNK4_ILC,LymNK,existing,marker,pos,HPGDS,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
-LymNK4_ILC,LymNK,existing,marker,pos,KLRB1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
+LymNK4_ILC,LymNK,existing,marker,pos,KLRB1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
 LymNK4_ILC,LymNK,existing,marker,pos,TTLL10,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,current file lists KLRF1 as ILC lineage: most blood ILCs (ILCp/ILC2) are KLRF1-low; keep ILC out of the NK lineage genes
 LymNK4_ILC,LymNK,existing,marker,pos,TRDC,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ILC
 LymNK4_ILC,LymNK,existing,marker,pos,TYROBP,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ILC
 LymNK4_ILC,LymNK,existing,marker,pos,FCER1G,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ILC
-LymNK4_ILC,LymNK,existing,marker,pos,IL2RA,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ILC
+LymNK4_ILC,LymNK,existing,marker,pos,IL2RA,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: ILC
 LymNK4_ILC,LymNK,existing,marker,pos,GATA3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ILC
-LymNK4_ILC,LymNK,existing,negative,neg,CD3E,0,CAN,,yes,
-LymNK4_ILC,LymNK,existing,negative,neg,FCGR3A,0,CAN,,no,
+LymNK4_ILC,LymNK,existing,negative,neg,CD3E,0,CAN,,no,
+LymNK4_ILC,LymNK,existing,negative,neg,FCGR3A,0,CAN,,yes,
 LymT41_CD4Tnaive,LymT4,existing,lineage,pos,CD4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT41_CD4Tnaive,LymT4,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT41_CD4Tnaive,LymT4,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT41_CD4Tnaive,LymT4,existing,lineage,pos,TRAC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT41_CD4Tnaive,LymT4,existing,marker,pos,CCR7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymT41_CD4Tnaive,LymT4,existing,marker,pos,TCF7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT41_CD4Tnaive,LymT4,existing,marker,pos,LEF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT41_CD4Tnaive,LymT4,existing,marker,pos,FHIT,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymT41_CD4Tnaive,LymT4,existing,marker,pos,TCF7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT41_CD4Tnaive,LymT4,existing,marker,pos,LEF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT41_CD4Tnaive,LymT4,existing,marker,pos,FHIT,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT41_CD4Tnaive,LymT4,existing,marker,pos,SELL,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT41_CD4Tnaive,LymT4,existing,marker,pos,MAL,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT41_CD4Tnaive,LymT4,existing,marker,pos,NOSIP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
@@ -204,23 +204,23 @@ LymT41_CD4Tnaive,LymT4,existing,marker,pos,SARAF,1,AZ3,10.1016/j.cell.2021.04.04
 LymT41_CD4Tnaive,LymT4,existing,marker,pos,IL7R,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 Naive
 LymT41_CD4Tnaive,LymT4,existing,negative,neg,GZMK,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT41_CD4Tnaive,LymT4,existing,negative,neg,GZMB,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymT41_CD4Tnaive,LymT4,existing,negative,neg,CCL5,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymT41_CD4Tnaive,LymT4,existing,negative,neg,KLRB1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymT41_CD4Tnaive,LymT4,existing,negative,neg,CCL5,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
+LymT41_CD4Tnaive,LymT4,existing,negative,neg,KLRB1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT41_CD4Tnaive,LymT4,existing,negative,neg,CD8A,0,CAN,,yes,
 LymT41_CD4Tnaive,LymT4,existing,negative,neg,CD8B,0,CAN,,yes,
 LymT42_CD4Tem,LymT4,existing,lineage,pos,CD3D,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT42_CD4Tem,LymT4,existing,lineage,pos,CD3E,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT42_CD4Tem,LymT4,existing,lineage,pos,TRAC,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT42_CD4Tem,LymT4,existing,lineage,pos,CD4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
-LymT42_CD4Tem,LymT4,existing,marker,pos,IL7R,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
-LymT42_CD4Tem,LymT4,existing,marker,pos,LTB,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
-LymT42_CD4Tem,LymT4,existing,marker,pos,AQP3,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
+LymT42_CD4Tem,LymT4,existing,marker,pos,IL7R,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,TCM-leaning genes (this type covers TCM + TEM)
+LymT42_CD4Tem,LymT4,existing,marker,pos,LTB,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,TCM-leaning genes (this type covers TCM + TEM)
+LymT42_CD4Tem,LymT4,existing,marker,pos,AQP3,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,TCM-leaning genes (this type covers TCM + TEM)
 LymT42_CD4Tem,LymT4,existing,marker,pos,ITGB1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
 LymT42_CD4Tem,LymT4,existing,marker,pos,S100A4,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
 LymT42_CD4Tem,LymT4,existing,marker,pos,IL32,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,TCM-leaning genes (this type covers TCM + TEM)
 LymT42_CD4Tem,LymT4,existing,marker,pos,GZMK,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,"TEM-leaning genes; Azimuth splits TCM/TEM, the split is weak in most PBMC data"
 LymT42_CD4Tem,LymT4,existing,marker,pos,CCL5,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,"TEM-leaning genes; Azimuth splits TCM/TEM, the split is weak in most PBMC data"
-LymT42_CD4Tem,LymT4,existing,marker,pos,KLRB1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,"TEM-leaning genes; Azimuth splits TCM/TEM, the split is weak in most PBMC data"
+LymT42_CD4Tem,LymT4,existing,marker,pos,KLRB1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,"TEM-leaning genes; Azimuth splits TCM/TEM, the split is weak in most PBMC data"
 LymT42_CD4Tem,LymT4,existing,marker,pos,FYB1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TCM_1
 LymT42_CD4Tem,LymT4,existing,marker,pos,LIMS1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TCM_1
 LymT42_CD4Tem,LymT4,existing,marker,pos,MAL,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TCM_1
@@ -241,7 +241,7 @@ LymT42_CD4Tem,LymT4,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,n
 LymT42_CD4Tem,LymT4,existing,marker,pos,SYNE2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_1
 LymT42_CD4Tem,LymT4,existing,marker,pos,TIGIT,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_2
 LymT42_CD4Tem,LymT4,existing,marker,pos,IFNG-AS1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_2
-LymT42_CD4Tem,LymT4,existing,marker,pos,CD40LG,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD4 TEM_2, CD4 TEM_4"
+LymT42_CD4Tem,LymT4,existing,marker,pos,CD40LG,1,AZ3,10.1016/j.cell.2021.04.048,yes,"Azimuth L3: CD4 TEM_2, CD4 TEM_4"
 LymT42_CD4Tem,LymT4,existing,marker,pos,NOSIP,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_3
 LymT42_CD4Tem,LymT4,existing,marker,pos,SERINC5,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_3
 LymT42_CD4Tem,LymT4,existing,marker,pos,ITGA4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_3
@@ -254,8 +254,8 @@ LymT42_CD4Tem,LymT4,existing,marker,pos,TMIGD2,1,AZ3,10.1016/j.cell.2021.04.048,
 LymT42_CD4Tem,LymT4,existing,marker,pos,ODF2L,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 TEM_4
 LymT42_CD4Tem,LymT4,existing,negative,neg,CD8A,0,CAN,,yes,
 LymT42_CD4Tem,LymT4,existing,negative,neg,CD8B,0,CAN,,yes,
-LymT42_CD4Tem,LymT4,existing,negative,neg,GZMB,0,CAN,,no,
-LymT42_CD4Tem,LymT4,existing,negative,neg,FOXP3,0,CAN,,no,
+LymT42_CD4Tem,LymT4,existing,negative,neg,GZMB,0,CAN,,yes,
+LymT42_CD4Tem,LymT4,existing,negative,neg,FOXP3,0,CAN,,yes,
 LymT43_CD4Treg,LymT4,existing,lineage,pos,TRAC,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT43_CD4Treg,LymT4,existing,lineage,pos,CD4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT43_CD4Treg,LymT4,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
@@ -263,10 +263,10 @@ LymT43_CD4Treg,LymT4,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.
 LymT43_CD4Treg,LymT4,existing,marker,pos,FOXP3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
 LymT43_CD4Treg,LymT4,existing,marker,pos,IL2RA,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
 LymT43_CD4Treg,LymT4,existing,marker,pos,CTLA4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
-LymT43_CD4Treg,LymT4,existing,marker,pos,RTKN2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
-LymT43_CD4Treg,LymT4,existing,marker,pos,TIGIT,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
-LymT43_CD4Treg,LymT4,existing,marker,pos,IKZF2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
-LymT43_CD4Treg,LymT4,existing,marker,pos,FCRL3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
+LymT43_CD4Treg,LymT4,existing,marker,pos,RTKN2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
+LymT43_CD4Treg,LymT4,existing,marker,pos,TIGIT,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
+LymT43_CD4Treg,LymT4,existing,marker,pos,IKZF2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
+LymT43_CD4Treg,LymT4,existing,marker,pos,FCRL3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
 LymT43_CD4Treg,LymT4,existing,marker,pos,LAIR2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,dropout: FOXP3 often 10-30% even in true Tregs; require several genes enriched together; Tregs ~5-10% of CD4 T
 LymT43_CD4Treg,LymT4,existing,marker,pos,S100A4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Treg Memory
 LymT43_CD4Treg,LymT4,existing,marker,pos,LEF1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Treg Naive
@@ -274,27 +274,27 @@ LymT43_CD4Treg,LymT4,existing,marker,pos,CCR7,1,AZ3,10.1016/j.cell.2021.04.048,n
 LymT43_CD4Treg,LymT4,existing,marker,pos,LDHB,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Treg Naive
 LymT43_CD4Treg,LymT4,existing,negative,neg,CD8A,0,CAN,,yes,
 LymT43_CD4Treg,LymT4,existing,negative,neg,CD8B,0,CAN,,yes,
-LymT43_CD4Treg,LymT4,existing,negative,neg,GZMB,0,CAN,,no,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
-LymT43_CD4Treg,LymT4,existing,negative,neg,GZMK,0,CAN,,no,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
-LymT43_CD4Treg,LymT4,existing,negative,neg,CCL5,0,CAN,,no,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
+LymT43_CD4Treg,LymT4,existing,negative,neg,GZMB,0,CAN,,yes,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
+LymT43_CD4Treg,LymT4,existing,negative,neg,GZMK,0,CAN,,yes,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
+LymT43_CD4Treg,LymT4,existing,negative,neg,CCL5,0,CAN,,yes,"IL7R is lower than in other CD4 memory cells (relative, not absent)"
 LymT44_CD4Tcyto,LymT4,existing,lineage,pos,CD4,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT44_CD4Tcyto,LymT4,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT44_CD4Tcyto,LymT4,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT44_CD4Tcyto,LymT4,existing,lineage,pos,TRAC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,CD4 transcript is detected in only ~20-30% of CD4 T cells
 LymT44_CD4Tcyto,LymT4,existing,marker,pos,GZMH,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,GZMA,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,GNLY,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,CST7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,NKG7,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,GZMA,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,GNLY,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,CST7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,NKG7,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT44_CD4Tcyto,LymT4,existing,marker,pos,ITGB1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT44_CD4Tcyto,LymT4,existing,marker,pos,IL7R,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 CTL
 LymT44_CD4Tcyto,LymT4,existing,marker,pos,S100A4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 CTL
 LymT44_CD4Tcyto,LymT4,existing,marker,pos,IL32,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 CTL
-LymT44_CD4Tcyto,LymT4,existing,marker,pos,CCL5,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 CTL
+LymT44_CD4Tcyto,LymT4,existing,marker,pos,CCL5,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: CD4 CTL
 LymT44_CD4Tcyto,LymT4,existing,negative,neg,CD8A,0,CAN,,yes,
 LymT44_CD4Tcyto,LymT4,existing,negative,neg,CD8B,0,CAN,,yes,
-LymT44_CD4Tcyto,LymT4,existing,negative,neg,CCR7,0,CAN,,no,
+LymT44_CD4Tcyto,LymT4,existing,negative,neg,CCR7,0,CAN,,yes,
 LymT44_CD4Tcyto,LymT4,existing,negative,neg,SELL,0,CAN,,no,
 LymT81_CD8Tnaive,LymT8,existing,lineage,pos,CD8A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT81_CD8Tnaive,LymT8,existing,lineage,pos,CD8B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
@@ -302,10 +302,10 @@ LymT81_CD8Tnaive,LymT8,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.0
 LymT81_CD8Tnaive,LymT8,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT81_CD8Tnaive,LymT8,existing,lineage,pos,TRAC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,CCR7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymT81_CD8Tnaive,LymT8,existing,marker,pos,LEF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT81_CD8Tnaive,LymT8,existing,marker,pos,TCF7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT81_CD8Tnaive,LymT8,existing,marker,pos,S100B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT81_CD8Tnaive,LymT8,existing,marker,pos,LINC02446,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymT81_CD8Tnaive,LymT8,existing,marker,pos,LEF1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT81_CD8Tnaive,LymT8,existing,marker,pos,TCF7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT81_CD8Tnaive,LymT8,existing,marker,pos,S100B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymT81_CD8Tnaive,LymT8,existing,marker,pos,LINC02446,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,SELL,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,NOSIP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,CRTAM,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
@@ -317,27 +317,27 @@ LymT81_CD8Tnaive,LymT8,existing,marker,pos,SOX4,1,AZ3,10.1016/j.cell.2021.04.048
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,TNFRSF9,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Naive_2
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,CD38,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Naive_2
 LymT81_CD8Tnaive,LymT8,existing,marker,pos,SIRPG,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Naive_2
-LymT81_CD8Tnaive,LymT8,existing,marker,pos,LRRN3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Naive_2
+LymT81_CD8Tnaive,LymT8,existing,marker,pos,LRRN3,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: CD8 Naive_2
 LymT81_CD8Tnaive,LymT8,existing,negative,neg,CD4,0,CAN,,yes,
 LymT81_CD8Tnaive,LymT8,existing,negative,neg,GZMK,0,CAN,,yes,
 LymT81_CD8Tnaive,LymT8,existing,negative,neg,GZMB,0,CAN,,yes,
-LymT81_CD8Tnaive,LymT8,existing,negative,neg,CCL5,0,CAN,,no,
-LymT81_CD8Tnaive,LymT8,existing,negative,neg,GZMH,0,CAN,,no,
+LymT81_CD8Tnaive,LymT8,existing,negative,neg,CCL5,0,CAN,,yes,
+LymT81_CD8Tnaive,LymT8,existing,negative,neg,GZMH,0,CAN,,yes,
 LymT82_CD8Tgzmk,LymT8,existing,lineage,pos,TRAC,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymT82_CD8Tgzmk,LymT8,existing,lineage,pos,CD8A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT82_CD8Tgzmk,LymT8,existing,lineage,pos,CD8B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT82_CD8Tgzmk,LymT8,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT82_CD8Tgzmk,LymT8,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,GZMK,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TCM / early TEM
-LymT82_CD8Tgzmk,LymT8,existing,marker,pos,CCL5,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TCM / early TEM
+LymT82_CD8Tgzmk,LymT8,existing,marker,pos,CCL5,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TCM / early TEM
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,YBX3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TCM / early TEM
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,NELL2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TCM / early TEM
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,CD27,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TCM / early TEM
-LymT82_CD8Tgzmk,LymT8,existing,marker,pos,ANXA1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TCM / early TEM
+LymT82_CD8Tgzmk,LymT8,existing,marker,pos,ANXA1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TCM / early TEM
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,SELL,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TCM_1
-LymT82_CD8Tgzmk,LymT8,existing,marker,pos,LYAR,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TCM_1
+LymT82_CD8Tgzmk,LymT8,existing,marker,pos,LYAR,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: CD8 TCM_1
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,ITGB1,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TCM_1, CD8 TEM_3"
-LymT82_CD8Tgzmk,LymT8,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TCM_1, CD8 TEM_1"
+LymT82_CD8Tgzmk,LymT8,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,yes,"Azimuth L3: CD8 TCM_1, CD8 TEM_1"
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,IL7R,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TCM_1, CD8 TCM_2, CD8 TCM_3"
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,LINC01871,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TCM_1
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,GATA3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TCM_2
@@ -355,8 +355,8 @@ LymT82_CD8Tgzmk,LymT8,existing,marker,pos,CST7,1,AZ3,10.1016/j.cell.2021.04.048,
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,IL32,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_1
 LymT82_CD8Tgzmk,LymT8,existing,marker,pos,GNLY,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_3
 LymT82_CD8Tgzmk,LymT8,existing,negative,neg,CD4,0,CAN,,yes,
-LymT82_CD8Tgzmk,LymT8,existing,negative,neg,FGFBP2,0,CAN,,no,
-LymT82_CD8Tgzmk,LymT8,existing,negative,neg,CX3CR1,0,CAN,,no,
+LymT82_CD8Tgzmk,LymT8,existing,negative,neg,FGFBP2,0,CAN,,yes,
+LymT82_CD8Tgzmk,LymT8,existing,negative,neg,CX3CR1,0,CAN,,yes,
 LymT83_CD8Tgzmb,LymT8,existing,lineage,pos,TRAC,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 LymT83_CD8Tgzmb,LymT8,existing,lineage,pos,CD8A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT83_CD8Tgzmb,LymT8,existing,lineage,pos,CD8B,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
@@ -364,11 +364,11 @@ LymT83_CD8Tgzmb,LymT8,existing,lineage,pos,CD3D,1,AZ2;CAN,10.1016/j.cell.2021.04
 LymT83_CD8Tgzmb,LymT8,existing,lineage,pos,CD3E,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,GZMB,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,GZMH,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
-LymT83_CD8Tgzmb,LymT8,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TEM / TEMRA
-LymT83_CD8Tgzmb,LymT8,existing,marker,pos,GNLY,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TEM / TEMRA
+LymT83_CD8Tgzmb,LymT8,existing,marker,pos,FGFBP2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
+LymT83_CD8Tgzmb,LymT8,existing,marker,pos,GNLY,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,KLRD1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TEM / TEMRA
-LymT83_CD8Tgzmb,LymT8,existing,marker,pos,PRF1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TEM / TEMRA
-LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CX3CR1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,= Azimuth CD8 TEM / TEMRA
+LymT83_CD8Tgzmb,LymT8,existing,marker,pos,PRF1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
+LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CX3CR1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,= Azimuth CD8 TEM / TEMRA
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CMC1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_2
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CD160,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_2
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CST7,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_2
@@ -378,7 +378,7 @@ LymT83_CD8Tgzmb,LymT8,existing,marker,pos,KLRG1,1,AZ3,10.1016/j.cell.2021.04.048
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,THEMIS,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_4
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,ITGB1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_4
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,CD2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_4
-LymT83_CD8Tgzmb,LymT8,existing,marker,pos,ZNF683,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TEM_5, CD8 TEM_6"
+LymT83_CD8Tgzmb,LymT8,existing,marker,pos,ZNF683,1,AZ3,10.1016/j.cell.2021.04.048,yes,"Azimuth L3: CD8 TEM_5, CD8 TEM_6"
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,KLRC2,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TEM_5, CD8 TEM_6"
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,TYROBP,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_5
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,TRGC2,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: CD8 TEM_5, CD8 TEM_6"
@@ -388,37 +388,37 @@ LymT83_CD8Tgzmb,LymT8,existing,marker,pos,IKZF2,1,AZ3,10.1016/j.cell.2021.04.048
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_6
 LymT83_CD8Tgzmb,LymT8,existing,marker,pos,RTKN2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 TEM_6
 LymT83_CD8Tgzmb,LymT8,existing,negative,neg,CD4,0,CAN,,yes,
-LymT83_CD8Tgzmb,LymT8,existing,negative,neg,CCR7,0,CAN,,no,
+LymT83_CD8Tgzmb,LymT8,existing,negative,neg,CCR7,0,CAN,,yes,
 LymT83_CD8Tgzmb,LymT8,existing,negative,neg,SELL,0,CAN,,no,
 LymT84_CD8Tmait,LymT8,existing,lineage,pos,CD3D,0,CAN,,yes,CD8A/CD8B optional: part of MAIT cells are CD8-negative
 LymT84_CD8Tmait,LymT8,existing,lineage,pos,CD3E,0,CAN,,yes,CD8A/CD8B optional: part of MAIT cells are CD8-negative
 LymT84_CD8Tmait,LymT8,existing,lineage,pos,TRAC,0,CAN,,no,CD8A/CD8B optional: part of MAIT cells are CD8-negative
 LymT84_CD8Tmait,LymT8,existing,marker,pos,SLC4A10,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,KLRB1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymT84_CD8Tmait,LymT8,existing,marker,pos,NCR3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymT84_CD8Tmait,LymT8,existing,marker,pos,NCR3,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,TRAV1-2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-LymT84_CD8Tmait,LymT8,existing,marker,pos,ZBTB16,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymT84_CD8Tmait,LymT8,existing,marker,pos,ZBTB16,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,CXCR6,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,PRSS35,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
-LymT84_CD8Tmait,LymT8,existing,marker,pos,RORC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+LymT84_CD8Tmait,LymT8,existing,marker,pos,RORC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,IL23R,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 LymT84_CD8Tmait,LymT8,existing,marker,pos,NKG7,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,marker,pos,GZMK,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,marker,pos,CTSW,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,marker,pos,IL7R,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,marker,pos,KLRG1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
-LymT84_CD8Tmait,LymT8,existing,marker,pos,CEBPD,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
+LymT84_CD8Tmait,LymT8,existing,marker,pos,CEBPD,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: MAIT
 LymT84_CD8Tmait,LymT8,existing,negative,neg,CD4,0,CAN,,yes,
-LymT84_CD8Tmait,LymT8,existing,negative,neg,CCR7,0,CAN,,no,
-LymT_prolif,LymTn,new,lineage,pos,CD3D,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
+LymT84_CD8Tmait,LymT8,existing,negative,neg,CCR7,0,CAN,,yes,
+LymT_prolif,LymTn,new,lineage,pos,CD3D,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymT_prolif,LymTn,new,lineage,pos,TRAC,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-LymT_prolif,LymTn,new,lineage,pos,CD3E,1,AZ2,10.1016/j.cell.2021.04.048,no,
-LymT_prolif,LymTn,new,marker,pos,MKI67,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
-LymT_prolif,LymTn,new,marker,pos,TOP2A,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
-LymT_prolif,LymTn,new,marker,pos,PCLAF,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
-LymT_prolif,LymTn,new,marker,pos,TYMS,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
-LymT_prolif,LymTn,new,marker,pos,NUSAP1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
+LymT_prolif,LymTn,new,lineage,pos,CD3E,1,AZ2,10.1016/j.cell.2021.04.048,yes,
+LymT_prolif,LymTn,new,marker,pos,MKI67,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
+LymT_prolif,LymTn,new,marker,pos,TOP2A,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
+LymT_prolif,LymTn,new,marker,pos,PCLAF,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
+LymT_prolif,LymTn,new,marker,pos,TYMS,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
+LymT_prolif,LymTn,new,marker,pos,NUSAP1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
 LymT_prolif,LymTn,new,marker,pos,CENPF,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,CD4 vs CD8 by CD4/CD8B; Azimuth splits CD4 / CD8 proliferating
 LymT_prolif,LymTn,new,marker,pos,CENPM,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 Proliferating
 LymT_prolif,LymTn,new,marker,pos,BIRC5,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 Proliferating
@@ -426,37 +426,37 @@ LymT_prolif,LymTn,new,marker,pos,ZWINT,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimu
 LymT_prolif,LymTn,new,marker,pos,TPX2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD4 Proliferating
 LymT_prolif,LymTn,new,marker,pos,CLSPN,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Proliferating
 LymT_prolif,LymTn,new,marker,pos,CHEK1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Proliferating
-LymT_prolif,LymTn,new,marker,pos,TK1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD8 Proliferating
+LymT_prolif,LymTn,new,marker,pos,TK1,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: CD8 Proliferating
 LymTn1_dnT,LymTn,existing,lineage,pos,CD3D,0,CAN,,yes,
 LymTn1_dnT,LymTn,existing,lineage,pos,CD3E,0,CAN,,yes,
 LymTn1_dnT,LymTn,existing,lineage,pos,TRAC,0,CAN,,no,
 LymTn1_dnT,LymTn,existing,marker,pos,FXYD2,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymTn1_dnT,LymTn,existing,marker,pos,NUCB2,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-LymTn1_dnT,LymTn,existing,marker,pos,CAV1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
+LymTn1_dnT,LymTn,existing,marker,pos,NUCB2,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymTn1_dnT,LymTn,existing,marker,pos,CAV1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymTn1_dnT,LymTn,existing,marker,pos,PTPN3,1,AZ2,10.1016/j.cell.2021.04.048,yes,
 LymTn1_dnT,LymTn,existing,marker,pos,MIR4422HG,1,AZ2,10.1016/j.cell.2021.04.048,no,
 LymTn1_dnT,LymTn,existing,marker,pos,DTHD1,1,AZ2,10.1016/j.cell.2021.04.048,no,
 LymTn1_dnT,LymTn,existing,marker,pos,GZMK,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: dnT_1, dnT_2"
-LymTn1_dnT,LymTn,existing,marker,pos,GPR183,1,AZ3,10.1016/j.cell.2021.04.048,no,"Azimuth L3: dnT_1, dnT_2"
+LymTn1_dnT,LymTn,existing,marker,pos,GPR183,1,AZ3,10.1016/j.cell.2021.04.048,yes,"Azimuth L3: dnT_1, dnT_2"
 LymTn1_dnT,LymTn,existing,marker,pos,TCF7,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_1
 LymTn1_dnT,LymTn,existing,marker,pos,LYAR,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_1
 LymTn1_dnT,LymTn,existing,marker,pos,LEF1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_1
 LymTn1_dnT,LymTn,existing,marker,pos,LDHB,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_1
 LymTn1_dnT,LymTn,existing,marker,pos,CD27,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_2
-LymTn1_dnT,LymTn,existing,marker,pos,MYB,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_2
+LymTn1_dnT,LymTn,existing,marker,pos,MYB,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: dnT_2
 LymTn1_dnT,LymTn,existing,marker,pos,FGFR1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: dnT_2
 LymTn1_dnT,LymTn,existing,negative,neg,CD4,0,CAN,,yes,
 LymTn1_dnT,LymTn,existing,negative,neg,CD8A,0,CAN,,yes,
 LymTn1_dnT,LymTn,existing,negative,neg,CD8B,0,CAN,,no,
-LymTn1_dnT,LymTn,existing,negative,neg,TRDC,0,CAN,,no,
+LymTn1_dnT,LymTn,existing,negative,neg,TRDC,0,CAN,,yes,
 LymTn2_gdT,LymTn,existing,lineage,pos,CD3D,1,CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymTn2_gdT,LymTn,existing,lineage,pos,CD3E,0,CAN,,yes,
 LymTn2_gdT,LymTn,existing,marker,pos,TRDC,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymTn2_gdT,LymTn,existing,marker,pos,TRGC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-LymTn2_gdT,LymTn,existing,marker,pos,TRGC2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymTn2_gdT,LymTn,existing,marker,pos,TRGC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+LymTn2_gdT,LymTn,existing,marker,pos,TRGC2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymTn2_gdT,LymTn,existing,marker,pos,TRDV2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymTn2_gdT,LymTn,existing,marker,pos,TRGV9,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-LymTn2_gdT,LymTn,existing,marker,pos,KLRC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+LymTn2_gdT,LymTn,existing,marker,pos,KLRC1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 LymTn2_gdT,LymTn,existing,marker,pos,KLRD1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: gdT_1
 LymTn2_gdT,LymTn,existing,marker,pos,IL7R,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: gdT_1
 LymTn2_gdT,LymTn,existing,marker,pos,DUSP2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: gdT_1
@@ -481,60 +481,60 @@ LymTn2_gdT,LymTn,existing,marker,pos,FCRL6,1,AZ3,10.1016/j.cell.2021.04.048,no,A
 LymTn2_gdT,LymTn,existing,marker,pos,CST7,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: gdT_4
 LymTn2_gdT,LymTn,existing,marker,pos,CMC1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: gdT_4
 LymTn2_gdT,LymTn,existing,negative,neg,CD4,0,CAN,,yes,
-LymTn2_gdT,LymTn,existing,negative,neg,CD8B,0,CAN,,no,
-LymTn2_gdT,LymTn,existing,negative,neg,SLC4A10,0,CAN,,no,
+LymTn2_gdT,LymTn,existing,negative,neg,CD8B,0,CAN,,yes,
+LymTn2_gdT,LymTn,existing,negative,neg,SLC4A10,0,CAN,,yes,
 MyeDC1_pDC,MyeDC,existing,marker,pos,LILRA4,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC1_pDC,MyeDC,existing,marker,pos,IL3RA,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC1_pDC,MyeDC,existing,marker,pos,IRF7,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC1_pDC,MyeDC,existing,marker,pos,SERPINF1,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
 MyeDC1_pDC,MyeDC,existing,marker,pos,PLD4,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
 MyeDC1_pDC,MyeDC,existing,marker,pos,ITM2C,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC1_pDC,MyeDC,existing,marker,pos,TCF4,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC1_pDC,MyeDC,existing,marker,pos,CLEC4C,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC1_pDC,MyeDC,existing,marker,pos,IRF4,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC1_pDC,MyeDC,existing,marker,pos,SPIB,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
+MyeDC1_pDC,MyeDC,existing,marker,pos,TCF4,2,AZ2;VIL;CAN;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
+MyeDC1_pDC,MyeDC,existing,marker,pos,CLEC4C,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
+MyeDC1_pDC,MyeDC,existing,marker,pos,IRF4,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
+MyeDC1_pDC,MyeDC,existing,marker,pos,SPIB,2,AZ2;VIL;CAN,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC1_pDC,MyeDC,existing,marker,pos,CCDC50,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: pDC
 MyeDC1_pDC,MyeDC,existing,marker,pos,UGCG,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: pDC
 MyeDC1_pDC,MyeDC,existing,marker,pos,IRF8,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: pDC
 MyeDC1_pDC,MyeDC,existing,negative,neg,CD14,1,VIL;CAN,10.1126/science.aah4573,yes,AXL/SIGLEC6 separate ASDC from pDC
 MyeDC1_pDC,MyeDC,existing,negative,neg,CD1C,1,VIL;CAN,10.1126/science.aah4573,yes,AXL/SIGLEC6 separate ASDC from pDC
-MyeDC1_pDC,MyeDC,existing,negative,neg,AXL,1,VIL;CAN,10.1126/science.aah4573,no,AXL/SIGLEC6 separate ASDC from pDC
-MyeDC1_pDC,MyeDC,existing,negative,neg,SIGLEC6,1,VIL;CAN,10.1126/science.aah4573,no,AXL/SIGLEC6 separate ASDC from pDC
+MyeDC1_pDC,MyeDC,existing,negative,neg,AXL,1,VIL;CAN,10.1126/science.aah4573,yes,AXL/SIGLEC6 separate ASDC from pDC
+MyeDC1_pDC,MyeDC,existing,negative,neg,SIGLEC6,1,VIL;CAN,10.1126/science.aah4573,yes,AXL/SIGLEC6 separate ASDC from pDC
 MyeDC2_cDC2,MyeDC,existing,marker,pos,CD1C,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
-MyeDC2_cDC2,MyeDC,existing,marker,pos,FCER1A,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
+MyeDC2_cDC2,MyeDC,existing,marker,pos,FCER1A,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC2_cDC2,MyeDC,existing,marker,pos,CLEC10A,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC2_cDC2,MyeDC,existing,marker,pos,HLA-DQA1,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC2_cDC2,MyeDC,existing,marker,pos,ENHO,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
+MyeDC2_cDC2,MyeDC,existing,marker,pos,ENHO,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC2_cDC2,MyeDC,existing,marker,pos,CD14,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_1
 MyeDC2_cDC2,MyeDC,existing,marker,pos,MRC1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_1
-MyeDC2_cDC2,MyeDC,existing,marker,pos,FCGR2B,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_1
+MyeDC2_cDC2,MyeDC,existing,marker,pos,FCGR2B,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: cDC2_1
 MyeDC2_cDC2,MyeDC,existing,marker,pos,PID1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_1
 MyeDC2_cDC2,MyeDC,existing,marker,pos,IL13RA1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_1
 MyeDC2_cDC2,MyeDC,existing,marker,pos,BASP1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_2
 MyeDC2_cDC2,MyeDC,existing,marker,pos,HLA-DPA1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_2
 MyeDC2_cDC2,MyeDC,existing,marker,pos,HLA-DPB1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_2
 MyeDC2_cDC2,MyeDC,existing,marker,pos,PLD4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC2_2
-MyeDC2_cDC2,MyeDC,existing,negative,neg,LILRA4,0,CAN,,no,CD14 is not a clean negative: CD14+ DC3 (Villani) sit within cDC2
-MyeDC2_cDC2,MyeDC,existing,negative,neg,CLEC9A,0,CAN,,no,CD14 is not a clean negative: CD14+ DC3 (Villani) sit within cDC2
+MyeDC2_cDC2,MyeDC,existing,negative,neg,LILRA4,0,CAN,,yes,CD14 is not a clean negative: CD14+ DC3 (Villani) sit within cDC2
+MyeDC2_cDC2,MyeDC,existing,negative,neg,CLEC9A,0,CAN,,yes,CD14 is not a clean negative: CD14+ DC3 (Villani) sit within cDC2
 MyeDC3_cDC1,MyeDC,existing,marker,pos,CLEC9A,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
-MyeDC3_cDC1,MyeDC,existing,marker,pos,IDO1,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC3_cDC1,MyeDC,existing,marker,pos,CADM1,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
+MyeDC3_cDC1,MyeDC,existing,marker,pos,IDO1,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
+MyeDC3_cDC1,MyeDC,existing,marker,pos,CADM1,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC3_cDC1,MyeDC,existing,marker,pos,DNASE1L3,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC3_cDC1,MyeDC,existing,marker,pos,C1orf54,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
-MyeDC3_cDC1,MyeDC,existing,marker,pos,CLNK,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,
+MyeDC3_cDC1,MyeDC,existing,marker,pos,C1orf54,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
+MyeDC3_cDC1,MyeDC,existing,marker,pos,CLNK,2,AZ2;VIL;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC3_cDC1,MyeDC,existing,marker,pos,XCR1,2,AZ2;VIL,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,
 MyeDC3_cDC1,MyeDC,existing,marker,pos,WDFY4,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC1
-MyeDC3_cDC1,MyeDC,existing,marker,pos,BATF3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC1
+MyeDC3_cDC1,MyeDC,existing,marker,pos,BATF3,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: cDC1
 MyeDC3_cDC1,MyeDC,existing,marker,pos,TSPAN33,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC1
 MyeDC3_cDC1,MyeDC,existing,marker,pos,FLT3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: cDC1
-MyeDC3_cDC1,MyeDC,existing,negative,neg,CD1C,0,CAN,,no,
-MyeDC3_cDC1,MyeDC,existing,negative,neg,FCER1A,0,CAN,,no,
-MyeDC3_cDC1,MyeDC,existing,negative,neg,CD14,0,CAN,,no,
-MyeDC4_ASDC,MyeDC,new,marker,pos,AXL,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
-MyeDC4_ASDC,MyeDC,new,marker,pos,PPP1R14A,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
-MyeDC4_ASDC,MyeDC,new,marker,pos,SCT,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
-MyeDC4_ASDC,MyeDC,new,marker,pos,SIGLEC6,2,VIL;AZ2,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
-MyeDC4_ASDC,MyeDC,new,marker,pos,CD22,2,VIL;AZ2,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
+MyeDC3_cDC1,MyeDC,existing,negative,neg,CD1C,0,CAN,,yes,
+MyeDC3_cDC1,MyeDC,existing,negative,neg,FCER1A,0,CAN,,yes,
+MyeDC3_cDC1,MyeDC,existing,negative,neg,CD14,0,CAN,,yes,
+MyeDC4_ASDC,MyeDC,new,marker,pos,AXL,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,AXL+SIGLEC6+ DC; ~1-3% of DCs
+MyeDC4_ASDC,MyeDC,new,marker,pos,PPP1R14A,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,AXL+SIGLEC6+ DC; ~1-3% of DCs
+MyeDC4_ASDC,MyeDC,new,marker,pos,SCT,2,VIL;AZ2;AZ3,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,AXL+SIGLEC6+ DC; ~1-3% of DCs
+MyeDC4_ASDC,MyeDC,new,marker,pos,SIGLEC6,2,VIL;AZ2,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,AXL+SIGLEC6+ DC; ~1-3% of DCs
+MyeDC4_ASDC,MyeDC,new,marker,pos,CD22,2,VIL;AZ2,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,yes,AXL+SIGLEC6+ DC; ~1-3% of DCs
 MyeDC4_ASDC,MyeDC,new,marker,pos,DAB2,2,VIL;AZ2,10.1016/j.cell.2021.04.048;10.1126/science.aah4573,no,AXL+SIGLEC6+ DC; ~1-3% of DCs
 MyeDC4_ASDC,MyeDC,new,marker,pos,LILRA4,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,shared with pDC: never the deciding genes
 MyeDC4_ASDC,MyeDC,new,marker,pos,IL3RA,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,shared with pDC: never the deciding genes
@@ -547,51 +547,51 @@ MyeDC4_ASDC,MyeDC,new,marker,pos,EPHB1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimu
 MyeDC4_ASDC,MyeDC,new,marker,pos,PROC,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ASDC_pDC
 MyeDC4_ASDC,MyeDC,new,marker,pos,LRRC26,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ASDC_pDC
 MyeDC4_ASDC,MyeDC,new,marker,pos,DNASE1L3,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: ASDC_pDC
-MyeDC4_ASDC,MyeDC,new,negative,neg,CD14,0,CAN,,no,
+MyeDC4_ASDC,MyeDC,new,negative,neg,CD14,0,CAN,,yes,
 MyeMn1_CD14Mono,MyeMn,existing,marker,pos,CD14,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-MyeMn1_CD14Mono,MyeMn,existing,marker,pos,LYZ,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+MyeMn1_CD14Mono,MyeMn,existing,marker,pos,LYZ,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 MyeMn1_CD14Mono,MyeMn,existing,marker,pos,S100A8,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-MyeMn1_CD14Mono,MyeMn,existing,marker,pos,S100A9,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-MyeMn1_CD14Mono,MyeMn,existing,marker,pos,S100A12,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-MyeMn1_CD14Mono,MyeMn,existing,marker,pos,VCAN,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-MyeMn1_CD14Mono,MyeMn,existing,marker,pos,FCN1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+MyeMn1_CD14Mono,MyeMn,existing,marker,pos,S100A9,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+MyeMn1_CD14Mono,MyeMn,existing,marker,pos,S100A12,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+MyeMn1_CD14Mono,MyeMn,existing,marker,pos,VCAN,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+MyeMn1_CD14Mono,MyeMn,existing,marker,pos,FCN1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 MyeMn1_CD14Mono,MyeMn,existing,marker,pos,MS4A6A,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD14 Mono
 MyeMn1_CD14Mono,MyeMn,existing,negative,neg,FCGR3A,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-MyeMn1_CD14Mono,MyeMn,existing,negative,neg,CDKN1C,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+MyeMn1_CD14Mono,MyeMn,existing,negative,neg,CDKN1C,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,FCGR3A,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-MyeMn2_CD16Mono,MyeMn,existing,marker,pos,CDKN1C,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+MyeMn2_CD16Mono,MyeMn,existing,marker,pos,CDKN1C,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,LST1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-MyeMn2_CD16Mono,MyeMn,existing,marker,pos,MS4A7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-MyeMn2_CD16Mono,MyeMn,existing,marker,pos,HES4,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+MyeMn2_CD16Mono,MyeMn,existing,marker,pos,MS4A7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+MyeMn2_CD16Mono,MyeMn,existing,marker,pos,HES4,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,RHOC,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,IFITM3,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,CX3CR1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 MyeMn2_CD16Mono,MyeMn,existing,marker,pos,FCER1G,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD16 Mono
-MyeMn2_CD16Mono,MyeMn,existing,marker,pos,TCF7L2,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: CD16 Mono
-MyeMn2_CD16Mono,MyeMn,existing,negative,neg,S100A12,0,CAN,,no,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,existing,marker,pos,TCF7L2,1,AZ3,10.1016/j.cell.2021.04.048,yes,Azimuth L3: CD16 Mono
+MyeMn2_CD16Mono,MyeMn,existing,negative,neg,S100A12,0,CAN,,yes,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
 MyeMn2_CD16Mono,MyeMn,existing,negative,neg,VCAN,0,CAN,,no,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
 MyeMn3_Macro,MyeMn,existing,marker,pos,C1QA,1,STE;CAN,10.1038/s41591-021-01329-2,yes,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
-MyeMn3_Macro,MyeMn,existing,marker,pos,C1QB,1,STE;CAN,10.1038/s41591-021-01329-2,no,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
-MyeMn3_Macro,MyeMn,existing,marker,pos,C1QC,1,STE;CAN,10.1038/s41591-021-01329-2,no,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
+MyeMn3_Macro,MyeMn,existing,marker,pos,C1QB,1,STE;CAN,10.1038/s41591-021-01329-2,yes,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
+MyeMn3_Macro,MyeMn,existing,marker,pos,C1QC,1,STE;CAN,10.1038/s41591-021-01329-2,yes,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
 MyeMn3_Macro,MyeMn,existing,marker,pos,CD163,1,STE;CAN,10.1038/s41591-021-01329-2,no,"in PBMC this is usually C1Q+ CD16 monocytes (expanded in COVID-19, Stephenson 2021), not tissue macrophages"
 MyeMn4_Neu,MyeMn,existing,marker,pos,CSF3R,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,mature low-density neutrophils
 MyeMn4_Neu,MyeMn,existing,marker,pos,FCGR3B,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,mature low-density neutrophils
-MyeMn4_Neu,MyeMn,existing,marker,pos,CXCR2,1,SS;CAN,10.1016/j.cell.2020.08.001,no,mature low-density neutrophils
-MyeMn4_Neu,MyeMn,existing,marker,pos,CMTM2,1,SS;CAN,10.1016/j.cell.2020.08.001,no,mature low-density neutrophils
+MyeMn4_Neu,MyeMn,existing,marker,pos,CXCR2,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,mature low-density neutrophils
+MyeMn4_Neu,MyeMn,existing,marker,pos,CMTM2,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,mature low-density neutrophils
 MyeMn4_Neu,MyeMn,existing,marker,pos,MPO,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
 MyeMn4_Neu,MyeMn,existing,marker,pos,ELANE,1,SS;CAN,10.1016/j.cell.2020.08.001,no,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
-MyeMn4_Neu,MyeMn,existing,marker,pos,LTF,1,SS;CAN,10.1016/j.cell.2020.08.001,no,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
+MyeMn4_Neu,MyeMn,existing,marker,pos,LTF,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
 MyeMn4_Neu,MyeMn,existing,marker,pos,CAMP,1,SS;CAN,10.1016/j.cell.2020.08.001,no,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
 MyeMn4_Neu,MyeMn,existing,marker,pos,CEACAM8,1,SS;CAN,10.1016/j.cell.2020.08.001,yes,"neutrophil precursors (emergency myelopoiesis, severe COVID-19)"
-MyeMn4_Neu,MyeMn,existing,negative,neg,CD14,0,CAN,,no,
-MyeMn4_Neu,MyeMn,existing,negative,neg,HLA-DRA,0,CAN,,no,
+MyeMn4_Neu,MyeMn,existing,negative,neg,CD14,0,CAN,,yes,
+MyeMn4_Neu,MyeMn,existing,negative,neg,HLA-DRA,0,CAN,,yes,
 Other1_HSPC,Other,existing,marker,pos,SPINK2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
-Other1_HSPC,Other,existing,marker,pos,PRSS57,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other1_HSPC,Other,existing,marker,pos,EGFL7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other1_HSPC,Other,existing,marker,pos,SMIM24,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+Other1_HSPC,Other,existing,marker,pos,PRSS57,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other1_HSPC,Other,existing,marker,pos,EGFL7,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other1_HSPC,Other,existing,marker,pos,SMIM24,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 Other1_HSPC,Other,existing,marker,pos,MYB,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 Other1_HSPC,Other,existing,marker,pos,CD34,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-Other1_HSPC,Other,existing,marker,pos,CYTL1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+Other1_HSPC,Other,existing,marker,pos,CYTL1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 Other1_HSPC,Other,existing,marker,pos,GATA2,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 Other1_HSPC,Other,existing,marker,pos,AVP,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
 Other1_HSPC,Other,existing,marker,pos,CDK6,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: HSPC
@@ -600,36 +600,36 @@ Other1_HSPC,Other,existing,marker,pos,ANKRD28,1,AZ3,10.1016/j.cell.2021.04.048,n
 Other1_HSPC,Other,existing,marker,pos,FAM30A,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: HSPC
 Other2_Platelet,Other,existing,marker,pos,PPBP,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
 Other2_Platelet,Other,existing,marker,pos,PF4,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
-Other2_Platelet,Other,existing,marker,pos,GNG11,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
+Other2_Platelet,Other,existing,marker,pos,GNG11,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
 Other2_Platelet,Other,existing,marker,pos,CAVIN2,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-Other2_Platelet,Other,existing,marker,pos,TUBB1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-Other2_Platelet,Other,existing,marker,pos,NRGN,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
+Other2_Platelet,Other,existing,marker,pos,TUBB1,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other2_Platelet,Other,existing,marker,pos,NRGN,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,yes,
 Other2_Platelet,Other,existing,marker,pos,CLU,1,AZ2;AZ3,10.1016/j.cell.2021.04.048,no,
-Other2_Platelet,Other,existing,marker,pos,GP9,1,AZ2,10.1016/j.cell.2021.04.048,no,
+Other2_Platelet,Other,existing,marker,pos,GP9,1,AZ2,10.1016/j.cell.2021.04.048,yes,
 Other2_Platelet,Other,existing,marker,pos,PRKAR2B,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Platelet
 Other2_Platelet,Other,existing,marker,pos,F13A1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Platelet
 Other3_RBC,Other,existing,marker,pos,HBD,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other3_RBC,Other,existing,marker,pos,HBM,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other3_RBC,Other,existing,marker,pos,AHSP,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other3_RBC,Other,existing,marker,pos,ALAS2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
-Other3_RBC,Other,existing,marker,pos,CA1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
+Other3_RBC,Other,existing,marker,pos,HBM,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other3_RBC,Other,existing,marker,pos,AHSP,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other3_RBC,Other,existing,marker,pos,ALAS2,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
+Other3_RBC,Other,existing,marker,pos,CA1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,yes,
 Other3_RBC,Other,existing,marker,pos,SLC4A1,1,AZ2;CAN;AZ3,10.1016/j.cell.2021.04.048,no,
 Other3_RBC,Other,existing,marker,pos,HBB,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
-Other3_RBC,Other,existing,marker,pos,HBA1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,no,
+Other3_RBC,Other,existing,marker,pos,HBA1,1,AZ2;CAN,10.1016/j.cell.2021.04.048,yes,
 Other3_RBC,Other,existing,marker,pos,TRIM58,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Eryth
 Other3_RBC,Other,existing,marker,pos,SELENBP1,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Eryth
 Other3_RBC,Other,existing,marker,pos,IFIT1B,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Eryth
 Other3_RBC,Other,existing,marker,pos,SNCA,1,AZ3,10.1016/j.cell.2021.04.048,no,Azimuth L3: Eryth
-Other4_MastBaso,Other,new,marker,pos,CPA3,1,WU;CAN,10.1182/bloodadvances.2022006969,no,shared by basophils and mast-cell progenitors
-Other4_MastBaso,Other,new,marker,pos,MS4A2,1,WU;CAN,10.1182/bloodadvances.2022006969,no,shared by basophils and mast-cell progenitors
-Other4_MastBaso,Other,new,marker,pos,HDC,1,WU;CAN,10.1182/bloodadvances.2022006969,no,shared by basophils and mast-cell progenitors
-Other4_MastBaso,Other,new,marker,pos,GATA2,1,WU;CAN,10.1182/bloodadvances.2022006969,no,shared by basophils and mast-cell progenitors
-Other4_MastBaso,Other,new,marker,pos,KIT,1,WU;CAN,10.1182/bloodadvances.2022006969,no,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
-Other4_MastBaso,Other,new,marker,pos,TPSAB1,1,WU;CAN,10.1182/bloodadvances.2022006969,no,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
+Other4_MastBaso,Other,new,marker,pos,CPA3,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,shared by basophils and mast-cell progenitors
+Other4_MastBaso,Other,new,marker,pos,MS4A2,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,shared by basophils and mast-cell progenitors
+Other4_MastBaso,Other,new,marker,pos,HDC,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,shared by basophils and mast-cell progenitors
+Other4_MastBaso,Other,new,marker,pos,GATA2,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,shared by basophils and mast-cell progenitors
+Other4_MastBaso,Other,new,marker,pos,KIT,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
+Other4_MastBaso,Other,new,marker,pos,TPSAB1,1,WU;CAN,10.1182/bloodadvances.2022006969,yes,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
 Other4_MastBaso,Other,new,marker,pos,TPSB2,1,WU;CAN,10.1182/bloodadvances.2022006969,no,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
 Other4_MastBaso,Other,new,marker,pos,FCER1A,1,WU;CAN,10.1182/bloodadvances.2022006969,no,"mast-cell progenitor-leaning: CD34+ FcER1+ progenitors in blood (Wu 2022), usually inside the HSPC cluster"
-Other4_MastBaso,Other,new,marker,pos,CLC,0,CAN,,no,basophil-leaning (basophils are low-density and can remain in PBMC)
+Other4_MastBaso,Other,new,marker,pos,CLC,0,CAN,,yes,basophil-leaning (basophils are low-density and can remain in PBMC)
 Other4_MastBaso,Other,new,marker,pos,ENPP3,0,CAN,,no,basophil-leaning (basophils are low-density and can remain in PBMC)
-Other4_MastBaso,Other,new,negative,neg,CD3E,0,CAN,,no,rare in PBMC (<1%); FCER1A is shared with cDC2
-Other4_MastBaso,Other,new,negative,neg,CD14,0,CAN,,no,rare in PBMC (<1%); FCER1A is shared with cDC2
-Other4_MastBaso,Other,new,negative,neg,CD1C,0,CAN,,no,rare in PBMC (<1%); FCER1A is shared with cDC2
+Other4_MastBaso,Other,new,negative,neg,CD3E,0,CAN,,yes,rare in PBMC (<1%); FCER1A is shared with cDC2
+Other4_MastBaso,Other,new,negative,neg,CD14,0,CAN,,yes,rare in PBMC (<1%); FCER1A is shared with cDC2
+Other4_MastBaso,Other,new,negative,neg,CD1C,0,CAN,,yes,rare in PBMC (<1%); FCER1A is shared with cDC2

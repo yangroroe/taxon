@@ -1,6 +1,8 @@
-"""% of cells expressing each marker gene per cell type, for the PBMC datasets in datasets_old (read-only).
-Healthy donors only (HEALTHY below). Labels: annotL2 from the earlier pipeline (names normalised to the current marker file) or author labels mapped to it.
-Writes markers/validation/pctExpressed/<dataset>.pctExpressed.csv. Usage: python pctExpressed_datasetsOld.py [dataset ...]"""
+"""% of cells expressing each marker gene per cell type, healthy donors only, for every PBMC dataset used to measure
+pct_expected (read-only on the datasets). One file per dataset: markers/validation/pctExpressed/<dataset>.pctExpressed.csv.
+Labels: annotL2 from an earlier pipeline run (names normalised to the marker file), the current pipeline (Su20), or author
+labels mapped to the marker-file types. Then run pctExpressed_range.py and build_pbmcMarkers.py.
+Usage: python pctExpressed.py [dataset ...]   (no argument = all datasets; --check = only count labelled cells)"""
 import os, sys, time, numpy as np, pandas as pd, h5py
 B = "/home/ouyangjfc/home/yylim/datasets_old/pbmc/"; M = "/home/ouyangjfc/home/yylim/datasets/pipeline/markers/"; V = M + "validation/"
 MIN_CELLS = 50
@@ -35,6 +37,24 @@ WILK = {"CD14 Monocyte": "MyeMn1_CD14Mono", "CD16 Monocyte": "MyeMn2_CD16Mono", 
         "RBC": "Other3_RBC", "gd T": "LymTn2_gdT", "pDC": "MyeDC1_pDC", "Granulocyte": "MyeMn4_Neu"}
 GUR = {"Mo": "MyeMn1_CD14Mono", "Mo_CD16": "MyeMn2_CD16Mono", "Treg": "LymT43_CD4Treg", "T_GD": "LymTn2_gdT", "Plasma": "LymBC3_plasmaB",
        "pDC": "MyeDC1_pDC", "Mast_CLC": "Other4_MastBaso"}
+TEREKHOVA = {  # Terekhova L3_celltype -> marker-file type (L1-only / mixed groups are dropped)
+ "CD4T_Naive": "LymT41_CD4Tnaive", "CD4T_Naive-IFN": "LymT41_CD4Tnaive",
+ **{f"CD4T_{x}": "LymT42_CD4Tem" for x in ["Tfh", "Th1", "Th2", "Th17", "Th1/Th17", "Th22", "HLA-DR+ memory", "Exhausted-like memory"]},
+ **{f"CD4T_{x}": "LymT43_CD4Treg" for x in ["Treg naive", "Treg memory", "Treg KLRB1+RORC+", "Treg cytotoxic"]},
+ "CD4T_Temra": "LymT44_CD4Tcyto", "CD4T_Terminal effector": "LymT44_CD4Tcyto",
+ "CD8T_Naive": "LymT81_CD8Tnaive", "CD8T_Naive-IFN": "LymT81_CD8Tnaive",
+ "CD8T_Tcm CCR4-": "LymT82_CD8Tgzmk", "CD8T_Tcm CCR4+": "LymT82_CD8Tgzmk", "CD8T_Tem GZMK+": "LymT82_CD8Tgzmk",
+ "CD8T_Tem GZMB+": "LymT83_CD8Tgzmb", "CD8T_Temra": "LymT83_CD8Tgzmb", "CD8T_NKT-like": "LymT83_CD8Tgzmb", "CD8T_Tmem KLRC2+": "LymT83_CD8Tgzmb",
+ "CD8T_Trm": "LymT8_otherL1", "CD8T_HLA-DR+": "LymT8_otherL1", "Mait": "LymT84_CD8Tmait",
+ **{f"gdT_{x}": "LymTn2_gdT" for x in ["Vd2 GZMK+", "Vd2 GZMB+", "Vd1 GZMB+", "Vd1 GZMK+", "gd naive"]},
+ "DNT_DN T cells": "LymTn1_dnT", "CD8T_Proliferative": "LymT_prolif",
+ "NK_CD56bright": "LymNK1_CD56NK", **{f"NK_CD56dim {x}": "LymNK2_CD16NK" for x in ["CD57-", "CD57low", "CD57int", "CD57+"]},
+ "NK_Proliferative": "LymNK_prolif",
+ "B_Naive": "LymBC1_naiveB", "B_Naive-IFN": "LymBC1_naiveB", "B_Transitional": "LymBC1_naiveB", "B_CD5+ B cells": "LymBC1_naiveB",
+ "B_Non-switched memory": "LymBC2_memB", "B_Switched memory": "LymBC2_memB", "B_Atypical memory": "LymBC_atypB",
+ "B_Activated": "LymBC_otherL1", "B_Plasma cells": "LymBC3_plasmaB",
+ "Myeloid_Classical monocytes": "MyeMn1_CD14Mono", "Myeloid_Non-classical monocytes": "MyeMn2_CD16Mono",
+ "Myeloid_pDCs": "MyeDC1_pDC", "Myeloid_cDCs": "MyeDC_cDCs_mixed", "Prog_Progenitor cells": "Other1_HSPC"}
 D = {  # dataset: (file, label column, mapping (None = by suffix), tissue filter substring or None)
  "AIDA25": ("AIDA25/AIDA25.raw.h5ad", "annotL2", None, None), "CIMA26": ("CIMA26/CIMA26.raw.h5ad", "annotL2", None, None),
  "COMBAT22": ("COMBAT22/COMBAT22.raw.h5ad", "annotL2", None, None), "Farhadian22": ("Farhadian22/Farhadian22.raw.pbmc.h5ad", "annotL2", None, "PBMC"),
@@ -42,12 +62,18 @@ D = {  # dataset: (file, label column, mapping (None = by suffix), tissue filter
  "Perez22": ("Perez22/Perez22.raw.h5ad", "annotL2", None, None), "Zhang23": ("Zhang23/Zhang23.raw.h5ad", "annotL2", None, None),
  "Stephenson22": ("Stephenson22/Stephenson22.raw.h5ad", "celltype.author", STEPH, None),
  "Ren21": ("Ren21/Ren21.raw.h5ad", "celltype.author", REN, "PBMC"),
- "Wilk21": ("Wilk21/Wilk21.raw.h5ad", "celltype.author", WILK, None), "Gur22": ("Gur22/Gur22.raw.h5ad", "celltype.author", GUR, None)}
+ "Wilk21": ("Wilk21/Wilk21.raw.h5ad", "celltype.author", WILK, None), "Gur22": ("Gur22/Gur22.raw.h5ad", "celltype.author", GUR, None),
+ # current datasets/ folder: Su20 with this pipeline's labels; Terekhova23 with author labels from its metadata CSV
+ "Su20": ("/home/ouyangjfc/home/yylim/datasets/pbmc/Su20/annot/Su20.annot.h5ad", "annotL2", "identity", None),
+ "Terekhova23": ("/home/ouyangjfc/home/yylim/datasets/pbmc/Terekhova23/rawData/pbmc_gex_raw_with_var_obs.h5ad",
+                 ("/home/ouyangjfc/home/yylim/datasets/pbmc/Terekhova23/rawData/Terekhova23.metadata.full.csv", "barcode", "L3_celltype"),
+                 TEREKHOVA, None)}
 HEALTHY = {  # dataset: (obs column, values that mean healthy); vaccine studies: pre-vaccination day only
  "COMBAT22": ("disease", {"Healthy"}), "Farhadian22": ("disease", {"Healthy"}), "Perez22": ("disease", {"Healthy"}),
  "Stephenson22": ("disease", {"Healthy"}), "Ren21": ("disease", {"control"}), "Wilk21": ("disease", {"Healthy"}),
  "Gur22": ("disease", {"Control"}), "Gong25": ("timepoint", {"Day0"}), "Zhang23": ("timepoint", {"Day0"}),
- "AIDA25": ("disease", {"Healthy"}), "CIMA26": ("disease", {"Healthy"}), "OneK1K": ("disease", {"Healthy"})}
+ "AIDA25": ("disease", {"Healthy"}), "CIMA26": ("disease", {"Healthy"}), "OneK1K": ("disease", {"Healthy"}),
+ "Su20": ("disease", {"Healthy"}), "Terekhova23": (None, None)}   # Terekhova23: all donors healthy
 lit = pd.read_csv(M + "pbmcMarkers_literature.csv"); cur = pd.read_csv(M + "pbmcMarkers.csv"); cur = cur[cur.Type != "qc"]
 GENES = sorted(set(lit.Gene) | set(cur.Gene))
 def col(o, c):
@@ -55,11 +81,20 @@ def col(o, c):
     if isinstance(g, h5py.Group): return pd.Categorical.from_codes(g["codes"][:], g["categories"].asstr()[:]).astype(str)
     return g.asstr()[:] if g.dtype.kind in "OS" else g[:].astype(str)
 def run(name):
-    t0 = time.time(); f, lc, mp, tis = D[name]; h = h5py.File(B + f, "r"); o = h["obs"]
-    raw = col(o, lc)
-    lab = pd.Series(raw).map(mp) if mp is not None else pd.Series(raw).map(from_suffix)
+    t0 = time.time(); f, lc, mp, tis = D[name]; h = h5py.File(f if f.startswith("/") else B + f, "r"); o = h["obs"]
+    if isinstance(lc, tuple):   # labels in a separate metadata CSV, joined on the cell barcode
+        csv, bc, lcol = lc
+        raw = pd.read_csv(csv, usecols=[bc, lcol]).set_index(bc)[lcol].reindex(col(o, o.attrs.get("_index", "_index"))).astype(str).values
+    else:
+        raw = col(o, lc)
+    lab = (pd.Series(raw) if mp == "identity" else pd.Series(raw).map(mp) if mp is not None else pd.Series(raw).map(from_suffix)).astype(object)
+    lab[lab.astype(str).str.endswith(("_otherL1", "_mixed")) | lab.isin(["lowQual", "LowQual", "doublet", "nan"])] = np.nan
     if tis is not None: lab[~pd.Series(col(o, "tissue")).str.contains(tis).values] = np.nan
-    hc, hv = HEALTHY[name]; lab[~pd.Series(col(o, hc)).isin(hv).values] = np.nan
+    hc, hv = HEALTHY[name]
+    if hc is not None: lab[~pd.Series(col(o, hc)).isin(hv).values] = np.nan
+    if CHECK:
+        print(f"{name}: {int(lab.notna().sum()):,} healthy labelled cells; " + ", ".join(f"{k} {v}" for k, v in lab.value_counts().items()), flush=True)
+        return
     var = pd.Index(col(h["var"], h["var"].attrs.get("_index", "_index")))   # index may be stored as a categorical
     genes = [g for g in GENES if g in var]; gi = var.get_indexer(genes)
     types = sorted(lab.dropna().unique()); ti = pd.Index(types).get_indexer(lab.fillna("__").values)   # -1 = unlabelled
@@ -88,11 +123,12 @@ def run(name):
     P = pd.DataFrame(det / n[:, None] * 100, index=types, columns=genes)
     out = P.stack().rename("pct_expr").reset_index(); out.columns = ["Celltype", "Gene", "pct_expr"]
     out["n_cells"] = out.Celltype.map(dict(zip(types, n.astype(int))))
-    out["donors"] = f"healthy ({hc} in {sorted(hv)})"
+    out["donors"] = f"healthy ({hc} in {sorted(hv)})" if hc else "healthy (all donors)"
     out["label_source"] = "pipeline annotL2 (earlier run)" if mp is None else "author labels (mapped)"
     out = out[out.n_cells >= MIN_CELLS].round({"pct_expr": 1})
     out.to_csv(V + f"pctExpressed/{name}.pctExpressed.csv", index=False)
     print(f"{name}: {int(keep.sum()):,} labelled cells, {out.Celltype.nunique()} types, {len(genes)} genes, {time.time()-t0:.0f}s", flush=True)
-for name in (sys.argv[1:] or D):
+CHECK = "--check" in sys.argv
+for name in ([a for a in sys.argv[1:] if a != "--check"] or D):
     try: run(name)
     except Exception as ex: print(f"{name}: FAILED {type(ex).__name__}: {ex}", flush=True)

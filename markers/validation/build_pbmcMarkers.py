@@ -1,4 +1,4 @@
-"""Draft markers/pbmcMarkers_v2.csv from the literature list + measured detection in 14 healthy PBMC datasets.
+"""Build markers/pbmcMarkers.csv (the default PBMC panel) from the literature list + measured detection in 14 healthy PBMC datasets.
 pct_expected = median % of cells expressing the gene in that cell type across datasets; pct_range = min-max."""
 import glob, os, pandas as pd
 M = "/home/ouyangjfc/home/yylim/datasets/pipeline/markers/"; V = M + "validation/"
@@ -62,11 +62,5 @@ for l2, g in QC:
     rows.append(dict(Celltype="QC_genes", L1="Other", L2=l2, Type="qc", Dir="pos", Gene=g, pct_expected="", pct_range="", n_datasets=0, Note=""))
 v2 = pd.DataFrame(rows)
 assert not v2.duplicated(["Celltype", "Gene", "Dir"]).any(), v2[v2.duplicated(["Celltype", "Gene", "Dir"], keep=False)]
-old = pd.read_csv(M + "pbmcMarkers.csv")
-v2.to_csv(M + "pbmcMarkers_v2.csv", index=False)
-print(f"v2: {v2.Celltype.nunique()-1} cell types, {len(v2)} rows ({(v2.Dir=='pos').sum()} pos, {(v2.Dir=='neg').sum()} neg); "
-      f"old: {old.Celltype.nunique()-1} types, {len(old)} rows")
-print("panel genes (dotplot):", sum(len(dict.fromkeys(g.Gene)) for _, g in v2[v2.Dir == 'pos'].groupby('L1')), "vs old",
-      sum(len(dict.fromkeys(g.Gene)) for _, g in old[old.Dir == 'pos'].groupby('L1')))
-print("rows without measured %:", int((v2.pct_expected == "").sum()), "| low expected (<20%) positives:",
-      v2[(v2.Dir == "pos") & (v2.pct_expected != "") & (pd.to_numeric(v2.pct_expected, errors="coerce") < 20)][["Celltype", "Gene", "pct_expected"]].values.tolist())
+v2.to_csv(M + "pbmcMarkers.csv", index=False)
+print(f"pbmcMarkers.csv: {v2.Celltype.nunique()-1} cell types, {len(v2)} rows")
