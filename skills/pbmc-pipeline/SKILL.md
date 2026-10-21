@@ -1,6 +1,6 @@
 ---
 name: pbmc-pipeline
-description: Run, set up or annotate a PBMC single-cell dataset with the maintainer's cellPipe pipeline on monster2 (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for a dataset (Su20, AIDA25, Perez22, ...), add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
+description: Run, set up or annotate a PBMC single-cell dataset with the maintainer's cellPipe pipeline on monster2 (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for any dataset, add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
 ---
 
 # PBMC pipeline (cellPipe)

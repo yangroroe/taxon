@@ -1,10 +1,11 @@
 # Adding a new PBMC dataset
 
-Template: Su20 (`pbmc/Su20/0raw/Su20.0raw.py`, `pbmc/Su20/annot/Su20.annot.py`).
+Template: the most up-to-date dataset scripts (currently `pbmc/Su20/0raw/Su20.0raw.py` and
+`pbmc/Su20/annot/Su20.annot.py`); copy their structure, never their dataset-specific choices.
 
 1. Make `pbmc/<ds>/rawData/` (inputs), `0raw/`, `annot/`. Never modify, move or overwrite existing files in the
    dataset folder (old `<ds>.raw.*` runs are the validation reference).
-2. Copy both Su20 scripts, renaming `Su20` -> `<ds>` in file names, `datasetName`, `dataset_dir` and the docstrings.
+2. Copy both template scripts, renaming the template name -> `<ds>` in file names, `datasetName`, `dataset_dir` and the docstrings.
 3. **0raw.py**: rewrite only the dataset-specific steps:
    - 1) Load: the raw count file(s) and metadata tables.
    - 2) Sample metadata: one row per sample with the 10 standard columns
@@ -17,7 +18,7 @@ Template: Su20 (`pbmc/Su20/0raw/Su20.0raw.py`, `pbmc/Su20/annot/Su20.annot.py`).
 4. **annot.py**: set `MARKERS` (`pbmcMarkers.csv` for PBMC; another tissue needs its own file in
    `pipeline/markers/` with the same columns, incl. `Dir = neg` rows, and `DOTPLOT_ORDER` set to its L1 groups),
    `GROUP_ORDER` to the dataset's subtype values, `SUBCLUSTER = False`, `SUBCLUSTER_RES = {}`,
-   and the QC cutoffs (start from `maxPctMT = 10`, check the histograms). Keep the RUN 2 copy to
+   and the QC cutoffs (choose them from this dataset's QC histograms; never reuse another dataset's cutoffs). Keep the RUN 2 copy to
    `datasets_processed/pbmc_<ds>.annot.h5ad` (`PROCESSED_H5AD` + `shutil.copy2` after the final save) — required for every dataset.
 5. Run 0raw, check its log (cells, samples, patients, `Output contract: OK`) against the paper, then follow the
    normal RUN 1 / annotate / RUN 2 steps in SKILL.md.
