@@ -658,17 +658,17 @@ def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, di
     return adata
 
 
-REMOVED_COLS = [L2, L1, BATCH, PATIENT, "disease", "subtype", SAMPLE]
 
 
-def removeLowQual(adata, qc_std=QC_STD, cols=REMOVED_COLS, bases=(UMAP, UMAP_H)):
+def removeLowQual(adata, qc_std=QC_STD, cols=None, bases=(UMAP, UMAP_H)):
     n0 = adata.n_obs
     gone = adata.obs[qc_std].astype(str).values != "True"
-    new = {"obs": adata.obs.loc[gone, [c for c in cols if c in adata.obs]].astype(str)}
+    cols = [c for c in (adata.obs.columns if cols is None else cols) if c in adata.obs and c != qc_std]
+    new = {"obs": adata.obs.loc[gone, cols].astype(str)}
     new.update({b: np.asarray(adata.obsm[b])[gone] for b in bases if b in adata.obsm})
     old = adata.uns.get("removed_cells")
     if old is not None and len(old["obs"]):
-        new = {k: (pd.concat([old[k], new[k]]) if k == "obs" else np.vstack([old[k], new[k]])) for k in new}
+        new = {k: (pd.concat([old[k], new[k]]).fillna("NA") if k == "obs" else np.vstack([old[k], new[k]])) for k in new}
     adata = adata[~gone].copy()
     del adata.obs[qc_std]
     adata.uns["removed_cells"] = new
@@ -677,14 +677,14 @@ def removeLowQual(adata, qc_std=QC_STD, cols=REMOVED_COLS, bases=(UMAP, UMAP_H))
     return adata
 
 
-def with_removed(adata, qc_std=QC_STD, cols=REMOVED_COLS, bases=(UMAP, UMAP_H)):
+def with_removed(adata, qc_std=QC_STD, cols=None, bases=(UMAP, UMAP_H)):
     old = adata.uns.get("removed_cells")
     if old is None or not len(old["obs"]):
         return adata
-    cols = [c for c in cols if c in adata.obs and c in old["obs"]]
+    cols = [c for c in (adata.obs.columns if cols is None else cols) if c in adata.obs and c != qc_std]
     now = adata.obs[qc_std].astype(str) if qc_std in adata.obs else "True"
     o = pd.concat([adata.obs[cols].astype(str).assign(**{qc_std: now}),
-                   old["obs"][cols].astype(str).assign(**{qc_std: "False"})])
+                   old["obs"].reindex(columns=cols).fillna("NA").astype(str).assign(**{qc_std: "False"})])
     o.index = o.index.astype(str)
     plot = sc.AnnData(obs=o)
     for b in bases:
@@ -787,12 +787,16 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
 
 
 def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
+    groups = panels if panels and isinstance(panels[0], list) else [panels]
     n_pat = adata.obs[patient].nunique() if patient in adata.obs else 0
-    keep = [p for p in panels if p[1] in adata.obs and not (p[1] == patient and n_pat > max_patients)]
-    if len(keep) < len(panels):
-        log.info(f"[plot_umaps] Not plotted: {sorted({p[1] for p in panels} - {p[1] for p in keep})}"
-                 + (f" ({n_pat} {patient}s > {max_patients})" if n_pat > max_patients else ""))
-    panels = keep
+    single = {c for g in groups for _, c, _ in g if c in adata.obs
+              and adata.obs[c].astype(str)[~(_is_missing(adata.obs[c]) | (adata.obs[c].astype(str).str.upper() == NIL))].nunique() < 2}
+    skip = {c for g in groups for _, c, _ in g if c not in adata.obs or c in single or (c == patient and n_pat > max_patients)}
+    if skip:
+        log.info(f"[plot_umaps] Not plotted: {sorted(skip)}" + (f" ({sorted(single)}: one value only)" if single else "")
+                 + (f" ({n_pat} {patient}s > {max_patients})" if n_pat > max_patients and patient in skip else ""))
+    rows = [r for g in groups for g_ in [[p for p in g if p[1] not in skip]] for r in (g_[i:i + ncol] for i in range(0, len(g_), ncol))]
+    panels = [p for r in rows for p in r]
     plot = adata.copy()
     pals = {}
     for c in {c for _, c, _ in panels}:
@@ -806,9 +810,11 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
         if pal:
             plot.uns[f"{c}_colors"] = [pal[k] for k in plot.obs[c].cat.categories]
             pals[c] = pal
-    nrow = -(-len(panels) // ncol)
-    fig, axes = plt.subplots(nrow, ncol, figsize=(26 * ncol, 22 * nrow), squeeze=False)
-    for ax, (basis, c, t) in zip(axes.ravel(), panels):
+    fig, axes = plt.subplots(len(rows), ncol, figsize=(26 * ncol, 22 * len(rows)), squeeze=False)
+    slots = [axes[i, j] for i, r in enumerate(rows) for j in range(len(r))]
+    for ax in [axes[i, j] for i, r in enumerate(rows) for j in range(len(r), ncol)]:
+        ax.axis("off")
+    for ax, (basis, c, t) in zip(slots, panels):
         sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
                         legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
         if c in labelled:
@@ -819,8 +825,6 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
         if h:
             ax.legend(h, l, ncol=2 if c == patient and len(l) > 15 else 1, loc="center left", bbox_to_anchor=(1.0, 0.5),
                       fontsize=LEGENDFS, frameon=False, markerscale=2)
-    for ax in axes.ravel()[len(panels):]:
-        ax.axis("off")
     fig.suptitle(f"{title}: {plot.n_obs:,} cells", fontsize=40, fontweight="bold", y=0.985)
     fig.subplots_adjust(wspace=0.3, hspace=0.08, top=0.95, left=0.01, right=0.93)
     plt.savefig(path, dpi=100, bbox_inches="tight")
