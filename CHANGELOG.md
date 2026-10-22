@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-22
 - `_repel_labels`: x and y axis ranges made equal, so labelled UMAPs (figures 0-3, reference plots) keep their true
-  shape in the square panel instead of being squeezed sideways by the label columns. `HASH`
+  shape in the square panel instead of being squeezed sideways by the label columns. `731f011`
 - `plot_umaps`: panels can be given as groups (list of lists), each starting a new row; a column that is missing or has
   one value (ignoring NIL/missing) is skipped and logged. `removeLowQual` / `with_removed` keep every obs column of the
   removed cells (`REMOVED_COLS` dropped). Dataset scripts: optional `UMAP_EXTRA_ROW` for figures 1/2 (Su20: clustR3,
