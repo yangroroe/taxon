@@ -28,7 +28,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
 1. **0raw**: `python <ds>.0raw.py` in `0raw/`. Wait for `Saved <ds>.0raw.h5ad` in `0raw/<ds>.0raw.pipeline_log.txt`.
 2. **annot RUN 1**: set `RUN = 1`, `SUBCLUSTER = False`, run `<ds>.annot.py` in `annot/`. Starts from `0raw.h5ad`. Writes:
    - `<ds>.annot.h5ad` (clustered), `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` (one entry per clustR3 cluster)
-   - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png` (diagonal order), `.integration_clustR3.png`
+   - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png` (diagonal order)
    - an empty `<ds>.claude.output.csv` (rewritten while empty; kept once cell types are filled in)
 3. **Check QC**: open `qc_histograms.pdf`. If cutoffs need changing, edit them and redo RUN 1.
 4. **Subcluster (optional) + annotate**: Claude names mixed clusters; the user sets `SUBCLUSTER = True` +

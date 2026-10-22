@@ -6,7 +6,7 @@ Raw step (xxx.0raw.py) uses:
 
 Annotation step (xxx.annot.py) uses:
     computeQC, clean_genes, plot_qc_histograms, applyQC, umapHarmony, clustNmarkers, subclustNmarkers, plot_dotplot,
-    plot_integration, plot_author_annotation, write_claude_template, annotateClust, with_removed, removeLowQual,
+    plot_author_annotation, write_claude_template, annotateClust, with_removed, removeLowQual,
     plot_umaps, plot_composition
 
 Column names, embedding keys and labels are the constants below; every function takes them as arguments with these
@@ -398,32 +398,6 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, scale=
 
 
 MAX_PATIENTS_PLOT = 30
-
-
-def plot_integration(adata, png_path, clusterKey, batchKey=BATCH, fallback=BATCH, max_groups=MAX_PATIENTS_PLOT):
-    n_batch = adata.obs[batchKey].nunique()
-    colKey = fallback if batchKey == PATIENT and n_batch > max_groups and fallback in adata.obs else batchKey
-    if colKey != batchKey:
-        log.info(f"[plot_integration] {n_batch} {batchKey}s > {max_groups}: coloured by {colKey} instead")
-    plot = sc.AnnData(obs=adata.obs[[colKey, clusterKey]].astype(str).astype("category"))
-    plot.obsm[UMAP], plot.obsm[UMAP_H] = np.asarray(adata.obsm[UMAP]), np.asarray(adata.obsm[UMAP_H])
-    panels = [(UMAP, colKey, f"Unintegrated: {colKey} ({plot.obs[colKey].nunique()})", "right margin"),
-              (UMAP_H, colKey, f"Integrated (Harmony on {batchKey}): {colKey}", "right margin"),
-              (UMAP_H, clusterKey, f"Integrated: {clusterKey} ({plot.obs[clusterKey].nunique()} clusters)", "on data")]
-    fig, axes = plt.subplots(1, 3, figsize=(36, 10))
-    for ax, (basis, c, title, legend) in zip(axes, panels):
-        sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=max(3, 120000 / plot.n_obs),
-                        legend_loc=legend, legend_fontsize=9, title=title)
-        h, l = ax.get_legend_handles_labels()
-        if legend == "right margin" and h:
-            ax.legend(h, l, ncol=2 if c == PATIENT and len(l) > 15 else 1, loc="center left", bbox_to_anchor=(1.0, 0.5),
-                      fontsize=9, frameon=False, markerscale=2)
-    plural = "batches" if batchKey == BATCH else batchKey + "s"
-    fig.suptitle(f"Integration: Harmony on '{batchKey}' ({n_batch} {plural}) | {plot.n_obs:,} cells", fontsize=20, y=1.03)
-    plt.tight_layout()
-    plt.savefig(png_path, dpi=100, bbox_inches="tight")
-    plt.close(fig)
-    log.info(f"[plot_integration] Saved {png_path}")
 
 
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #

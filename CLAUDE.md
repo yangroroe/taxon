@@ -40,7 +40,7 @@ Existing files in a dataset folder (older runs, author files) are never modified
 
 Shared logic goes in `cellPipe.py`; scripts hold only configuration and dataset-specific code.
 annot.py calls, in order: `ensure_raw_counts`, `computeQC`, `clean_genes`, `plot_qc_histograms`, `applyQC`,
-`umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_integration`, `plot_author_annotation`, `subclustNmarkers`,
+`umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_author_annotation`, `subclustNmarkers`,
 `write_claude_template`, `annotateClust`, `with_removed`, `plot_umaps`, `removeLowQual`, `plot_dotplot(diagonal=False)`,
 `plot_composition`.
 One function per job: extend an existing function with an option rather than adding a near-copy, and fold a
