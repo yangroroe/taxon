@@ -5,6 +5,10 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-22
+- No `layers["lognorm"]` in saved objects: `.X` stays raw counts and HVG/PCA, Wilcoxon markers, agent-table means and
+  dotplots normalise on the fly (`_lognorm`: scanpy normalize_total + log1p in chunks of 100,000 cells, identical
+  values). `umapHarmony` loses `keep_lognorm` and `layer`; `plot_dotplot` takes `target_sum` instead of `layer`.
+  Outputs identical on synthetic data. No dataset-script edit needed; h5ads made before this keep their layer. `HASH`
 - `cellPipe.py` second pass (1,011 -> 896 lines, 48 -> 40 functions), outputs identical on synthetic data:
   `clean_genes(adata, dedup="first")` replaces `remove_unexpressed_genes` + `dedup_genes`; `umapHarmony` absorbs
   `keep_author_embeddings`, `check_batch`, `normalise_log`, `hvg_pca`; one-use helpers folded into their callers
@@ -20,7 +24,7 @@ required edits here when a pipeline change needs them.
   `pltUMAP` / `pltDotplot` arguments of `umapHarmony`, `clustNmarkers`, `subclustNmarkers`; clustNmarkers and
   subclustNmarkers share `_panel`, `_agent_table`, `_rank_markers` (merged agent table gains author_label columns).
   Dataset scripts: `plot_dotplot_diagonal(` -> `plot_dotplot(`; `plot_dotplot_final(adata, path, markers=PANEL)` ->
-  `plot_dotplot(adata, path, "annotL2", groupOrder=DOTPLOT_ORDER, markers=PANEL, diagonal=False)` (Su20 done). `HASH`
+  `plot_dotplot(adata, path, "annotL2", groupOrder=DOTPLOT_ORDER, markers=PANEL, diagonal=False)` (Su20 done). `9d91923`
 - `markers/literature_check.py`: Europe PMC search (PubMed + bioRxiv/medRxiv) for the specific genes of a cluster that fits
   no marker-file type; strong (title/abstract) and weak (full text) hits. Skill: literature check step for unclear
   clusters, hypothesis + DOIs in evidence, never relabel from a paper. `f2ceb0f`

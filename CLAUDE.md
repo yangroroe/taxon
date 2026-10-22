@@ -50,7 +50,7 @@ helper of a few lines into its caller instead of giving it its own function.
 
 - No comments or docstrings inside functions; the function list above and `CHANGELOG.md` say what each one does.
 - Nothing hard-coded inside a function: column names (`SAMPLE`, `PATIENT`, `BATCH`, `AUTHOR`), embedding keys (`PCA`,
-  `UMAP`, `PCA_H`, `UMAP_H`), the layer (`LAYER`), label columns (`L2`, `L1`, `QC_STD`), gene patterns and QC
+  `UMAP`, `PCA_H`, `UMAP_H`), the normalisation total (`TARGET_SUM`), label columns (`L2`, `L1`, `QC_STD`), gene patterns and QC
   cutoffs are module constants, used as argument defaults so another collection can pass its own.
 
 ## Conventions
@@ -66,7 +66,8 @@ helper of a few lines into its caller instead of giving it its own function.
 
 ## `<ds>.0raw.h5ad` contract (checked by `check_raw_output`; annot.py relies on it)
 
-- `X` holds raw counts (non-negative, integer-valued; float dtype allowed). X stays raw; normalisation goes in a layer.
+- `X` holds raw counts (non-negative, integer-valued; float dtype allowed). X stays raw in every saved object (no lognorm layer): functions that need
+  log-normalised values (HVG/PCA, markers, agent tables, dotplots) normalise a copy on the fly (`_lognorm`).
 - `var_names` are unique gene symbols; `obs_names` (barcodes) are unique.
 - `obs` has the standard columns (`sample, patient, disease, subtype, timepoint, age, sex, tissue, batch, ethnicity`)
   with no missing values. Missing = NaN, `"nan"`, empty, `"none"`, `"null"`; the placeholders `"NIL"`, `"na"`

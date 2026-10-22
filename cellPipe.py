@@ -40,7 +40,7 @@ SAMPLE, PATIENT, BATCH, AUTHOR = "sample", "patient", "batch", "celltype.author"
 META_STD = [SAMPLE, PATIENT, "disease", "subtype", "timepoint", "age", "sex", "tissue", BATCH, "ethnicity"]
 META_STD_EXT = META_STD + [AUTHOR]
 
-LAYER = "lognorm"
+TARGET_SUM = 1e4
 PCA, UMAP, PCA_H, UMAP_H, UMAP_AUTHOR = "X_pca", "X_umap", "X_pca_harmony", "X_umap_harmony", "X_umap_author"
 L2, L1, QC_STD = "annotL2", "annotL1", "qc_std"
 
@@ -109,6 +109,17 @@ def _is_missing(values):
     s = values.astype(str)
     s = s.apply(lambda c: c.str.strip().str.lower()) if isinstance(s, pd.DataFrame) else s.str.strip().str.lower()
     return s.isin(MISSING_VALUES)
+
+
+def _lognorm(adata, cells=None, genes=None, target_sum=TARGET_SUM, chunk=100_000):
+    rows = np.arange(adata.n_obs) if cells is None else np.flatnonzero(cells) if np.asarray(cells).dtype == bool else np.asarray(cells)
+    cols = None if genes is None else [adata.var_names.get_loc(g) for g in genes]
+    parts = []
+    for i in range(0, len(rows), chunk):
+        X = sc.pp.normalize_total(sc.AnnData(sp.csr_matrix(adata.X[rows[i:i + chunk]])), target_sum=target_sum,
+                                  inplace=False)["X"].log1p()
+        parts.append(X if cols is None else X[:, cols])
+    return sp.vstack(parts).tocsr()
 
 
 # ---------------------------------------------------- raw counts ---------------------------------------------------- #
@@ -338,8 +349,7 @@ def run_harmony(adata, batch_key, use_rep=PCA, key_added=PCA_H, seed=0):
     return adata
 
 
-def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBatchKey=None, keep_lognorm=True,
-                target_sum=1e4, layer=LAYER, seed=0):
+def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBatchKey=None, target_sum=TARGET_SUM, seed=0):
     log_summary(adata, "[umapHarmony] Input")
     for key in [PCA, UMAP]:
         if key in adata.obsm:
@@ -355,18 +365,21 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBat
     log.info(f"[umapHarmony] {n_batches} groups in '{batchKey}' "
              f"(cells per group: min {counts.min():,}, median {int(counts.median()):,}, max {counts.max():,})")
 
-    X = sc.pp.normalize_total(adata, target_sum=target_sum, inplace=False)["X"]
-    adata.layers[layer] = X.log1p() if sp.issparse(X) else np.log1p(X)
-    sc.pp.highly_variable_genes(adata, layer=layer, n_top_genes=nHVG, batch_key=hvgBatchKey)
+    norm = sc.AnnData(_lognorm(adata, target_sum=target_sum), obs=adata.obs[[hvgBatchKey]] if hvgBatchKey else None,
+                      var=pd.DataFrame(index=adata.var_names))
+    sc.pp.highly_variable_genes(norm, n_top_genes=nHVG, batch_key=hvgBatchKey)
+    for c in norm.var.columns:
+        adata.var[c] = norm.var[c].values
     hvg = adata.var["highly_variable"].values
-    sub = sc.AnnData(adata.layers[layer][:, hvg])
+    sub = sc.AnnData(norm.X[:, hvg])
+    del norm
     sc.pp.pca(sub, n_comps=nPCs, random_state=seed)
     adata.obsm[PCA], adata.uns["pca"] = sub.obsm[PCA], sub.uns["pca"]
     loadings = np.zeros((adata.n_vars, nPCs))
     loadings[hvg] = sub.varm["PCs"]
     adata.varm["PCs"] = loadings
     vr = sub.uns["pca"]["variance_ratio"]
-    log.info(f"[umapHarmony] normalize_total({target_sum:g}) + log1p -> layers['{layer}']; {int(hvg.sum()):,} HVGs -> "
+    log.info(f"[umapHarmony] normalize_total({target_sum:g}) + log1p (not saved; X stays raw); {int(hvg.sum()):,} HVGs -> "
              f"{nPCs} PCs (variance explained: PC1 {vr[0]:.1%}, all {vr.sum():.1%})")
 
     adata = run_umap(adata, PCA, UMAP, neighbors_key="unintegrated", n_neighbors=nNeighbors, keep_graph=False)
@@ -378,9 +391,6 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBat
     adata = run_umap(adata, PCA_H, UMAP_H, n_neighbors=nNeighbors)
     adata.uns["cellPipe_embed"] = {"batch_key": batchKey, "n_batches": n_batches, "n_top_genes": nHVG, "n_pcs": nPCs,
                                    "n_neighbors": nNeighbors, "harmony": n_batches > 1, "version": pipeline_version()}
-    if not keep_lognorm:
-        del adata.layers[layer]
-        log.info(f"[umapHarmony] layers['{layer}'] dropped (keep_lognorm=False)")
     return adata
 
 
@@ -454,8 +464,8 @@ def _panel(adata, markers=None, groupOrder=None):
     return panel
 
 
-def _cluster_means(adata, key, genes, layer=LAYER):
-    X = sp.csr_matrix(adata.layers[layer][:, [adata.var_names.get_loc(g) for g in genes]])
+def _cluster_means(adata, key, genes, target_sum=TARGET_SUM):
+    X = _lognorm(adata, genes=genes, target_sum=target_sum)
     groups = adata.obs[key].astype(str)
     cats = pd.Index(pd.unique(groups))
     codes = cats.get_indexer(groups)
@@ -466,8 +476,8 @@ def _cluster_means(adata, key, genes, layer=LAYER):
     return pd.DataFrame(mean, index=cats, columns=genes), pd.DataFrame(pct, index=cats, columns=genes)
 
 
-def _rank_markers(adata, key, labels, cells, n_top, layer=LAYER):
-    m = sc.AnnData(adata.layers[layer][cells], obs=pd.DataFrame({key: labels[cells]}, index=adata.obs_names[cells]),
+def _rank_markers(adata, key, labels, cells, n_top, target_sum=TARGET_SUM):
+    m = sc.AnnData(_lognorm(adata, cells, target_sum=target_sum), obs=pd.DataFrame({key: labels[cells]}, index=adata.obs_names[cells]),
                    var=pd.DataFrame(index=adata.var_names))
     sc.tl.rank_genes_groups(m, key, method="wilcoxon", pts=True)
     df = sc.get.rank_genes_groups_df(m, group=None)
@@ -856,13 +866,13 @@ def plot_author_annotation(adata, path, col=AUTHOR, bases=(UMAP_AUTHOR, UMAP_H, 
                labelled=(col,), ncol=1)
 
 
-def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None, layer=LAYER, diagonal=True):
+def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None, target_sum=TARGET_SUM, diagonal=True):
     panel = _panel(adata, markers, groupOrder)
     genes = [g for v in panel.values() for g in v]
     sub = adata if cells is None else adata[np.asarray(cells)]
     labels = sub.obs[groupby].astype(str)
     if diagonal:
-        mean, _ = _cluster_means(sub, groupby, genes, layer=layer)
+        mean, _ = _cluster_means(sub, groupby, genes, target_sum=target_sum)
         scaled = (mean - mean.min()) / (mean.max() - mean.min()).replace(0, 1)
         score = pd.DataFrame({grp: scaled[v].mean(axis=1) for grp, v in panel.items()})
         best = score.idxmax(axis=1)
@@ -871,7 +881,7 @@ def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None
     else:
         cats = sub.obs[groupby].cat.categories if isinstance(sub.obs[groupby].dtype, pd.CategoricalDtype) else sorted(labels.unique())
         order = [str(c) for c in cats if str(c) in set(labels)]
-    plot = sc.AnnData(X=sp.csr_matrix(sub[:, genes].layers[layer]), var=pd.DataFrame(index=genes),
+    plot = sc.AnnData(X=_lognorm(sub, genes=genes, target_sum=target_sum), var=pd.DataFrame(index=genes),
                       obs=pd.DataFrame({groupby: pd.Categorical(labels.values, categories=order)}, index=sub.obs_names))
     sc.pl.dotplot(plot, panel, groupby=groupby, standard_scale="var", show=False,
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
