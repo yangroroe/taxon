@@ -782,8 +782,11 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
             ax.text(xl, ly, f" {lab} ", fontsize=fontsize, fontweight="bold", ha="right" if side == "left" else "left",
                     va="center", zorder=6, color=matplotlib.colors.to_hex(rgb * (0.55 / lum) if lum > 0.55 else rgb))
     xr = 0.45 * w
-    ax.set_xlim(x0 - pad - xr, x1 + pad + xr)
-    ax.set_ylim(min(y0, *(a[1][1] for a in anchors)) - step, y1 + step)
+    xlo, xhi = x0 - pad - xr, x1 + pad + xr
+    ylo, yhi = min(y0, *(a[1][1] for a in anchors)) - step, y1 + step
+    half = max(xhi - xlo, yhi - ylo) / 2
+    ax.set_xlim((xlo + xhi) / 2 - half, (xlo + xhi) / 2 + half)
+    ax.set_ylim((ylo + yhi) / 2 - half, (ylo + yhi) / 2 + half)
 
 
 def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
