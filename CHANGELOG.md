@@ -4,6 +4,11 @@ Changes to `cellPipe.py`, `markers/` and `skills/pbmc-pipeline/`. Newest first; 
 Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`) are not in this repo: note their
 required edits here when a pipeline change needs them.
 
+## 2026-10-22
+- `markers/literature_check.py`: Europe PMC search (PubMed + bioRxiv/medRxiv) for the specific genes of a cluster that fits
+  no marker-file type; strong (title/abstract) and weak (full text) hits. Skill: literature check step for unclear
+  clusters, hypothesis + DOIs in evidence, never relabel from a paper. (commit pending)
+
 ## 2026-10-21
 - UMAP plots (`plot_umaps`): annotL2/annotL1 coloured by compartment (`annot_palette`: one hue per L1, distinct shades
   per cell type); labels placed outside the cells with a line to each population centre (`_repel_labels`); ordered

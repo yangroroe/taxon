@@ -68,6 +68,8 @@ full support):
 4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage and match the usual neighbours in
    `markers/reference/pbmcNeighbours_<healthy|disease>.csv` (overall map vs `pbmcUMAPreference_*.png`); a mismatch lowers
    confidence and never overrides clear marker evidence.
+   Clusters that fit no type: literature check (`markers/literature_check.py`, Europe PMC) for a hypothesis to report;
+   never relabel from a paper (annotation.md).
 5. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
    positives and one negative as % of cells. Show the maintainer a summary before RUN 2.
 
