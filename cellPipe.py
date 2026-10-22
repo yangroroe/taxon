@@ -751,7 +751,7 @@ def ordinal_palette(series, col="", ordinal_cols=ORDINAL_COLS, cmap=ORDINAL_CMAP
     return pal
 
 
-def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
+def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True):
     coords = np.asarray(coords)[:, :2]
     labels = np.asarray(labels).astype(str)
     x0, y0 = coords.min(axis=0)
@@ -762,7 +762,8 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
         pts = coords[labels == lab]
         anchors.append((lab, pts[np.argmin(((pts - np.median(pts, axis=0)) ** 2).sum(axis=1))]))
     step = max(h * fontsize * 1.6 / 72 / 18, h / max(len(anchors), 1) / 2.2) if len(anchors) else 0
-    pad = 0.06 * w
+    pad = (0.06 if fit else 0.03) * w
+    texts = []
     for side in ["left", "right"]:
         sel = sorted([a for a in anchors if (a[1][0] < cx) == (side == "left")], key=lambda a: a[1][1])
         ys = [a[1][1] for a in sel]
@@ -777,16 +778,20 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None):
         for (lab, (ax_, ay_)), ly in zip(sel, ys):
             rgb = np.array(matplotlib.colors.to_rgb((color_of or {}).get(lab, "black")))
             lum = rgb @ [0.299, 0.587, 0.114]
-            ax.plot([ax_, xl], [ay_, ly], color="#444444", lw=1.2, zorder=4)
+            ax.plot([ax_, xl], [ay_, ly], color="#444444", lw=1.2, zorder=4, clip_on=fit)
             ax.scatter([ax_], [ay_], s=25, color="black", zorder=5)
-            ax.text(xl, ly, f" {lab} ", fontsize=fontsize, fontweight="bold", ha="right" if side == "left" else "left",
-                    va="center", zorder=6, color=matplotlib.colors.to_hex(rgb * (0.55 / lum) if lum > 0.55 else rgb))
+            texts.append(ax.text(xl, ly, f" {lab} ", fontsize=fontsize, fontweight="bold", ha="right" if side == "left" else "left",
+                                 va="center", zorder=6, clip_on=fit,
+                                 color=matplotlib.colors.to_hex(rgb * (0.55 / lum) if lum > 0.55 else rgb)))
+    if not fit:
+        return texts
     xr = 0.45 * w
     xlo, xhi = x0 - pad - xr, x1 + pad + xr
     ylo, yhi = min(y0, *(a[1][1] for a in anchors)) - step, y1 + step
     half = max(xhi - xlo, yhi - ylo) / 2
     ax.set_xlim((xlo + xhi) / 2 - half, (xlo + xhi) / 2 + half)
     ax.set_ylim((ylo + yhi) / 2 - half, (ylo + yhi) / 2 + half)
+    return texts
 
 
 def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
@@ -800,7 +805,9 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
                  + (f" ({n_pat} {patient}s > {max_patients})" if n_pat > max_patients and patient in skip else ""))
     rows = [r for g in groups for g_ in [[p for p in g if p[1] not in skip]] for r in (g_[i:i + ncol] for i in range(0, len(g_), ncol))]
     panels = [p for r in rows for p in r]
-    plot = adata.copy()
+    plot = sc.AnnData(obs=adata.obs[list({c for _, c, _ in panels})].copy())
+    for b in {b for b, _, _ in panels}:
+        plot.obsm[b] = np.asarray(adata.obsm[b])
     pals = {}
     for c in {c for _, c, _ in panels}:
         if not (isinstance(plot.obs[c].dtype, pd.CategoricalDtype) and plot.obs[c].cat.ordered):
@@ -813,23 +820,46 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
         if pal:
             plot.uns[f"{c}_colors"] = [pal[k] for k in plot.obs[c].cat.categories]
             pals[c] = pal
-    fig, axes = plt.subplots(len(rows), ncol, figsize=(26 * ncol, 22 * len(rows)), squeeze=False)
+    top, bottom, left, right, hspace = 0.95, 0.02, 0.02, 0.98, 0.12
+    H = 22 * len(rows)
+    A = (top - bottom) * H / (len(rows) + (len(rows) - 1) * hspace)
+    fig, axes = plt.subplots(len(rows), ncol, figsize=(3 * A * ncol, H), squeeze=False)
+    fig.subplots_adjust(left=left, right=right, top=top, bottom=bottom, hspace=hspace, wspace=1.0)
     slots = [axes[i, j] for i, r in enumerate(rows) for j in range(len(r))]
     for ax in [axes[i, j] for i, r in enumerate(rows) for j in range(len(r), ncol)]:
         ax.axis("off")
+    texts = {}
     for ax, (basis, c, t) in zip(slots, panels):
-        sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
-                        legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
         if c in labelled:
-            _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c))
+            view = plot
+        else:
+            freq = plot.obs[c].map(plot.obs[c].value_counts()).astype(float).values
+            view = plot[np.argsort(-freq, kind="stable")]
+        sc.pl.embedding(view, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
+                        legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
+        texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False) if c in labelled else []
         ax.set_title(t, fontsize=TITLE_FS)
         ax.set_box_aspect(1)
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    over = {}
+    for ax, (basis, c, t) in zip(slots, panels):
+        box = ax.get_window_extent(rend)
+        tb = [x.get_window_extent(rend) for x in texts[ax]]
+        lo = max([0] + [(box.x0 - b.x0) / box.width for b in tb])
+        hi = max([0] + [(b.x1 - box.x1) / box.width for b in tb])
         h, l = ax.get_legend_handles_labels()
         if h:
-            ax.legend(h, l, ncol=2 if c == patient and len(l) > 15 else 1, loc="center left", bbox_to_anchor=(1.0, 0.5),
-                      fontsize=LEGENDFS, frameon=False, markerscale=2)
+            leg = ax.legend(h, l, ncol=2 if c == patient and len(l) > 15 else 1, loc="center left",
+                            bbox_to_anchor=(1.0 + hi + 0.02, 0.5), fontsize=LEGENDFS, frameon=False, markerscale=2)
+            hi += 0.02 + leg.get_window_extent(rend).width / box.width
+        over[ax] = (lo, hi)
+    cols = [[over[axes[i, j]] for i, r_ in enumerate(rows) if j < len(r_)] for j in range(ncol)]
+    gap = max([0.05] + [max(o[1] for o in cols[j]) + max(o[0] for o in cols[j + 1]) + 0.05
+                        for j in range(ncol - 1) if cols[j] and cols[j + 1]])
+    fig.set_size_inches((ncol + (ncol - 1) * gap) * A / (right - left), H)
+    fig.subplots_adjust(wspace=gap)
     fig.suptitle(f"{title}: {plot.n_obs:,} cells", fontsize=40, fontweight="bold", y=0.985)
-    fig.subplots_adjust(wspace=0.3, hspace=0.08, top=0.95, left=0.01, right=0.93)
     plt.savefig(path, dpi=100, bbox_inches="tight")
     plt.close(fig)
     log.info(f"[plot_umaps] Saved {path}")
