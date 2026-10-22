@@ -39,6 +39,9 @@ Existing files in a dataset folder (older runs, author files) are never modified
 | `<ds>.annot.py` | standard code: QC, Harmony, clustering, subclustering, annotation, figures; only its User Input block changes per dataset | `<ds>.annot.h5ad` (+ copy in `datasets_processed/`) |
 
 Shared logic goes in `cellPipe.py`; scripts hold only configuration and dataset-specific code.
+annot.py calls, in order: `applyQC`, `umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_integration`,
+`subclustNmarkers`, `annotateClust`, `removeLowQual`, `plot_umaps`, `plot_dotplot(diagonal=False)`, `plot_composition`.
+One function per job: extend an existing function with an option rather than adding a near-copy.
 
 ## Conventions
 

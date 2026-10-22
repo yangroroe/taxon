@@ -5,6 +5,14 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-22
+- `cellPipe.py` slimmed (1,286 -> 1,163 lines), same outputs on synthetic data: one dotplot `plot_dotplot(..., diagonal=True)`
+  replaces `plot_dotplot_diagonal` and `plot_dotplot_final` (final: `diagonal=False`, genes now listed once, in
+  groupOrder); `umapHarmony` absorbs `embedHarmony` (new optional `nNeighbors`, `hvgBatchKey`); removed unused
+  `plot_embeddings`, `_embedding_panel`, `_add_centroid_labels`, `_centroid_labels`, `_marker_list` and the
+  `pltUMAP` / `pltDotplot` arguments of `umapHarmony`, `clustNmarkers`, `subclustNmarkers`; clustNmarkers and
+  subclustNmarkers share `_panel`, `_agent_table`, `_rank_markers` (merged agent table gains author_label columns).
+  Dataset scripts: `plot_dotplot_diagonal(` -> `plot_dotplot(`; `plot_dotplot_final(adata, path, markers=PANEL)` ->
+  `plot_dotplot(adata, path, "annotL2", groupOrder=DOTPLOT_ORDER, markers=PANEL, diagonal=False)` (Su20 done). `HASH`
 - `markers/literature_check.py`: Europe PMC search (PubMed + bioRxiv/medRxiv) for the specific genes of a cluster that fits
   no marker-file type; strong (title/abstract) and weak (full text) hits. Skill: literature check step for unclear
   clusters, hypothesis + DOIs in evidence, never relabel from a paper. `f2ceb0f`

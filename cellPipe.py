@@ -7,11 +7,11 @@ Raw step (xxx.0raw.py) uses:
     check_raw_output, write_meta_csvs
 
 Annotation step (xxx.annot.py) uses:
-    applyQC, umapHarmony, clustNmarkers, plot_integration, subclustNmarkers, write_claude_template, annotateClust
+    applyQC, umapHarmony, clustNmarkers, subclustNmarkers, plot_dotplot, plot_integration, write_claude_template,
+    annotateClust, removeLowQual, plot_umaps, plot_composition
 
 Embedding building blocks (used by umapHarmony):
-    keep_author_embeddings, check_batch, normalise_log, hvg_pca, run_umap,
-    run_harmony, embedHarmony, plot_embeddings
+    keep_author_embeddings, check_batch, normalise_log, hvg_pca, run_umap, run_harmony
 
 Contract guaranteed by check_raw_output() for xxx.0raw.h5ad (consumed by xxx.annot.py):
     - X holds raw (integer-valued, non-negative) counts
@@ -492,27 +492,28 @@ def run_harmony(adata, batch_key, use_rep="X_pca", key_added="X_pca_harmony", se
     return adata
 
 
-def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbors=15,
-                 hvg_batch_key=None, keep_lognorm=True):
-    """Part 2 in one call. Produces:
+def umapHarmony(adata, batchKey="batch", nPCs=50, nHVG=2000, nNeighbors=15, hvgBatchKey=None, keep_lognorm=True):
+    """Step 5: normalise (1e4) + log1p -> HVGs -> PCA (no scaling) -> unintegrated UMAP, Harmony on batchKey ->
+    integrated UMAP. X keeps raw counts. Produces:
         layers['lognorm']   log-normalised values (dropped if keep_lognorm=False)
         obsm['X_pca'], obsm['X_umap']                  unintegrated
         obsm['X_pca_harmony'], obsm['X_umap_harmony']  Harmony-integrated
         obsm['X_pca_author'], obsm['X_umap_author']    if the authors provided them
         obsp connectivities/distances                  Harmony kNN graph, for clustering in part 3
     With a single batch, Harmony is skipped and the harmony keys hold the unintegrated embeddings."""
-    log_summary(adata, "[embedHarmony] Input")
+    batch_key, n_top_genes, n_pcs, n_neighbors = batchKey, nHVG, nPCs, nNeighbors
+    log_summary(adata, "[umapHarmony] Input")
     adata = keep_author_embeddings(adata)
     n_batches = check_batch(adata, batch_key)
     adata = normalise_log(adata)
-    adata = hvg_pca(adata, n_top_genes=n_top_genes, n_pcs=n_pcs, hvg_batch_key=hvg_batch_key)
+    adata = hvg_pca(adata, n_top_genes=n_top_genes, n_pcs=n_pcs, hvg_batch_key=hvgBatchKey)
 
     adata = run_umap(adata, "X_pca", "X_umap", neighbors_key="unintegrated",
                      n_neighbors=n_neighbors, keep_graph=False)
     if n_batches > 1:
         adata = run_harmony(adata, batch_key)
     else:
-        log.info("[embedHarmony] WARNING: only 1 batch; Harmony skipped, X_pca_harmony = X_pca")
+        log.info("[umapHarmony] WARNING: only 1 batch; Harmony skipped, X_pca_harmony = X_pca")
         adata.obsm["X_pca_harmony"] = adata.obsm["X_pca"].copy()
     adata = run_umap(adata, "X_pca_harmony", "X_umap_harmony", n_neighbors=n_neighbors)
 
@@ -522,7 +523,7 @@ def embedHarmony(adata, batch_key="batch", n_top_genes=2000, n_pcs=50, n_neighbo
                                    "version": pipeline_version()}
     if not keep_lognorm:
         del adata.layers["lognorm"]
-        log.info("[embedHarmony] layers['lognorm'] dropped (keep_lognorm=False)")
+        log.info("[umapHarmony] layers['lognorm'] dropped (keep_lognorm=False)")
     return adata
 
 
@@ -571,40 +572,6 @@ def plot_integration(adata, png_path, clusterKey, batchKey="batch"):
     log.info(f"[plot_integration] Saved {png_path}")
 
 
-def plot_embeddings(adata, png_path, colors=None, point_size=None):
-    """Integration check: rows = unintegrated / Harmony UMAP, columns = obs columns in `colors`.
-    Default colors: batch, then celltype.author if present, then the first of
-    ethnicity / timepoint / sex with more than one value."""
-    if colors is None:
-        colors = ["batch"]
-        if "celltype.author" in adata.obs.columns and adata.obs["celltype.author"].nunique() > 1:
-            colors.append("celltype.author")
-        for c in ["ethnicity", "timepoint", "sex"]:
-            if c in adata.obs.columns and adata.obs[c].nunique() > 1:
-                colors.append(c)
-                break
-    colors = [c for c in colors if c in adata.obs.columns]
-    bases = [("X_umap", "Unintegrated"), ("X_umap_harmony", "Harmony")]
-    plot = adata.copy() if any(not isinstance(adata.obs[c].dtype, pd.CategoricalDtype) for c in colors) else adata
-    for c in colors:
-        if not isinstance(plot.obs[c].dtype, pd.CategoricalDtype):
-            plot.obs[c] = plot.obs[c].astype(str).astype("category")
-    size = point_size or max(0.5, 120000 / max(plot.n_obs, 1))
-    fig, axes = plt.subplots(len(bases), len(colors), figsize=(9 * len(colors), 8 * len(bases)), squeeze=False)
-    for i, (basis, label) in enumerate(bases):
-        for j, c in enumerate(colors):
-            ax = axes[i, j]
-            many = plot.obs[c].nunique() > 40
-            sc.pl.embedding(plot, basis=basis, color=c, ax=ax, show=False, size=size,
-                            legend_loc="none" if many else "right margin", frameon=False)
-            ax.set_title(f"{label}: {c}" + (" (legend hidden, >40 groups)" if many else ""))
-    fig.suptitle(f"n cells: {plot.n_obs:,}", fontsize=16)
-    plt.tight_layout()
-    plt.savefig(png_path, dpi=150, bbox_inches="tight")
-    plt.close()
-    log.info(f"[plot_embeddings] Saved {png_path}")
-
-
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
 # PBMC marker panel: read from markers/pbmcMarkers.csv next to this file (one source for the dotplots, the
 # claude.geneexp.csv panel columns and the annotation vocabulary). Grouped by L1, in file order.
@@ -632,49 +599,69 @@ CLAUDE_FLAGS = {"", "none", "lowqual", "recluster"}
 DISCARD_LABELS = {"lowqual", "doublet"}
 
 
-def _marker_list(adata, markers=None):
-    """Flatten a marker dict/list, drop duplicates and genes absent from var (logged)."""
+def _panel(adata, markers=None, groupOrder=None):
+    """{group: genes} marker panel for this data: groups in groupOrder (then the rest, file order), each gene once
+    (kept in its first group), genes absent from var dropped (logged once). markers may be a dict or a gene list."""
     markers = load_markers() if markers is None else markers
-    flat = [g for v in (markers.values() if isinstance(markers, dict) else [markers]) for g in v]
-    flat = list(dict.fromkeys(flat))
-    present = [g for g in flat if g in adata.var_names]
-    dropped = [g for g in flat if g not in adata.var_names]
+    if not isinstance(markers, dict):
+        markers = {"panel": list(markers)}
+    order = [g for g in (groupOrder or []) if g in markers] + [g for g in markers if g not in (groupOrder or [])]
+    panel, seen, dropped = {}, set(), []
+    for grp in order:
+        genes = [g for g in markers[grp] if g not in seen]
+        seen.update(genes)
+        dropped += [g for g in genes if g not in adata.var_names]
+        genes = [g for g in genes if g in adata.var_names]
+        if genes:
+            panel[grp] = genes
     if dropped:
         log.info(f"[markers] {len(dropped)} panel genes not in data: {dropped}")
-    return present
+    return panel
 
 
-def _add_centroid_labels(ax, coords, labels, fontsize=10):
-    for lab in pd.unique(labels):
-        m = (labels == lab)
-        ax.text(coords[m, 0].mean(), coords[m, 1].mean(), str(lab), fontsize=fontsize,
-                fontweight="bold", ha="center", va="center",
-                bbox=dict(boxstyle="round,pad=0.1", fc="white", alpha=0.6, ec="none"))
+def _agent_table(adata, key, n_total, panel, top_markers, n_nearest=3, parentKey=None):
+    """One row per cluster in obs[key] for the Claude annotation step: [parent, pct_of_parent], size, donors,
+    QC medians, Harmony-UMAP centroid, nearest clusters (Harmony PCA centroids), author-label majority,
+    top markers ({column: Series of 'g1;g2;...'}), mean expression + % expressing per panel gene."""
+    obs = adata.obs
+    g = obs.groupby(key, observed=True)
+    tab = pd.DataFrame({"n_cells": g.size()})
+    if parentKey:
+        tab.insert(0, "parent", [str(c).split(".")[0] for c in tab.index])
+        parent_n = obs[parentKey].astype(str).value_counts()
+        tab["pct_of_parent"] = [round(n / parent_n[p] * 100, 1) for p, n in zip(tab["parent"], tab["n_cells"])]
+    tab["pct_cells"] = (tab["n_cells"] / n_total * 100).round(2)
+    if "patient" in obs.columns:
+        tab["n_patients"] = g["patient"].nunique()
+        tab["top_patient_frac"] = g["patient"].agg(lambda x: x.value_counts(normalize=True).iloc[0]).round(3)
+    for q in ["nGene", "nCount", "pctMT"]:
+        if q in obs.columns:
+            tab[f"median_{q}"] = g[q].median().round(2)
+    if "X_umap_harmony" in adata.obsm:
+        um = pd.DataFrame(np.asarray(adata.obsm["X_umap_harmony"])[:, :2], index=obs.index, columns=["umap_x", "umap_y"])
+        tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
+    if "X_pca_harmony" in adata.obsm:   # closest clusters by Harmony PCA centroid (more faithful than UMAP distance)
+        pcs = pd.DataFrame(np.asarray(adata.obsm["X_pca_harmony"]), index=obs.index).groupby(obs[key], observed=True).mean()
+        dist = np.linalg.norm(pcs.values[:, None, :] - pcs.values[None, :, :], axis=2)
+        np.fill_diagonal(dist, np.inf)
+        near = pd.Series([";".join(pcs.index[np.argsort(r)[:n_nearest]].astype(str)) for r in dist], index=pcs.index.astype(str))
+        tab["nearest_clusters"] = near.reindex(tab.index.astype(str)).values
+    if "celltype.author" in obs.columns and obs["celltype.author"].nunique() > 1:
+        tab["author_label"] = g["celltype.author"].agg(lambda x: x.value_counts().index[0])
+        tab["author_label_frac"] = g["celltype.author"].agg(lambda x: x.value_counts(normalize=True).iloc[0]).round(3)
+    for col, ser in top_markers.items():
+        if ser is not None:
+            tab[col] = ser
+    genes = [g_ for v in panel.values() for g_ in v]
+    mean, pct = _cluster_means(adata, key, genes)
+    tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
+    tab = tab.loc[sorted(tab.index, key=_natural_key)]
+    tab.index.name = key
+    return tab
 
 
-def _embedding_panel(ax, adata, basis, color, title, labels_on=True):
-    obs_col = adata.obs[color]
-    if not isinstance(obs_col.dtype, pd.CategoricalDtype):
-        adata.obs[color] = obs_col.astype(str).astype("category")
-    many = adata.obs[color].nunique() > 40
-    sc.pl.embedding(adata, basis=basis, color=color, ax=ax, show=False, frameon=False,
-                    size=max(0.5, 120000 / max(adata.n_obs, 1)), sort_order=False,
-                    legend_loc="none" if many else "right margin")
-    if labels_on:
-        _add_centroid_labels(ax, adata.obsm[basis], adata.obs[color].astype(str).values)
-    ax.set_title(title)
-
-
-def umapHarmony(adata, batchKey="batch", nPCs=50, pltUMAP=None, nHVG=2000, keep_lognorm=True):
-    """Step 5: normalise (1e4) + log1p -> HVG -> PCA (no scaling) -> unintegrated UMAP and
-    Harmony on batchKey -> integrated UMAP. Always integrates (one batch: Harmony skipped with a warning).
-    Author X_pca / X_umap are kept as X_pca_author / X_umap_author.
-    X keeps raw counts; log-normalised values in layers['lognorm'].
-    pltUMAP: unintegrated vs Harmony UMAP coloured by batch / author cell type / metadata."""
-    adata = embedHarmony(adata, batch_key=batchKey, n_top_genes=nHVG, n_pcs=nPCs, keep_lognorm=keep_lognorm)
-    if pltUMAP:
-        plot_embeddings(adata, pltUMAP, colors=[c for c in [batchKey, "celltype.author"] if c in adata.obs.columns])
-    return adata
+def _top10(mk, key):
+    return mk.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10))) if mk is not None and len(mk) else None
 
 
 def _cluster_means(adata, key, genes, layer="lognorm"):
@@ -691,17 +678,16 @@ def _cluster_means(adata, key, genes, layer="lognorm"):
     return (pd.DataFrame(mean, index=cats, columns=genes), pd.DataFrame(pct, index=cats, columns=genes))
 
 
-def clustNmarkers(adata, res=3, pltUMAP=None, pltDotplot=None, csvMarkers=None, csvAgent=None,
+def clustNmarkers(adata, res=3, csvMarkers=None, csvAgent=None,
                   markers=None, n_top=30, max_cells_per_cluster=1000, n_nearest=3, seed=42):
     """Step 6: Leiden clustering on the Harmony graph, marker genes, and the tables for the
     Claude annotation step. Cluster column: f"clustR{res:g}" (res=3 -> clustR3, as in the original).
-      pltUMAP    Harmony UMAP coloured by cluster (labels at centroids) and author cell type
-      pltDotplot canonical PBMC marker panel by cluster (log-normalised values)
       csvMarkers top `n_top` markers per cluster (Wilcoxon on log-normalised values, up to
                  `max_cells_per_cluster` cells sampled per cluster)
       csvAgent   one row per cluster: size, donors, QC medians, Harmony-UMAP centroid, nearest
                  clusters in Harmony PCA space, author-label majority, top markers, and mean
-                 expression + % expressing for each panel gene."""
+                 expression + % expressing for each panel gene.
+    Plot the clusters with plot_dotplot and plot_integration."""
     key = f"clustR{res:g}"
     if "connectivities" not in adata.obsp:
         log.info("[clustNmarkers] No neighbour graph found; computing it on X_pca_harmony")
@@ -713,65 +699,17 @@ def clustNmarkers(adata, res=3, pltUMAP=None, pltDotplot=None, csvMarkers=None, 
 
     # markers on a per-cluster subsample (Wilcoxon on >1M cells is slow and gains nothing)
     rng = np.random.default_rng(seed)
-    idx = np.concatenate([rng.choice(np.where(adata.obs[key].values == c)[0],
-                                     size=min(max_cells_per_cluster, int((adata.obs[key] == c).sum())),
-                                     replace=False)
-                          for c in adata.obs[key].cat.categories])
-    sub = sc.AnnData(adata.layers["lognorm"][np.sort(idx)], obs=adata.obs.iloc[np.sort(idx)][[key]].copy(),
-                     var=pd.DataFrame(index=adata.var_names))
-    sc.tl.rank_genes_groups(sub, key, method="wilcoxon", pts=True)
-    mk = sc.get.rank_genes_groups_df(sub, group=None)
-    mk = mk.sort_values(["group", "scores"], ascending=[True, False]).groupby("group", observed=True).head(n_top)
-    mk = mk.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"})
+    labs = adata.obs[key].astype(str).values
+    pick = np.sort(np.concatenate([rng.choice(np.where(labs == c)[0], size=min(max_cells_per_cluster, int((labs == c).sum())),
+                                              replace=False) for c in adata.obs[key].cat.categories]))
+    mk = _rank_markers(adata, key, labs, pick, n_top)
     if csvMarkers:
         mk.to_csv(csvMarkers, index=False)
         log.info(f"[clustNmarkers] Top {n_top} markers per cluster -> {csvMarkers}")
-
-    panel = _marker_list(adata, markers)
     if csvAgent:
-        obs = adata.obs
-        g = obs.groupby(key, observed=True)
-        tab = pd.DataFrame({"n_cells": g.size()})
-        tab["pct_cells"] = (tab["n_cells"] / adata.n_obs * 100).round(2)
-        if "patient" in obs.columns:
-            tab["n_patients"] = g["patient"].nunique()
-            tab["top_patient_frac"] = g["patient"].agg(lambda s: s.value_counts(normalize=True).iloc[0]).round(3)
-        for m in ["nGene", "nCount", "pctMT"]:
-            if m in obs.columns:
-                tab[f"median_{m}"] = g[m].median().round(2)
-        um = pd.DataFrame(adata.obsm["X_umap_harmony"][:, :2], index=obs.index, columns=["umap_x", "umap_y"])
-        tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
-        pcs = pd.DataFrame(adata.obsm["X_pca_harmony"], index=obs.index).groupby(obs[key], observed=True).mean()
-        d = np.linalg.norm(pcs.values[:, None, :] - pcs.values[None, :, :], axis=2)
-        np.fill_diagonal(d, np.inf)
-        tab["nearest_clusters"] = [";".join(pcs.index[np.argsort(row)[:n_nearest]].astype(str)) for row in d]
-        if "celltype.author" in obs.columns and obs["celltype.author"].nunique() > 1:
-            tab["author_label"] = g["celltype.author"].agg(lambda s: s.value_counts().index[0])
-            tab["author_label_frac"] = g["celltype.author"].agg(lambda s: s.value_counts(normalize=True).iloc[0]).round(3)
-        tab["top_markers"] = mk.groupby(key, observed=True)["gene"].agg(lambda s: ";".join(s.head(10)))
-        mean, pct = _cluster_means(adata, key, panel)
-        tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
-        tab.index.name = key
+        tab = _agent_table(adata, key, adata.n_obs, _panel(adata, markers), {"top_markers": _top10(mk, key)}, n_nearest)
         tab.to_csv(csvAgent)
         log.info(f"[clustNmarkers] Agent table ({len(tab)} clusters x {tab.shape[1]} columns) -> {csvAgent}")
-
-    if pltUMAP:
-        cols = [key] + (["celltype.author"] if "celltype.author" in adata.obs.columns
-                        and adata.obs["celltype.author"].nunique() > 1 else [])
-        fig, axes = plt.subplots(1, len(cols), figsize=(14 * len(cols), 12), squeeze=False)
-        for ax, c in zip(axes[0], cols):
-            _embedding_panel(ax, adata, "X_umap_harmony", c, f"Harmony UMAP: {c}", labels_on=(c == key))
-        plt.tight_layout()
-        plt.savefig(pltUMAP, dpi=120, bbox_inches="tight")
-        plt.close(fig)
-        log.info(f"[clustNmarkers] Saved {pltUMAP}")
-    if pltDotplot:
-        sc.tl.dendrogram(adata, groupby=key, use_rep="X_pca_harmony")
-        dp = sc.pl.dotplot(adata, panel, groupby=key, layer="lognorm", standard_scale="var",
-                           dendrogram=True, show=False, return_fig=True)
-        dp.savefig(pltDotplot, dpi=120, bbox_inches="tight")
-        plt.close("all")
-        log.info(f"[clustNmarkers] Saved {pltDotplot}")
     return adata
 
 
@@ -790,7 +728,7 @@ def _rank_markers(adata, key, labels, cells, n_top, layer="lognorm"):
     return df.rename(columns={"group": key, "names": "gene", "pct_nz_group": "pct_in", "pct_nz_reference": "pct_out"})
 
 
-def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=None, csvMarkers=None,
+def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, csvMarkers=None,
                      csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42,
                      merge=False, res_all=0.8, min_cells=100, min_frac=0.01, global_cells_per_cluster=300):
     """Step 6b: Leiden subclustering, to split mixed clusters (e.g. MAIT inside CD8 GZMK+).
@@ -803,7 +741,6 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
       csvMarkers  top `n_top` markers per subcluster vs its sibling subclusters (reference = "sibling subclusters")
       csvAgent    one row per subcluster: parent, size, share of parent, donors, QC medians, top markers, and mean
                   expression + % expressing for each panel gene
-      pltDotplot  marker panel by subcluster
     merge=True: csvMarkers / csvAgent are (re)written at key_added level from adata alone: one row per cluster to
       annotate (subclusters replace their parent), markers vs ALL other clusters of the whole dataset for every cluster
       (reference = "all clusters", up to global_cells_per_cluster cells each) plus the sibling markers. Nothing is
@@ -871,50 +808,14 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, pltDotplot=
         mk.to_csv(csvMarkers, index=False)
         log.info(f"[subclustNmarkers] Markers {'(vs whole dataset + vs siblings) merged into' if merge else '(vs siblings) ->'} {csvMarkers}")
     is_sub = lab.str.contains(r"\.").values
-    panel = _marker_list(adata, markers)
-    top10 = lambda df: df.groupby(key, observed=True)["gene"].agg(lambda x: ";".join(x.head(10))) if df is not None and len(df) else None
     if csvAgent and (merge or is_sub.any()):
         # merge=True: built from adata for every cluster to annotate (no old CSV is read), so repeated
         # subclustering passes on the same clustering always give the same table
-        s = adata if merge else adata[is_sub]
-        obs = s.obs
-        g = obs.groupby(key, observed=True)
-        tab = pd.DataFrame({"n_cells": g.size()})
-        tab.insert(0, "parent", [str(c).split(".")[0] for c in tab.index])
-        parent_n = obs[clusterKey].astype(str).value_counts()
-        tab["pct_of_parent"] = [round(n / parent_n[p] * 100, 1) for p, n in zip(tab["parent"], tab["n_cells"])]
-        tab["pct_cells"] = (tab["n_cells"] / adata.n_obs * 100).round(2)
-        if "patient" in obs.columns:
-            tab["n_patients"] = g["patient"].nunique()
-            tab["top_patient_frac"] = g["patient"].agg(lambda x: x.value_counts(normalize=True).iloc[0]).round(3)
-        for q in ["nGene", "nCount", "pctMT"]:
-            if q in obs.columns:
-                tab[f"median_{q}"] = g[q].median().round(2)
-        if "X_umap_harmony" in s.obsm:
-            um = pd.DataFrame(np.asarray(s.obsm["X_umap_harmony"])[:, :2], index=obs.index, columns=["umap_x", "umap_y"])
-            tab[["umap_x", "umap_y"]] = um.groupby(obs[key], observed=True).mean().round(3)
-        if "X_pca_harmony" in s.obsm:   # 3 closest clusters by Harmony PCA centroid (more faithful than UMAP distance)
-            pcs = pd.DataFrame(np.asarray(s.obsm["X_pca_harmony"]), index=obs.index).groupby(obs[key], observed=True).mean()
-            dist = np.linalg.norm(pcs.values[:, None, :] - pcs.values[None, :, :], axis=2)
-            np.fill_diagonal(dist, np.inf)
-            near = pd.Series([";".join(pcs.index[np.argsort(r)[:3]].astype(str)) for r in dist], index=pcs.index.astype(str))
-            tab["nearest_clusters"] = near.reindex(tab.index.astype(str)).values
-        if merge:
-            tab["top_markers"] = top10(mk_all)
-        tab["top_markers_vs_siblings"] = top10(mk_sib)
-        mean, pct = _cluster_means(s, key, panel)
-        tab = tab.join(mean.round(3).add_suffix("_mean")).join(pct.round(1).add_suffix("_pct"))
-        tab = tab.loc[sorted(tab.index, key=_natural_key)]
-        tab.index.name = key
+        tops = {"top_markers": _top10(mk_all, key) if merge else None, "top_markers_vs_siblings": _top10(mk_sib, key)}
+        tab = _agent_table(adata if merge else adata[is_sub], key, adata.n_obs, _panel(adata, markers), tops,
+                           parentKey=clusterKey)
         tab.to_csv(csvAgent)
         log.info(f"[subclustNmarkers] Agent table ({len(tab)} rows) -> {csvAgent}")
-    if pltDotplot and is_sub.any():
-        s = adata[is_sub].copy()
-        s.obs[key] = s.obs[key].cat.remove_unused_categories()
-        dp = sc.pl.dotplot(s, panel, groupby=key, layer="lognorm", standard_scale="var", show=False, return_fig=True)
-        dp.savefig(pltDotplot, dpi=120, bbox_inches="tight")
-        plt.close("all")
-        log.info(f"[subclustNmarkers] Saved {pltDotplot}")
     return adata
 
 
@@ -1032,14 +933,6 @@ def with_removed(adata):
 
 # ---------------------------------------------------- final figures ---------------------------------------------------- #
 LEGENDFS, TEXTFS, TITLE_FS = 20, 20, 28      # legend, point size / centroid label, panel title (from AIDA25.raw.py)
-
-
-def _centroid_labels(ax, adata, basis, groupby, fontsize=TEXTFS):
-    coords, labels = adata.obsm[basis], adata.obs[groupby]
-    for lab in labels.unique():
-        m = (labels == lab).values
-        ax.text(coords[m, 0].mean(), coords[m, 1].mean(), lab, fontsize=fontsize, fontweight="bold",
-                ha="center", va="center", bbox=dict(boxstyle="round,pad=0.1", fc="white", alpha=0.5, ec="none"))
 
 
 # Compartment colours: every L1 group has a base hue; its cell types get distinct shades of it (light -> dark).
@@ -1225,50 +1118,34 @@ def plot_author_annotation(adata, path, col="celltype.author"):
                labelled=(col,), ncol=1)
 
 
-def plot_dotplot_final(adata, path, groupby="annotL2", markers=None):
-    """PBMC marker panel (markers/pbmcMarkers.csv, by L1) by cell type, lognorm, scaled per gene."""
-    markers = load_markers() if markers is None else markers
-    markers = {k: [g for g in v if g in adata.var_names] for k, v in markers.items()}
-    plot = adata.copy()
-    plot.obs[groupby] = plot.obs[groupby].astype(str).astype("category")
-    sc.pl.dotplot(plot, {k: v for k, v in markers.items() if v}, groupby=groupby, layer="lognorm",
-                  standard_scale="var", show=False, return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
-    plt.close("all")
-    log.info(f"[plot_dotplot_final] Saved {path}")
-
-
-def plot_dotplot_diagonal(adata, path, groupby, markers=None, groupOrder=None, cells=None, layer="lognorm"):
-    """Marker panel dotplot by cluster, ordered so the dots form a diagonal.
-    Genes follow groupOrder (keys of markers, e.g. B, CD4T, CD8T, NK, Mono, DC, Other; a gene listed in
-    several groups is kept in the first). Each cluster is placed under the group it scores highest on
-    (mean of the min-max scaled cluster means of that group's genes), strongest first within a group.
+def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None, layer="lognorm", diagonal=True):
+    """Marker panel dotplot (lognorm, scaled per gene) by obs[groupby].
+    Genes follow groupOrder (keys of markers, e.g. B, CD4T, CD8T, NK, Mono, DC, Other; a gene listed in several
+    groups is kept in the first). diagonal=True: each group (cluster) is placed under the marker group it scores
+    highest on (mean of the min-max scaled group means of that marker group's genes), strongest first, so the dots
+    form a diagonal; diagonal=False keeps the order of obs[groupby] (e.g. final cell types).
     cells: optional boolean mask to plot a subset (e.g. only the subclusters)."""
-    markers = load_markers() if markers is None else markers
-    groupOrder = list(markers) if groupOrder is None else list(groupOrder)
-    groupOrder = [g for g in groupOrder if g in markers] + [g for g in markers if g not in groupOrder]   # tolerate other files
-    panel, seen = {}, set()
-    for grp in groupOrder:
-        genes = [g for g in markers[grp] if g in adata.var_names and g not in seen]
-        seen.update(genes)
-        if genes:
-            panel[grp] = genes
+    panel = _panel(adata, markers, groupOrder)
     genes = [g for v in panel.values() for g in v]
     sub = adata if cells is None else adata[np.asarray(cells)]
-    mean, _ = _cluster_means(sub, groupby, genes, layer=layer)
-    scaled = (mean - mean.min()) / (mean.max() - mean.min()).replace(0, 1)
-    score = pd.DataFrame({grp: scaled[v].mean(axis=1) for grp, v in panel.items()})
-    best = score.idxmax(axis=1)
-    rank = best.map({grp: i for i, grp in enumerate(panel)})
-    order = sorted(score.index, key=lambda c: (rank[c], -score.loc[c, best[c]]))
+    labels = sub.obs[groupby].astype(str)
+    if diagonal:
+        mean, _ = _cluster_means(sub, groupby, genes, layer=layer)
+        scaled = (mean - mean.min()) / (mean.max() - mean.min()).replace(0, 1)
+        score = pd.DataFrame({grp: scaled[v].mean(axis=1) for grp, v in panel.items()})
+        best = score.idxmax(axis=1)
+        rank = best.map({grp: i for i, grp in enumerate(panel)})
+        order = sorted(score.index, key=lambda c: (rank[c], -score.loc[c, best[c]]))
+    else:
+        cats = sub.obs[groupby].cat.categories if isinstance(sub.obs[groupby].dtype, pd.CategoricalDtype) else sorted(labels.unique())
+        order = [str(c) for c in cats if str(c) in set(labels)]
     # small object (panel genes only) so the full matrix is never copied
-    X = sub[:, genes].layers[layer]
-    plot = sc.AnnData(X=sp.csr_matrix(X), var=pd.DataFrame(index=genes),
-                      obs=pd.DataFrame({groupby: pd.Categorical(sub.obs[groupby].astype(str).values, categories=order)},
-                                       index=sub.obs_names))
+    plot = sc.AnnData(X=sp.csr_matrix(sub[:, genes].layers[layer]), var=pd.DataFrame(index=genes),
+                      obs=pd.DataFrame({groupby: pd.Categorical(labels.values, categories=order)}, index=sub.obs_names))
     sc.pl.dotplot(plot, panel, groupby=groupby, standard_scale="var", show=False,
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
-    log.info(f"[plot_dotplot_diagonal] {len(order)} clusters by {' > '.join(panel)} -> Saved {path}")
+    log.info(f"[plot_dotplot] {len(order)} groups{' (diagonal)' if diagonal else ''} by {' > '.join(panel)} -> Saved {path}")
 
 
 def plot_composition(adata, path, groupBy, groupOrder=None, celltype="annotL2", sample="sample"):
