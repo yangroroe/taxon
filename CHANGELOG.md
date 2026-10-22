@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-22
 - Marker paths no longer hard-coded: `markers/validation/*.py` and `markers/reference/umapReference.py` find `markers/`
-  (and `cellPipe.py`) relative to their own location; the skill names the folder next to `cellPipe.py` instead of a full path. `HASH`
+  (and `cellPipe.py`) relative to their own location; the skill names the folder next to `cellPipe.py` instead of a full path. `c0599d9`
 - `pbmc-pipeline` skill: "the user" instead of a personal name throughout (SKILL.md, annotation.md, server-rules.md). `82eb82e`
 - `markers/pbmcMarkers.csv` reverted to the maintainer's original list (as in `5404a92`: 27 types, 115 rows, no `pct_expected` columns). The
   v2 panel (32 types) is in git history (`de29598`). Datasets with `MARKERS = "pbmcMarkers.csv"` use it on their next run. `a095ce8`
