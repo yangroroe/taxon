@@ -1,6 +1,6 @@
 ---
 name: pbmc-pipeline
-description: Run, set up or annotate a PBMC single-cell dataset with the maintainer's cellPipe pipeline on monster2 (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for any dataset, add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
+description: Run, set up or annotate a PBMC single-cell dataset with the user's cellPipe pipeline on monster2 (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for any dataset, add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
 ---
 
 # PBMC pipeline (cellPipe)
@@ -9,7 +9,7 @@ Shared code: `/home/ouyangjfc/home/yylim/datasets/pipeline/cellPipe.py` (git rep
 Datasets: `/home/ouyangjfc/home/yylim/datasets/pbmc/<dataset>/` with `rawData/`, `0raw/`, `annot/`, `annot/figures/`.
 Python env: **gongbaiwan** (`~/miniconda3/envs/gongbaiwan/bin/python`; has harmonypy, igraph, scanpy).
 
-monster2 is shared with teammates and the maintainer's boss. Read [server-rules.md](server-rules.md) before starting, watching or stopping any job.
+monster2 is shared with teammates and the user's boss. Read [server-rules.md](server-rules.md) before starting, watching or stopping any job.
 
 ## The two scripts
 
@@ -23,7 +23,7 @@ annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene max
 
 ## Running a dataset
 
-The whole script runs each time; `RUN` picks the block. Never run parts of it unless the maintainer is working interactively.
+The whole script runs each time; `RUN` picks the block. Never run parts of it unless the user is working interactively.
 
 1. **0raw**: `python <ds>.0raw.py` in `0raw/`. Wait for `Saved <ds>.0raw.h5ad` in `0raw/<ds>.0raw.pipeline_log.txt`.
 2. **annot RUN 1**: set `RUN = 1`, `SUBCLUSTER = False`, run `<ds>.annot.py` in `annot/`. Starts from `0raw.h5ad`. Writes:
@@ -31,7 +31,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
    - `figures/<ds>.annot.qc_histograms.pdf`, `.dotplot_clustR3.png` (diagonal order), `.integration_clustR3.png`
    - an empty `<ds>.claude.output.csv` (rewritten while empty; kept once cell types are filled in)
 3. **Check QC**: open `qc_histograms.pdf`. If cutoffs need changing, edit them and redo RUN 1.
-4. **Subcluster (optional) + annotate**: Claude names mixed clusters; the maintainer sets `SUBCLUSTER = True` +
+4. **Subcluster (optional) + annotate**: Claude names mixed clusters; the user sets `SUBCLUSTER = True` +
    `SUBCLUSTER_RES` and runs RUN 1 again (subclustering only, minutes; repeatable). Then fill in
    `<ds>.claude.output.csv`, see [annotation.md](annotation.md).
 5. **annot RUN 2**: set `RUN = 2`, run again. Loads `annot.h5ad`, annotates, writes figure1/figure2 (all cells), removes lowQual/doublet, overwrites `<ds>.annot.h5ad`, writes `<ds>.annot.sample.csv` / `.patient.csv`, figure3, `dotplot_final`, `plot.composition`.
@@ -42,7 +42,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
    `uns['removed_cells']` of the final object, and a later RUN 2 plots them again (`cp.with_removed`).
    Relabelling only needs RUN 2 again, not RUN 1.
 
-Background command (do not start it without the maintainer's go-ahead; check `free -g` first):
+Background command (do not start it without the user's go-ahead; check `free -g` first):
 
 ```bash
 cd ~/datasets/pbmc/<ds>/annot && nohup ~/miniconda3/envs/gongbaiwan/bin/python <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
@@ -71,7 +71,7 @@ full support):
    Clusters that fit no type: literature check (`markers/literature_check.py`, Europe PMC) for a hypothesis to report;
    never relabel from a paper (annotation.md).
 5. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
-   positives and one negative as % of cells. Show the maintainer a summary before RUN 2.
+   positives and one negative as % of cells. Show the user a summary before RUN 2.
 
 ## Other tasks
 

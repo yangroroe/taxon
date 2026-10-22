@@ -5,6 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-22
+- `pbmc-pipeline` skill: "the user" instead of a personal name throughout (SKILL.md, annotation.md, server-rules.md). `HASH`
 - `markers/pbmcMarkers.csv` reverted to the maintainer's original list (as in `5404a92`: 27 types, 115 rows, no `pct_expected` columns). The
   v2 panel (32 types) is in git history (`de29598`). Datasets with `MARKERS = "pbmcMarkers.csv"` use it on their next run. `a095ce8`
 - `pbmc-pipeline` skill: Python env guangdang -> gongbaiwan (scanpy 1.12.4, was 1.11.5). `15b8896`
