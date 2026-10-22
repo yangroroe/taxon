@@ -8,7 +8,7 @@ required edits here when a pipeline change needs them.
 - `plot_umaps`: every UMAP fills its square panel (same ratio in figures 0-3); cell-type labels sit outside the
   panel and the gaps between panels are sized to fit labels and legend. Unlabelled panels (disease, batch, timepoint)
   draw the largest group first and the rarest last, so small groups such as Healthy stay visible. Plots from a light
-  object (obs + UMAPs) instead of a full copy. `_repel_labels(fit=False)` for outside labels; default unchanged. `HASH`
+  object (obs + UMAPs) instead of a full copy. `_repel_labels(fit=False)` for outside labels; default unchanged. `4421d41`
 - `_repel_labels`: x and y axis ranges made equal, so labelled UMAPs (figures 0-3, reference plots) keep their true
   shape in the square panel instead of being squeezed sideways by the label columns. `731f011`
 - `plot_umaps`: panels can be given as groups (list of lists), each starting a new row; a column that is missing or has
