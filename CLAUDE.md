@@ -39,9 +39,19 @@ Existing files in a dataset folder (older runs, author files) are never modified
 | `<ds>.annot.py` | standard code: QC, Harmony, clustering, subclustering, annotation, figures; only its User Input block changes per dataset | `<ds>.annot.h5ad` (+ copy in `datasets_processed/`) |
 
 Shared logic goes in `cellPipe.py`; scripts hold only configuration and dataset-specific code.
-annot.py calls, in order: `applyQC`, `umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_integration`,
-`subclustNmarkers`, `annotateClust`, `removeLowQual`, `plot_umaps`, `plot_dotplot(diagonal=False)`, `plot_composition`.
-One function per job: extend an existing function with an option rather than adding a near-copy.
+annot.py calls, in order: `ensure_raw_counts`, `computeQC`, `clean_genes`, `plot_qc_histograms`, `applyQC`,
+`umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_integration`, `plot_author_annotation`, `subclustNmarkers`,
+`write_claude_template`, `annotateClust`, `with_removed`, `plot_umaps`, `removeLowQual`, `plot_dotplot(diagonal=False)`,
+`plot_composition`.
+One function per job: extend an existing function with an option rather than adding a near-copy, and fold a
+helper of a few lines into its caller instead of giving it its own function.
+
+## Code style in `cellPipe.py`
+
+- No comments or docstrings inside functions; the function list above and `CHANGELOG.md` say what each one does.
+- Nothing hard-coded inside a function: column names (`SAMPLE`, `PATIENT`, `BATCH`, `AUTHOR`), embedding keys (`PCA`,
+  `UMAP`, `PCA_H`, `UMAP_H`), the layer (`LAYER`), label columns (`L2`, `L1`, `QC_STD`), gene patterns and QC
+  cutoffs are module constants, used as argument defaults so another collection can pass its own.
 
 ## Conventions
 
