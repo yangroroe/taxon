@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-22
-- `pbmc-pipeline` skill: Python env guangdang -> gongbaiwan (scanpy 1.12.4, was 1.11.5). `HASH`
+- `pbmc-pipeline` skill: Python env guangdang -> gongbaiwan (scanpy 1.12.4, was 1.11.5). `15b8896`
 - No `layers["lognorm"]` in saved objects: `.X` stays raw counts and HVG/PCA, Wilcoxon markers, agent-table means and
   dotplots normalise on the fly (`_lognorm`: scanpy normalize_total + log1p in chunks of 100,000 cells, identical
   values). `umapHarmony` loses `keep_lognorm` and `layer`; `plot_dotplot` takes `target_sum` instead of `layer`.
