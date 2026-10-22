@@ -12,7 +12,7 @@ required edits here when a pipeline change needs them.
   missing-metadata check) and `_subsample`; no comments or docstrings inside functions; column names, embedding keys,
   layer, label columns, gene patterns and QC cutoffs (`QC_CUTOFFS` replaces `QC_RULES`) are module constants used as
   argument defaults. `with_removed` restored (dropped by accident while stripping docstrings).
-  Dataset scripts: `remove_unexpressed_genes(adata)` + `dedup_genes(adata)` -> `clean_genes(adata)` (Su20 done). `HASH`
+  Dataset scripts: `remove_unexpressed_genes(adata)` + `dedup_genes(adata)` -> `clean_genes(adata)` (Su20 done). `40a00da`
 - `cellPipe.py` slimmed (1,286 -> 1,163 lines), same outputs on synthetic data: one dotplot `plot_dotplot(..., diagonal=True)`
   replaces `plot_dotplot_diagonal` and `plot_dotplot_final` (final: `diagonal=False`, genes now listed once, in
   groupOrder); `umapHarmony` absorbs `embedHarmony` (new optional `nNeighbors`, `hvgBatchKey`); removed unused
