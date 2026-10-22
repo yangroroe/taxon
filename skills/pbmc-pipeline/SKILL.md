@@ -7,7 +7,7 @@ description: Run, set up or annotate a PBMC single-cell dataset with the maintai
 
 Shared code: `/home/ouyangjfc/home/yylim/datasets/pipeline/cellPipe.py` (git repo; every log records its commit).
 Datasets: `/home/ouyangjfc/home/yylim/datasets/pbmc/<dataset>/` with `rawData/`, `0raw/`, `annot/`, `annot/figures/`.
-Python env: **guangdang** (`~/miniconda3/envs/guangdang/bin/python`; has harmonypy, igraph, scanpy).
+Python env: **gongbaiwan** (`~/miniconda3/envs/gongbaiwan/bin/python`; has harmonypy, igraph, scanpy).
 
 monster2 is shared with teammates and the maintainer's boss. Read [server-rules.md](server-rules.md) before starting, watching or stopping any job.
 
@@ -45,7 +45,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
 Background command (do not start it without the maintainer's go-ahead; check `free -g` first):
 
 ```bash
-cd ~/datasets/pbmc/<ds>/annot && nohup ~/miniconda3/envs/guangdang/bin/python <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
+cd ~/datasets/pbmc/<ds>/annot && nohup ~/miniconda3/envs/gongbaiwan/bin/python <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
 echo $!          # record this PID
 ```
 
