@@ -349,7 +349,8 @@ def run_harmony(adata, batch_key, use_rep=PCA, key_added=PCA_H, seed=0):
     return adata
 
 
-def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBatchKey=None, target_sum=TARGET_SUM, seed=0):
+def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, scale=True, scale_max=10, target_sum=TARGET_SUM,
+                seed=0):
     log_summary(adata, "[umapHarmony] Input")
     for key in [PCA, UMAP]:
         if key in adata.obsm:
@@ -365,14 +366,15 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBat
     log.info(f"[umapHarmony] {n_batches} groups in '{batchKey}' "
              f"(cells per group: min {counts.min():,}, median {int(counts.median()):,}, max {counts.max():,})")
 
-    norm = sc.AnnData(_lognorm(adata, target_sum=target_sum), obs=adata.obs[[hvgBatchKey]] if hvgBatchKey else None,
-                      var=pd.DataFrame(index=adata.var_names))
-    sc.pp.highly_variable_genes(norm, n_top_genes=nHVG, batch_key=hvgBatchKey)
+    norm = sc.AnnData(_lognorm(adata, target_sum=target_sum), var=pd.DataFrame(index=adata.var_names))
+    sc.pp.highly_variable_genes(norm, n_top_genes=nHVG)
     for c in norm.var.columns:
         adata.var[c] = norm.var[c].values
     hvg = adata.var["highly_variable"].values
     sub = sc.AnnData(norm.X[:, hvg])
     del norm
+    if scale:
+        sc.pp.scale(sub, max_value=scale_max)
     sc.pp.pca(sub, n_comps=nPCs, random_state=seed)
     adata.obsm[PCA], adata.uns["pca"] = sub.obsm[PCA], sub.uns["pca"]
     loadings = np.zeros((adata.n_vars, nPCs))
@@ -380,7 +382,7 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBat
     adata.varm["PCs"] = loadings
     vr = sub.uns["pca"]["variance_ratio"]
     log.info(f"[umapHarmony] normalize_total({target_sum:g}) + log1p (not saved; X stays raw); {int(hvg.sum()):,} HVGs -> "
-             f"{nPCs} PCs (variance explained: PC1 {vr[0]:.1%}, all {vr.sum():.1%})")
+             + (f"scaled (clip {scale_max}) -> " if scale else "not scaled -> ") + f"{nPCs} PCs (variance explained: PC1 {vr[0]:.1%}, all {vr.sum():.1%})")
 
     adata = run_umap(adata, PCA, UMAP, neighbors_key="unintegrated", n_neighbors=nNeighbors, keep_graph=False)
     if n_batches > 1:
@@ -390,7 +392,8 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, hvgBat
         adata.obsm[PCA_H] = adata.obsm[PCA].copy()
     adata = run_umap(adata, PCA_H, UMAP_H, n_neighbors=nNeighbors)
     adata.uns["cellPipe_embed"] = {"batch_key": batchKey, "n_batches": n_batches, "n_top_genes": nHVG, "n_pcs": nPCs,
-                                   "n_neighbors": nNeighbors, "harmony": n_batches > 1, "version": pipeline_version()}
+                                   "n_neighbors": nNeighbors, "scale": scale,
+                                   "scale_max": scale_max, "harmony": n_batches > 1, "version": pipeline_version()}
     return adata
 
 
