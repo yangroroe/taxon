@@ -5,6 +5,8 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-22
+- `markers/pbmcMarkers.csv` reverted to the maintainer's original list (as in `5404a92`: 27 types, 115 rows, no `pct_expected` columns). The
+  v2 panel (32 types) is in git history (`de29598`). Datasets with `MARKERS = "pbmcMarkers.csv"` use it on their next run. `HASH`
 - `pbmc-pipeline` skill: Python env guangdang -> gongbaiwan (scanpy 1.12.4, was 1.11.5). `15b8896`
 - No `layers["lognorm"]` in saved objects: `.X` stays raw counts and HVG/PCA, Wilcoxon markers, agent-table means and
   dotplots normalise on the fly (`_lognorm`: scanpy normalize_total + log1p in chunks of 100,000 cells, identical
