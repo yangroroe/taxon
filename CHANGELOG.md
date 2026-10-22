@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-22
 - `plot_integration` removed (figure `integration_clustR3.png` no longer made). Dataset scripts: delete the
-  `cp.plot_integration(...)` line (Su20 done). `HASH`
+  `cp.plot_integration(...)` line (Su20 done). `9aa7d07`
 - `umapHarmony`: HVGs are scaled (z-score, clipped at 10, Seurat ScaleData-style) before PCA, on by default
   (`scale=True`, `scale_max=10`; the scaled matrix is not saved). `hvgBatchKey` removed: HVGs are always picked across
   all cells. `scale=False` reproduces earlier runs exactly. Datasets clustered before this (Su20) get different PCs,
