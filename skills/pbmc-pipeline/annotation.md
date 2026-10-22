@@ -16,7 +16,7 @@ cluster is missing or has no `celltype`.
 
 ## The marker file is the only source of genes and labels
 
-`MARKERS` in the dataset's annot.py (a file in `/home/ouyangjfc/home/yylim/datasets/pipeline/markers/`, default
+`MARKERS` in the dataset's annot.py (a file in the `markers/` folder next to `cellPipe.py`, found with `cp.marker_path(MARKERS)`; default
 `pbmcMarkers.csv`). Re-read it every time; never rely on memory or on genes written in these instructions.
 To add or change markers, edit that file only.
 
@@ -166,8 +166,8 @@ does not cover), after ruling out lowQual, doublet, stress / interferon response
 
 1. Pick 3-6 genes that make the cluster unusual: high `pct_in`, low `pct_out` in `claude.markers.csv` (vs all and vs
    siblings) or panel `_pct` far above every other cluster. Leave out lineage genes, ribosomal / MT / housekeeping genes.
-2. Search: `python /home/ouyangjfc/home/yylim/datasets/pipeline/markers/literature_check.py --genes G1 G2 G3 ...`
-   (Europe PMC: PubMed + bioRxiv/medRxiv). Default context = single-cell and blood/PBMC; add `--context ""` when that
+2. Search: `python <pipeline>/markers/literature_check.py --genes G1 G2 G3 ...`
+   (`<pipeline>` = the folder holding `cellPipe.py`; Europe PMC: PubMed + bioRxiv/medRxiv). Default context = single-cell and blood/PBMC; add `--context ""` when that
    finds nothing (e.g. clones, rare disease cells). `--markers <ds>.claude.markers.csv --cluster X` proposes genes
    but is noisy; prefer hand-picked genes. In a desktop session the PubMed connector can be used as well.
 3. Read the strong hits (genes named in title/abstract) first; full-text-only hits are weak. A paper supports a

@@ -2,7 +2,7 @@
 Inputs: validation/pctExpressed/<ds>.pctExpressed.csv (one per dataset).
 Output: markers/validation/pctExpressed_range.csv."""
 import glob, os, numpy as np, pandas as pd
-M = "/home/ouyangjfc/home/yylim/datasets/pipeline/markers/"; V = M + "validation/"
+M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "validation/"
 lit = pd.read_csv(M + "pbmcMarkers_literature.csv")[["Celltype", "L1", "Type", "Dir", "Gene", "n_papers"]]
 cur = pd.read_csv(M + "pbmcMarkers.csv"); cur = cur[cur.Type != "qc"][["Celltype", "L1", "Type", "Dir", "Gene"]]
 rows = lit.merge(cur, on=["Celltype", "Dir", "Gene"], how="outer", suffixes=("", "_c"), indicator=True)

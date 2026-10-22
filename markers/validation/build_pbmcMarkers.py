@@ -1,7 +1,7 @@
 """Build markers/pbmcMarkers.csv (the default PBMC panel) from the literature list + measured detection in 14 healthy PBMC datasets.
 pct_expected = median % of cells expressing the gene in that cell type across datasets; pct_range = min-max."""
 import glob, os, pandas as pd
-M = "/home/ouyangjfc/home/yylim/datasets/pipeline/markers/"; V = M + "validation/"
+M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "validation/"
 fr = []
 for f in glob.glob(V + "pctExpressed/*.pctExpressed.csv"):
     d = pd.read_csv(f); d["ds"] = os.path.basename(f).split(".")[0]; fr.append(d)

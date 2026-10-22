@@ -9,8 +9,8 @@ Usage: python umapReference.py [--plot-only]"""
 import os, sys, glob
 for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]: os.environ[v] = "8"
 import numpy as np, pandas as pd, h5py
-M = "/home/ouyangjfc/home/yylim/datasets/pipeline/markers/"; R = M + "reference/"
-sys.path.insert(0, M + "validation"); sys.path.insert(0, "/home/ouyangjfc/home/yylim/datasets/pipeline")
+M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; R = M + "reference/"
+sys.path.insert(0, M + "validation"); sys.path.insert(0, os.path.dirname(M.rstrip("/")))
 import pctExpressed as P                       # dataset list, label maps, healthy definitions
 import cellPipe as cp                          # compartment colours, label placement
 MIN_CELLS = 50
