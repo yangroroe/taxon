@@ -8,7 +8,7 @@ required edits here when a pipeline change needs them.
 - `umapHarmony`: HVGs are scaled (z-score, clipped at 10, Seurat ScaleData-style) before PCA, on by default
   (`scale=True`, `scale_max=10`; the scaled matrix is not saved). `hvgBatchKey` removed: HVGs are always picked across
   all cells. `scale=False` reproduces earlier runs exactly. Datasets clustered before this (Su20) get different PCs,
-  UMAPs and clusters on their next RUN 1. `HASH`
+  UMAPs and clusters on their next RUN 1. `726c5e6`
 - Marker paths no longer hard-coded: `markers/validation/*.py` and `markers/reference/umapReference.py` find `markers/`
   (and `cellPipe.py`) relative to their own location; the skill names the folder next to `cellPipe.py` instead of a full path. `c0599d9`
 - `pbmc-pipeline` skill: "the user" instead of a personal name throughout (SKILL.md, annotation.md, server-rules.md). `82eb82e`
