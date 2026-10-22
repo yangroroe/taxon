@@ -8,7 +8,7 @@ required edits here when a pipeline change needs them.
 - `plot_umaps`: panels can be given as groups (list of lists), each starting a new row; a column that is missing or has
   one value (ignoring NIL/missing) is skipped and logged. `removeLowQual` / `with_removed` keep every obs column of the
   removed cells (`REMOVED_COLS` dropped). Dataset scripts: optional `UMAP_EXTRA_ROW` for figures 1/2 (Su20: clustR3,
-  timepoint, ethnicity, with clustR3 labelled). `HASH`
+  timepoint, ethnicity, with clustR3 labelled). `97eae02`
 - `plot_integration` removed (figure `integration_clustR3.png` no longer made). Dataset scripts: delete the
   `cp.plot_integration(...)` line (Su20 done). `9aa7d07`
 - `umapHarmony`: HVGs are scaled (z-score, clipped at 10, Seurat ScaleData-style) before PCA, on by default
