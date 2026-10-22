@@ -7,7 +7,7 @@ required edits here when a pipeline change needs them.
 ## 2026-10-22
 - `markers/literature_check.py`: Europe PMC search (PubMed + bioRxiv/medRxiv) for the specific genes of a cluster that fits
   no marker-file type; strong (title/abstract) and weak (full text) hits. Skill: literature check step for unclear
-  clusters, hypothesis + DOIs in evidence, never relabel from a paper. (commit pending)
+  clusters, hypothesis + DOIs in evidence, never relabel from a paper. `f2ceb0f`
 
 ## 2026-10-21
 - UMAP plots (`plot_umaps`): annotL2/annotL1 coloured by compartment (`annot_palette`: one hue per L1, distinct shades
