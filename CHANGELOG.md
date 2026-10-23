@@ -8,7 +8,7 @@ required edits here when a pipeline change needs them.
 - `markers/gene-reference/` removed (by the user): `umapReference.py` now holds its own dataset list and label maps. Skill:
   `pct_expected` / `pct_range` rules removed (genes judged by enrichment across clusters); literature check now also
   covers marker genes that behave unexpectedly, and every recommendation to the user cites 1-2 DOIs (never relabel or
-  edit the marker file from a paper). `HASH`
+  edit the marker file from a paper). `9b86e27`
 - `pbmcMarkers.csv` back to the original list (as in `5404a92`: 6 columns, no evidence columns) plus: MAIT KLRB1, ZBTB16, CEBPD;
   gdT TRDC, TRGC1; new MyeDC4_ASDC (AXL, SIGLEC6, PPP1R14A, CD22). 28 types, 124 rows, 67 genes. Edit the CSV directly again:
   `gene-reference/build_pbmcMarkers.py`, `literature_hits.py` and `literature_hits.csv` removed. `bf6c81e`
