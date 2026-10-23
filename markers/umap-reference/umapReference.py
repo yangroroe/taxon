@@ -1,16 +1,16 @@
-"""Rough PBMC reference of where cell types sit relative to each other (healthy and disease), from the labelled
+"""Rough PBMC reference of where cell types sit relative to each other (healthy donors), from the labelled
 PBMC datasets used for pctExpressed (read-only). Per dataset and cell type: UMAP centre (the cell nearest the median),
 spread, share of cells, and the 3 nearest cell types by Harmony-PCA centre distance (the same measure as
 claude.geneexp nearest_clusters). UMAPs are rotated / scaled differently in every dataset, so the centres are aligned
 (generalised Procrustes on shared cell types) before taking the median position and range per type.
-Outputs (markers/reference/): layout/<ds>.<state>.layout.csv, pbmcUMAPreference_<state>.csv (positions),
-pbmcNeighbours_<state>.csv (how often each type is among another's 3 nearest), pbmcUMAPreference_<state>.png.
+Outputs (markers/umap-reference/): layout/<ds>.healthy.layout.csv, pbmcUMAPreference_healthy.csv (positions),
+pbmcNeighbours_healthy.csv (how often each type is among another's 3 nearest), pbmcUMAPreference_healthy.png.
 Usage: python umapReference.py [--plot-only]"""
 import os, sys, glob
 for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]: os.environ[v] = "8"
 import numpy as np, pandas as pd, h5py
-M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; R = M + "reference/"
-sys.path.insert(0, M + "validation"); sys.path.insert(0, os.path.dirname(M.rstrip("/")))
+M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; R = M + "umap-reference/"
+sys.path.insert(0, M + "gene-reference"); sys.path.insert(0, os.path.dirname(M.rstrip("/")))
 import pctExpressed as P                       # dataset list, label maps, healthy definitions
 import cellPipe as cp                          # compartment colours, label placement
 MIN_CELLS = 50
@@ -18,8 +18,6 @@ ALIAS = {"LymT_prolif": "LymTn3_prolifT", "LymNK_prolif": "LymNK5_prolifNK", "Ly
 D = dict(P.D)
 D["Terekhova23"] = ("/home/ouyangjfc/home/yylim/datasets/pbmc/Terekhova23/Terekhova23.raw.h5ad",) + D["Terekhova23"][1:]   # copy with UMAP/PCA
 SKIP = {"Gur22", "Ren21"}                      # no UMAP / PCA stored
-DISEASE = {"COMBAT22": ("disease", {"COVID", "Flu", "Sepsis"}), "Farhadian22": ("disease", {"HIV"}), "Perez22": ("disease", {"SLE"}),
-           "Stephenson22": ("disease", {"Covid"}), "Wilk21": ("disease", {"COVID"}), "Su20": ("disease", {"COVID"})}
 
 def labels(name, state):
     f, lc, mp, tis = D[name]; h = h5py.File(f if f.startswith("/") else P.B + f, "r"); o = h["obs"]
@@ -32,11 +30,8 @@ def labels(name, state):
     lab[lab.astype(str).str.endswith(("_otherL1", "_mixed")) | lab.isin(["lowQual", "LowQual", "doublet", "nan"])] = np.nan
     if tis is not None: lab[~pd.Series(P.col(o, "tissue")).str.contains(tis).values] = np.nan
     lab = lab.replace(ALIAS)                        # older data names -> current panel names
-    if state == "healthy":
-        hc, hv = P.HEALTHY[name]
-        if hc is not None: lab[~pd.Series(P.col(o, hc)).isin(hv).values] = np.nan
-    else:
-        dc, dv = DISEASE[name]; lab[~pd.Series(P.col(o, dc)).isin(dv).values] = np.nan
+    hc, hv = P.HEALTHY[name]
+    if hc is not None: lab[~pd.Series(P.col(o, hc)).isin(hv).values] = np.nan
     return h, lab.values
 
 def layout(name, state):
@@ -121,7 +116,7 @@ def plot(res, nbs, state, path):
 
 if __name__ == "__main__":
     os.makedirs(R + "layout", exist_ok=True)
-    for state, names in [("healthy", [n for n in D if n not in SKIP]), ("disease", [n for n in DISEASE])]:
+    for state, names in [("healthy", [n for n in D if n not in SKIP])]:
         if "--plot-only" not in sys.argv:
             for n in names:
                 try:

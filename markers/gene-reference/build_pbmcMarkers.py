@@ -1,8 +1,8 @@
 """Build markers/pbmcMarkers.csv (the PBMC panel): the cell types and genes below, with evidence from the % of cells
-expressing each gene per cell type in the healthy donors of the labelled PBMC datasets (validation/pctExpressed/).
+expressing each gene per cell type in the healthy donors of the labelled PBMC datasets (gene-reference/pctExpressed/).
 pct_expected = median % in its own cell type; pct_range = min-max across datasets; pct_rival = median % in the closest
 competing type (rival_type); check = good / enriched only / low detection (positives), good / weak (negatives).
-lit_n_papers / lit_top_dois: Europe PMC papers naming the gene with the cell type and "marker" (validation/literature_hits.py)."""
+lit_n_papers / lit_top_dois: Europe PMC papers naming the gene with the cell type and "marker" (gene-reference/literature_hits.py)."""
 import glob, os, numpy as np, pandas as pd
 M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 T, B, NK = "CD3D CD3E", "CD19 CD79A", "KLRF1 KLRD1"
@@ -42,7 +42,7 @@ V = {
 QC = ("Other", "quality", "MALAT1 NEAT1 MT-CO2", "quality genes: high in a cluster with low nGene / high pctMT points to lowQual")
 DATA_NAMES = {"LymNK_prolif": "LymNK5_prolifNK", "LymT_prolif": "LymTn3_prolifT"}
 
-d = pd.concat([pd.read_csv(f).assign(ds=os.path.basename(f).split(".")[0]) for f in glob.glob(M + "validation/pctExpressed/*.pctExpressed.csv")])
+d = pd.concat([pd.read_csv(f).assign(ds=os.path.basename(f).split(".")[0]) for f in glob.glob(M + "gene-reference/pctExpressed/*.pctExpressed.csv")])
 d["Celltype"] = d["Celltype"].replace(DATA_NAMES)
 P = d.pivot_table(index=["ds", "Gene"], columns="Celltype", values="pct_expr", aggfunc="max")
 L1 = {c: V[c][0] if c in V else c.split("_")[0] for c in P.columns}
@@ -86,7 +86,7 @@ for gene in QC[2].split():
     out.append(dict(Celltype="QC_genes", L1=QC[0], L2=QC[1], Type="qc", Dir="pos", Gene=gene, pct_expected="", pct_range="",
                     n_datasets=0, pct_rival="", rival_type="", check="", Note=QC[3]))
 mk = pd.DataFrame(out)
-lit = M + "validation/literature_hits.csv"
+lit = M + "gene-reference/literature_hits.csv"
 if os.path.exists(lit):
     lh = pd.read_csv(lit)[["Celltype", "Gene", "lit_n_papers", "lit_top_dois"]]
     mk = mk.merge(lh, on=["Celltype", "Gene"], how="left")

@@ -1,5 +1,5 @@
 """Literature support for every positive marker in markers/pbmcMarkers.csv: Europe PMC (PubMed + bioRxiv/medRxiv) papers
-whose title/abstract name the gene together with the cell type and the word marker. Writes validation/literature_hits.csv
+whose title/abstract name the gene together with the cell type and the word marker. Writes gene-reference/literature_hits.csv
 (Celltype, Gene, lit_n_papers, lit_top_dois, lit_top_titles, query), which build_pbmcMarkers.py merges into the marker file.
 Usage: python literature_hits.py   (needs internet; about 1 query per second)"""
 import json, os, time, urllib.parse, urllib.request
@@ -46,5 +46,5 @@ for r in mk.itertuples():
                      lit_top_titles=" | ".join(x.get("title", "") for x in res), query=q))
     time.sleep(0.4)
 out = pd.DataFrame(rows)
-out.to_csv(M + "validation/literature_hits.csv", index=False)
+out.to_csv(M + "gene-reference/literature_hits.csv", index=False)
 print(f"{len(out)} cell type-gene pairs; median {int(out.lit_n_papers.median())} papers; with 0 papers: {(out.lit_n_papers == 0).sum()}")

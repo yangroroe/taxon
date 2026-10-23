@@ -1,10 +1,10 @@
 """% of cells expressing each marker gene per cell type, healthy donors only, for every PBMC dataset used to measure
-pct_expected (read-only on the datasets). One file per dataset: markers/validation/pctExpressed/<dataset>.pctExpressed.csv.
+pct_expected (read-only on the datasets). One file per dataset: markers/gene-reference/pctExpressed/<dataset>.pctExpressed.csv.
 Labels: annotL2 from an earlier pipeline run (names normalised to the marker file), the current pipeline (Su20), or author
 labels mapped to the marker-file types. Then run build_pbmcMarkers.py.
 Usage: python pctExpressed.py [dataset ...]   (no argument = all datasets; --check = only count labelled cells)"""
 import os, sys, time, numpy as np, pandas as pd, h5py
-B = "/home/ouyangjfc/home/yylim/datasets_old/pbmc/"; M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "validation/"
+B = "/home/ouyangjfc/home/yylim/datasets_old/pbmc/"; M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "gene-reference/"
 MIN_CELLS = 50
 SUFFIX = {"naiveB": "LymBC1_naiveB", "memB": "LymBC2_memB", "plasmaB": "LymBC3_plasmaB", "CD56NK": "LymNK1_CD56NK", "CD16NK": "LymNK2_CD16NK",
           "AdapNK": "LymNK3_AdapNK", "ILC": "LymNK4_ILC", "CD4Tnaive": "LymT41_CD4Tnaive", "CD4Tem": "LymT42_CD4Tem", "CD4Treg": "LymT43_CD4Treg",
@@ -129,7 +129,7 @@ def run(name):
     out.to_csv(V + f"pctExpressed/{name}.pctExpressed.csv", index=False)
     print(f"{name}: {int(keep.sum()):,} labelled cells, {out.Celltype.nunique()} types, {len(genes)} genes, {time.time()-t0:.0f}s", flush=True)
 CHECK = "--check" in sys.argv
-if __name__ == "__main__":   # importable: markers/reference/umapReference.py reuses the dataset list and label maps
+if __name__ == "__main__":   # importable: markers/umap-reference/umapReference.py reuses the dataset list and label maps
     for name in ([a for a in sys.argv[1:] if a != "--check"] or D):
         try: run(name)
         except Exception as ex: print(f"{name}: FAILED {type(ex).__name__}: {ex}", flush=True)

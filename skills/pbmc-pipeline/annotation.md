@@ -19,7 +19,7 @@ cluster is missing or has no `celltype`.
 `MARKERS` in the dataset's annot.py (a file in the `markers/` folder next to `cellPipe.py`, found with `cp.marker_path(MARKERS)`; default
 `pbmcMarkers.csv`). Re-read it every time; never rely on memory or on genes written in these instructions.
 For PBMC, `pbmcMarkers.csv` is generated: to add or change markers, edit the cell-type table in
-`markers/validation/build_pbmcMarkers.py` and rerun it (it recomputes the evidence columns), never the CSV by hand.
+`markers/gene-reference/build_pbmcMarkers.py` and rerun it (it recomputes the evidence columns), never the CSV by hand.
 
 | Column | Meaning |
 |---|---|
@@ -150,8 +150,8 @@ tiny (< ~30 cells, too small to call). Name the weak points in `evidence`.
    L1, and within a lineage the order should make sense (e.g. naive -> memory -> effector). If the neighbours are
    another lineage, re-check it as a doublet, mislabel or transitional state: lower `confidence` and say so in
    `evidence` (e.g. `nearest: 15, 17 (other lineage)`). Position never overrides clear marker evidence.
-   **Compare with the PBMC reference layout** (`markers/reference/`; `_healthy` files for healthy cohorts, `_disease`
-   for disease cohorts): `pbmcNeighbours_<state>.csv` lists, for each cell type, the types that are usually among its
+   **Compare with the PBMC reference layout** (`markers/umap-reference/`, from healthy donors; disease can shift
+   neighbours, so weigh it less for disease cohorts): `pbmcNeighbours_healthy.csv` lists, for each cell type, the types that are usually among its
    3 nearest by Harmony-PCA centre (`freq` = share of datasets). For each labelled cluster, map its `nearest_clusters`
    to their labels and check that at least one is the same type or a reference neighbour with `freq` >= 0.5 (use rows
    with `n_datasets_both` >= 3; Other types and types seen in 1-2 datasets are not reliable). No match = a weak point

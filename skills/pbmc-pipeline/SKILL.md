@@ -66,7 +66,7 @@ full support):
 3. **Quality.** lowQual: low nGene/nCount, high pctMT, MT-/ribosomal or `qc` genes on top, no clear lineage.
    doublet: two lineages high together. Patient-driven (`top_patient_frac` > ~0.5): label, medium at most.
 4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage and match the usual neighbours in
-   `markers/reference/pbmcNeighbours_<healthy|disease>.csv` (overall map vs `pbmcUMAPreference_*.png`); a mismatch lowers
+   `markers/umap-reference/pbmcNeighbours_healthy.csv` (overall map vs `pbmcUMAPreference_healthy.png`); a mismatch lowers
    confidence and never overrides clear marker evidence.
    Clusters that fit no type: literature check (`markers/literature_check.py`, Europe PMC) for a hypothesis to report;
    never relabel from a paper (annotation.md).
