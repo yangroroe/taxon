@@ -93,8 +93,6 @@ LymTn2_gdT,LymTn,gdT,lineage,neg,CD4
 LymTn2_gdT,LymTn,gdT,lineage,neg,CD8A
 LymTn2_gdT,LymTn,gdT,marker,pos,TRDV2
 LymTn2_gdT,LymTn,gdT,marker,pos,TRGV9
-LymTn2_gdT,LymTn,gdT,marker,pos,TRDC
-LymTn2_gdT,LymTn,gdT,marker,pos,TRGC1
 MyeDC1_pDC,MyeDC,pDC,lineage,pos,CD68
 MyeDC1_pDC,MyeDC,pDC,marker,pos,IL3RA
 MyeDC1_pDC,MyeDC,pDC,marker,pos,IRF7
