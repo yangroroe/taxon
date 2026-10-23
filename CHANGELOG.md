@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-23
 - `pbmcMarkers.csv`: TRDC, TRGC1 removed from gdT. Su20 final dotplot: `DOTPLOT_GENES` is a dict of L1 sections (same
-  order), drawn with a bracket and L1 label per section; TRDC, TRGC1 removed there too. `HASH`
+  order), drawn with a bracket and L1 label per section; TRDC, TRGC1 removed there too. `8af2f9c`
 - `pbmcMarkers.csv`: AIM2, IGHD removed from LymBC4_intB. Su20 final dotplot: one flat gene list in the original order
   (`DOTPLOT_GENES` in annot.py User Input, as in the old Terekhova23 / AIDA25 figures) plus MAIT (KLRB1, ZBTB16, CEBPD), gdT
   (TRDC, TRGC1) and ASDC (AXL, SIGLEC6, PPP1R14A, CD22) genes; rows grouped by lineage. `87d9a29`
