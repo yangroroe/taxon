@@ -85,7 +85,6 @@ LymTn1_dnT,LymTn,dnT,lineage,neg,CD4
 LymTn1_dnT,LymTn,dnT,lineage,neg,CD8A
 LymTn1_dnT,LymTn,dnT,marker,pos,FXYD2
 LymTn1_dnT,LymTn,dnT,marker,pos,PTPN3
-LymTn1_dnT,LymTn,dnT,marker,pos,NUCB2
 LymTn2_gdT,LymTn,gdT,lineage,pos,CD3D
 LymTn2_gdT,LymTn,gdT,lineage,pos,CD3E
 LymTn2_gdT,LymTn,gdT,lineage,neg,CD4
