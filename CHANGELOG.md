@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
-- `pbmcMarkers.csv`: original genes back in the original order within each cell type (new genes after them). `HASH`
+- `pbmcMarkers.csv`: original genes back in the original order within each cell type (new genes after them). `52622ac`
 - `plot_dotplot(unique=False, cd_names=CD_NAMES)`: each marker section shows all its own genes (e.g. FCGR3A in both NK and
   monocytes) and well-known genes are labelled with their CD / protein name (`FCGR3A (CD16)`, `NCAM1 (CD56)`, ...). Defaults
   unchanged (cluster dotplots identical). Dataset scripts: final dotplot call gets `unique=False, cd_names=cp.CD_NAMES` (Su20 done). `dadbba3`
