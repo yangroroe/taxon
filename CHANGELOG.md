@@ -8,7 +8,7 @@ required edits here when a pipeline change needs them.
 - `markers/` folders renamed (by the user): `reference/` -> `umap-reference/`, `validation/` -> `gene-reference/`; script and skill
   paths updated. Disease UMAP reference removed (`*.disease.layout.csv`, `pbmcNeighbours_disease.csv`,
   `pbmcUMAPreference_disease.csv/.png`); `umapReference.py` builds the healthy reference only; skill uses it for every cohort
-  (weighed less for disease cohorts). `HASH`
+  (weighed less for disease cohorts). `31520dd`
 - `pbmcMarkers.csv`: NCR3 dropped from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `b5b5bf0`
 - `pbmcMarkers.csv`: B cells back to the original types and genes (LymBC4_intB removed; MS4A1, IGHD, FCER2, AIM2, XBP1,
   DERL3, CD38 and B negatives dropped); TIGIT, IKZF2 dropped from Treg. New `validation/literature_hits.py` (Europe PMC: papers
