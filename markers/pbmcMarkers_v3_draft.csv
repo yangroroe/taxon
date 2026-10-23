@@ -1,0 +1,185 @@
+Celltype,L1,L2,Type,Dir,Gene,Source,pct_target,pct_rival,rival_type,n_datasets,check,Note
+LymBC1_naiveB,LymBC,naiveB,lineage,pos,CD19,original,36.4,1.4,MyeDC2_cDC2,12,good,
+LymBC1_naiveB,LymBC,naiveB,lineage,pos,CD79A,original,97.6,17.5,MyeDC1_pDC,12,good,
+LymBC1_naiveB,LymBC,naiveB,lineage,pos,MS4A1,added,92.0,8.1,Other3_RBC,12,good,
+LymBC1_naiveB,LymBC,naiveB,marker,pos,TCL1A,original,75.4,8.8,LymBC_atypB,12,good,
+LymBC1_naiveB,LymBC,naiveB,marker,pos,IL4R,original,51.4,12.6,LymBC2_memB,12,good,
+LymBC1_naiveB,LymBC,naiveB,marker,pos,IGHD,added,69.7,30.3,LymBC_atypB,11,good,
+LymBC1_naiveB,LymBC,naiveB,marker,pos,FCER2,added,61.6,26.0,LymBC2_memB,12,good,
+LymBC1_naiveB,LymBC,naiveB,marker,neg,CD27,added,4.6,77.9,LymBC3_plasmaB,12,good,
+LymBC1_naiveB,LymBC,naiveB,marker,neg,TNFRSF13B,added,3.7,53.8,LymBC3_plasmaB,12,good,
+LymBC2_memB,LymBC,memB,lineage,pos,CD19,original,38.7,1.4,MyeDC2_cDC2,12,good,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,lineage,pos,CD79A,original,96.6,17.5,MyeDC1_pDC,12,good,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,lineage,pos,MS4A1,added,95.6,8.1,Other3_RBC,12,good,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,marker,pos,CD27,original,32.7,74.1,LymBC3_plasmaB,12,enriched only,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,marker,pos,TNFRSF13B,original,40.0,53.8,LymBC3_plasmaB,12,enriched only,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,marker,pos,AIM2,added,32.0,28.2,LymBC3_plasmaB,12,enriched only,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC2_memB,LymBC,memB,marker,neg,TCL1A,added,7.8,75.4,LymBC1_naiveB,12,good,memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1
+LymBC3_plasmaB,LymBC,plasmaB,lineage,pos,MZB1,original,97.3,85.2,MyeDC1_pDC,11,enriched only,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,pos,TNFRSF17,original,87.3,4.1,LymBC2_memB,11,good,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,pos,TNFRSF13B,original,55.4,44.0,LymBC2_memB,11,enriched only,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,pos,XBP1,added,89.6,13.7,LymBC_atypB,11,good,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,pos,DERL3,added,76.8,9.6,LymBC2_memB,11,good,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,pos,CD38,added,71.5,9.6,LymBC1_naiveB,11,good,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymBC3_plasmaB,LymBC,plasmaB,marker,neg,TCL1A,added,3.6,78.7,LymBC1_naiveB,11,good,MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low
+LymNK1_CD56NK,LymNK,CD56NK,lineage,pos,KLRF1,original,76.8,23.6,LymT83_CD8Tgzmb,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,lineage,pos,KLRD1,original,91.3,71.5,LymTn2_gdT,12,enriched only,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,marker,pos,NCAM1,original,40.5,19.8,LymNK2_CD16NK,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,marker,pos,XCL1,original,75.0,21.0,LymNK4_ILC,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,marker,pos,XCL2,added,74.2,32.3,LymNK4_ILC,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,marker,pos,GZMK,added,75.2,6.6,LymNK3_AdapNK,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK1_CD56NK,LymNK,CD56NK,marker,pos,KLRC1,added,68.2,26.4,LymNK2_CD16NK,12,good,FCGR3A is low but present (~20%): not a negative
+LymNK2_CD16NK,LymNK,CD16NK,lineage,pos,KLRF1,original,74.1,23.6,LymT83_CD8Tgzmb,12,good,
+LymNK2_CD16NK,LymNK,CD16NK,lineage,pos,KLRD1,original,86.8,71.5,LymTn2_gdT,12,enriched only,
+LymNK2_CD16NK,LymNK,CD16NK,marker,pos,FCGR3A,original,82.6,34.0,LymNK3_AdapNK,12,good,
+LymNK2_CD16NK,LymNK,CD16NK,marker,pos,SPON2,added,84.3,29.8,LymNK3_AdapNK,12,good,
+LymNK2_CD16NK,LymNK,CD16NK,marker,pos,FGFBP2,added,88.1,26.0,LymNK3_AdapNK,12,good,
+LymNK2_CD16NK,LymNK,CD16NK,marker,neg,GZMK,added,5.8,89.2,LymT84_CD8Tmait,12,good,
+LymNK3_AdapNK,LymNK,AdapNK,lineage,pos,KLRF1,original,62.1,23.5,LymT83_CD8Tgzmb,4,good,CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G
+LymNK3_AdapNK,LymNK,AdapNK,lineage,pos,KLRD1,original,85.0,77.5,LymTn2_gdT,4,enriched only,CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G
+LymNK3_AdapNK,LymNK,AdapNK,marker,pos,KLRC2,original,43.8,30.5,LymNK1_CD56NK,4,enriched only,CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G
+LymNK4_ILC,LymNK,ILC,marker,pos,KIT,original,24.4,7.0,LymNK1_CD56NK,6,low detection,rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%
+LymNK4_ILC,LymNK,ILC,marker,pos,IL7R,original,85.0,60.1,LymNK1_CD56NK,6,good,rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%
+LymNK4_ILC,LymNK,ILC,marker,pos,TNFRSF4,added,40.4,9.3,LymNK1_CD56NK,6,good,rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%
+LymNK4_ILC,LymNK,ILC,marker,neg,FCGR3A,added,2.8,97.8,MyeMn2_CD16Mono,6,good,rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,lineage,pos,CD3D,original,79.6,29.0,Other3_RBC,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,lineage,pos,CD3E,original,92.4,59.0,LymNK3_AdapNK,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,lineage,pos,CD4,original,24.5,70.7,MyeMn3_Macro,12,low detection,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,pos,CCR7,original,54.9,34.4,LymT42_CD4Tem,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,pos,SELL,original,74.0,67.2,LymT43_CD4Treg,12,enriched only,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,pos,LEF1,added,64.8,49.8,LymT43_CD4Treg,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,neg,CD8A,added,2.2,73.4,LymT83_CD8Tgzmb,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,neg,CD8B,added,3.3,87.2,LymT81_CD8Tnaive,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,neg,GZMK,added,2.0,89.2,LymT84_CD8Tmait,12,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT41_CD4Tnaive,LymT4,CD4Tnaive,marker,neg,CCL5,added,8.9,99.6,LymT83_CD8Tgzmb,11,good,CD4 transcript is detected in only ~25-30% of CD4 T cells
+LymT42_CD4Tem,LymT4,CD4Tem,lineage,pos,CD3D,original,84.1,29.0,Other3_RBC,12,good,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,lineage,pos,CD3E,original,92.6,59.0,LymNK3_AdapNK,12,good,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,lineage,pos,CD4,original,30.5,70.7,MyeMn3_Macro,12,enriched only,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,marker,pos,IL7R,added,92.4,86.8,LymT41_CD4Tnaive,12,enriched only,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,marker,pos,KLRB1,added,39.4,34.2,LymT44_CD4Tcyto,12,enriched only,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,marker,pos,AQP3,added,45.4,39.4,LymT43_CD4Treg,12,enriched only,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,marker,neg,CD8A,added,4.3,73.4,LymT83_CD8Tgzmb,12,good,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT42_CD4Tem,LymT4,CD4Tem,marker,neg,CD8B,added,5.6,87.2,LymT81_CD8Tnaive,12,good,no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4
+LymT43_CD4Treg,LymT4,CD4Treg,lineage,pos,CD3D,original,83.1,29.0,Other3_RBC,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,lineage,pos,CD3E,original,90.2,59.0,LymNK3_AdapNK,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,lineage,pos,CD4,original,28.0,67.8,MyeMn3_Macro,12,enriched only,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,FOXP3,original,33.8,1.2,LymT42_CD4Tem,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,IL2RA,original,25.4,6.6,LymT42_CD4Tem,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,RTKN2,added,36.3,4.2,LymT42_CD4Tem,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,IKZF2,added,30.2,1.7,LymT42_CD4Tem,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,pos,TIGIT,added,37.4,8.6,LymT42_CD4Tem,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,neg,CD8A,added,2.8,73.4,LymT81_CD8Tnaive,12,good,each gene ~25-45%: call on several enriched together
+LymT43_CD4Treg,LymT4,CD4Treg,marker,neg,CD8B,added,3.4,87.2,LymT81_CD8Tnaive,12,good,each gene ~25-45%: call on several enriched together
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD3D,original,83.2,29.7,Other3_RBC,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD3E,original,92.3,60.3,LymNK3_AdapNK,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,lineage,pos,CD4,original,29.0,69.2,MyeDC1_pDC,9,enriched only,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,GZMB,original,59.6,2.3,LymT42_CD4Tem,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,GZMH,original,88.8,3.2,LymT42_CD4Tem,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,NKG7,added,99.1,15.0,LymT42_CD4Tem,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,GNLY,added,86.7,13.5,LymT42_CD4Tem,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,FGFBP2,added,76.4,2.1,LymT42_CD4Tem,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,neg,CD8A,added,8.2,75.2,LymT81_CD8Tnaive,9,good,
+LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,neg,CD8B,added,2.2,88.0,LymT81_CD8Tnaive,9,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD3D,original,86.2,29.0,Other3_RBC,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD3E,original,92.6,59.0,LymNK3_AdapNK,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD8A,original,69.6,17.4,LymNK3_AdapNK,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD8B,original,87.2,6.0,Other3_RBC,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,CCR7,original,60.8,15.4,LymT82_CD8Tgzmk,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,SELL,original,73.6,34.5,LymT82_CD8Tgzmk,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,LEF1,added,67.1,19.0,LymT82_CD8Tgzmk,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,LINC02446,added,62.0,17.5,LymT83_CD8Tgzmb,10,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,neg,CD4,added,1.4,70.7,MyeMn3_Macro,12,good,
+LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,neg,GZMK,added,3.0,89.2,LymT84_CD8Tmait,12,good,
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD3D,original,83.5,29.0,Other3_RBC,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD3E,original,92.6,59.0,LymNK3_AdapNK,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD8A,original,68.0,17.4,LymNK3_AdapNK,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD8B,original,61.2,6.0,Other3_RBC,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,marker,pos,GZMK,original,72.8,86.7,LymT84_CD8Tmait,12,enriched only,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,marker,neg,CD4,added,2.8,70.7,MyeMn3_Macro,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,marker,neg,SLC4A10,added,0.8,45.2,LymT84_CD8Tmait,12,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD3D,original,86.9,29.0,Other3_RBC,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD3E,original,90.4,59.0,LymNK3_AdapNK,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD8A,original,70.1,17.4,LymNK3_AdapNK,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD8B,original,59.1,6.0,Other3_RBC,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,GZMB,original,75.0,12.2,LymT82_CD8Tgzmk,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,GZMH,original,89.2,31.1,LymT82_CD8Tgzmk,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,FGFBP2,added,75.4,15.3,LymT82_CD8Tgzmk,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,GNLY,added,82.1,43.3,LymT84_CD8Tmait,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,neg,CD4,added,2.4,70.7,MyeMn3_Macro,12,good,
+LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,neg,CCR7,added,3.6,60.8,LymT81_CD8Tnaive,12,good,
+LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD3D,original,83.3,29.7,Other3_RBC,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD3E,original,93.9,60.3,LymNK3_AdapNK,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8A,original,52.1,17.1,LymNK3_AdapNK,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,SLC4A10,original,49.0,0.8,LymT82_CD8Tgzmk,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,TRAV1-2,original,35.6,3.9,LymT82_CD8Tgzmk,10,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,KLRB1,added,98.1,27.2,LymT83_CD8Tgzmb,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,NCR3,added,59.7,20.6,LymT83_CD8Tgzmb,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,neg,CD4,added,1.6,69.2,MyeMn3_Macro,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymT84_CD8Tmait,LymT8,CD8Tmait,marker,neg,CCR7,added,4.5,61.4,LymT81_CD8Tnaive,11,good,CD8B is low in MAIT (~20%): not a lineage gene
+LymTn1_dnT,LymTn,dnT,lineage,pos,CD3D,original,89.7,45.2,Other3_RBC,7,good,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn1_dnT,LymTn,dnT,lineage,pos,CD3E,original,95.0,60.4,LymNK3_AdapNK,7,good,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn1_dnT,LymTn,dnT,marker,pos,FXYD2,original,22.3,1.7,LymTn2_gdT,7,low detection,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn1_dnT,LymTn,dnT,marker,pos,NUCB2,added,68.2,22.8,LymTn2_gdT,7,good,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn1_dnT,LymTn,dnT,marker,neg,CD4,original,6.3,77.1,MyeDC1_pDC,7,good,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn1_dnT,LymTn,dnT,marker,neg,TRDC,added,2.4,80.0,LymTn2_gdT,7,good,"rare, label quality varies (7 datasets); FXYD2 ~20%"
+LymTn2_gdT,LymTn,gdT,lineage,pos,CD3D,original,82.3,29.7,Other3_RBC,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,lineage,pos,CD3E,original,91.5,60.3,LymNK3_AdapNK,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,marker,pos,TRDC,added,59.3,2.4,LymTn1_dnT,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,marker,pos,TRDV2,original,32.3,0.3,LymTn1_dnT,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,marker,pos,TRGV9,original,30.3,0.7,LymTn1_dnT,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,marker,neg,CD4,original,1.4,72.5,MyeDC1_pDC,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+LymTn2_gdT,LymTn,gdT,marker,neg,SLC4A10,added,3.5,49.0,LymT84_CD8Tmait,11,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset
+MyeDC1_pDC,MyeDC,pDC,marker,pos,LILRA4,original,91.4,5.1,MyeDC3_cDC1,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,pos,IL3RA,original,87.4,5.8,MyeDC2_cDC2,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,pos,IRF7,original,95.4,34.9,MyeDC3_cDC1,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,pos,CLEC4C,added,76.6,2.2,MyeDC3_cDC1,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,pos,SCT,added,73.4,0.5,MyeDC2_cDC2,12,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,neg,CD1C,added,0.3,66.1,MyeDC2_cDC2,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC1_pDC,MyeDC,pDC,marker,neg,CD14,added,2.1,75.8,MyeMn1_CD14Mono,13,good,JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)
+MyeDC2_cDC2,MyeDC,cDC2,marker,pos,CD1C,original,78.3,1.6,MyeDC3_cDC1,11,good,CD14 is not a negative: CD14+ DC3 sit within cDC2
+MyeDC2_cDC2,MyeDC,cDC2,marker,pos,CLEC10A,original,78.7,2.8,MyeDC1_pDC,11,good,CD14 is not a negative: CD14+ DC3 sit within cDC2
+MyeDC2_cDC2,MyeDC,cDC2,marker,pos,FCER1A,added,87.4,47.6,MyeDC1_pDC,11,good,CD14 is not a negative: CD14+ DC3 sit within cDC2
+MyeDC2_cDC2,MyeDC,cDC2,marker,neg,LILRA4,added,4.9,92.5,MyeDC1_pDC,11,good,CD14 is not a negative: CD14+ DC3 sit within cDC2
+MyeDC2_cDC2,MyeDC,cDC2,marker,neg,CLEC9A,added,2.9,12.6,MyeDC3_cDC1,11,weak,CD14 is not a negative: CD14+ DC3 sit within cDC2
+MyeDC3_cDC1,MyeDC,cDC1,marker,pos,CLEC9A,original,99.0,2.5,MyeDC2_cDC2,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,pos,XCR1,original,48.6,0.2,MyeDC1_pDC,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,pos,CADM1,added,73.0,0.5,MyeDC2_cDC2,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,pos,IDO1,added,82.4,3.3,MyeDC2_cDC2,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,pos,CLNK,added,80.4,2.0,MyeDC1_pDC,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,neg,CD1C,added,8.8,80.5,MyeDC2_cDC2,4,good,rare (~1-5% of DCs); 4 datasets
+MyeDC3_cDC1,MyeDC,cDC1,marker,neg,CD14,added,3.2,88.8,MyeMn1_CD14Mono,4,good,rare (~1-5% of DCs); 4 datasets
+MyeMn1_CD14Mono,MyeMn,CD14Mono,lineage,pos,CD68,original,68.0,26.8,Other2_Platelet,14,good,
+MyeMn1_CD14Mono,MyeMn,CD14Mono,marker,pos,CD14,original,75.8,15.0,MyeMn3_Macro,14,good,
+MyeMn1_CD14Mono,MyeMn,CD14Mono,marker,pos,S100A8,original,99.2,58.2,MyeMn3_Macro,14,good,
+MyeMn1_CD14Mono,MyeMn,CD14Mono,marker,pos,VCAN,added,88.4,17.6,MyeMn3_Macro,14,good,
+MyeMn1_CD14Mono,MyeMn,CD14Mono,marker,pos,S100A12,added,82.2,6.3,MyeMn3_Macro,14,good,
+MyeMn1_CD14Mono,MyeMn,CD14Mono,marker,neg,CDKN1C,added,2.2,74.4,MyeMn2_CD16Mono,14,good,
+MyeMn2_CD16Mono,MyeMn,CD16Mono,lineage,pos,CD68,original,88.8,26.8,Other2_Platelet,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,pos,FCGR3A,original,96.4,8.5,MyeMn3_Macro,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,pos,LST1,original,99.8,93.8,MyeMn3_Macro,14,enriched only,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,pos,CDKN1C,added,74.4,2.2,MyeMn3_Macro,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,pos,MS4A7,added,90.7,39.8,MyeMn3_Macro,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,pos,HES4,added,51.8,1.5,MyeMn3_Macro,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn2_CD16Mono,MyeMn,CD16Mono,marker,neg,S100A12,added,5.3,82.2,MyeMn1_CD14Mono,14,good,CD14 is a weak negative: intermediate monocytes are CD14+CD16+
+MyeMn3_Macro,MyeMn,Macro,lineage,pos,CD68,original,100.0,34.9,Other2_Platelet,1,good,rare in PBMC (C1Q+ monocytes); measured in 1 dataset
+MyeMn3_Macro,MyeMn,Macro,marker,pos,C1QA,original,100.0,24.0,MyeMn2_CD16Mono,1,good,rare in PBMC (C1Q+ monocytes); measured in 1 dataset
+MyeMn3_Macro,MyeMn,Macro,marker,pos,C1QB,added,83.8,3.0,MyeMn2_CD16Mono,1,good,rare in PBMC (C1Q+ monocytes); measured in 1 dataset
+MyeMn4_Neu,MyeMn,Neu,marker,pos,CSF3R,added,41.0,55.3,MyeMn1_CD14Mono,1,enriched only,not a PBMC type (density-gradient contamination / low-density granulocytes); measured in 1 dataset
+MyeMn4_Neu,MyeMn,Neu,marker,pos,FCGR3B,added,37.3,84.8,MyeMn2_CD16Mono,1,enriched only,not a PBMC type (density-gradient contamination / low-density granulocytes); measured in 1 dataset
+Other1_HSPC,Other,HSPC,marker,pos,CD34,original,65.4,0.2,Other3_RBC,8,good,
+Other1_HSPC,Other,HSPC,marker,pos,SPINK2,original,72.6,1.0,Other3_RBC,8,good,
+Other1_HSPC,Other,HSPC,marker,pos,PRSS57,added,75.6,5.7,Other4_Prolif,8,good,
+Other1_HSPC,Other,HSPC,marker,pos,CYTL1,added,65.4,0.7,Other4_Prolif,8,good,
+Other1_HSPC,Other,HSPC,marker,neg,CD3D,added,4.8,90.9,LymTn1_dnT,8,good,
+Other1_HSPC,Other,HSPC,marker,neg,CD14,added,3.0,76.3,MyeMn1_CD14Mono,8,good,
+Other2_Platelet,Other,Platelet,marker,pos,PPBP,original,98.6,8.2,Other1_HSPC,8,good,
+Other2_Platelet,Other,Platelet,marker,pos,PF4,original,98.4,2.1,Other4_Prolif,8,good,
+Other2_Platelet,Other,Platelet,marker,pos,TUBB1,added,97.4,1.5,Other4_Prolif,8,good,
+Other2_Platelet,Other,Platelet,marker,pos,GP9,added,84.5,1.1,Other1_HSPC,8,good,
+Other3_RBC,Other,RBC,marker,pos,HBB,original,100.0,8.4,Other4_Prolif,4,good,
+Other3_RBC,Other,RBC,marker,pos,HBA1,added,96.8,7.8,Other2_Platelet,4,good,
+Other3_RBC,Other,RBC,marker,pos,ALAS2,added,85.8,0.0,Other2_Platelet,4,good,
+Other4_Prolif,Other,Prolif,marker,pos,MKI67,added,51.8,0.7,Other3_RBC,8,good,new: proliferating cells of any lineage; name the lineage from lineage genes
+Other4_Prolif,Other,Prolif,marker,pos,TOP2A,added,32.9,0.7,Other1_HSPC,8,good,new: proliferating cells of any lineage; name the lineage from lineage genes
+Other4_Prolif,Other,Prolif,marker,pos,STMN1,added,88.0,79.1,Other1_HSPC,8,enriched only,new: proliferating cells of any lineage; name the lineage from lineage genes
+Other4_Prolif,Other,Prolif,marker,pos,TYMS,added,61.9,10.7,Other1_HSPC,8,good,new: proliferating cells of any lineage; name the lineage from lineage genes
