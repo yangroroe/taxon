@@ -18,7 +18,8 @@ cluster is missing or has no `celltype`.
 
 `MARKERS` in the dataset's annot.py (a file in the `markers/` folder next to `cellPipe.py`, found with `cp.marker_path(MARKERS)`; default
 `pbmcMarkers.csv`). Re-read it every time; never rely on memory or on genes written in these instructions.
-To add or change markers, edit that file only.
+For PBMC, `pbmcMarkers.csv` is generated: to add or change markers, edit the cell-type table in
+`markers/validation/build_pbmcMarkers.py` and rerun it (it recomputes the evidence columns), never the CSV by hand.
 
 | Column | Meaning |
 |---|---|
@@ -29,11 +30,13 @@ To add or change markers, edit that file only.
 | `Gene` | gene symbol (also a `<gene>_pct` / `<gene>_mean` column in geneexp) |
 | `pct_expected` | (if present) median % of cells of this type expressing the gene, measured in healthy PBMC datasets |
 | `pct_range` | (if present) min-max of that % across datasets; `n_datasets` = how many datasets measured it |
+| `pct_rival`, `rival_type` | (if present) median % in the closest competing type, and which type that is |
+| `check` | (if present) `good`, `enriched only` (expressed but shared with a neighbour), `low detection`, `weak` (negative), `not measured` |
 | `Note` | (if present) cell-type caveats, e.g. a gene that is lowly detected or not a clean negative |
 
 - Labels are the `Celltype` values whose `Type` is not `qc`, plus `lowQual` and `doublet`. If a cluster fits none,
   say so to the user rather than inventing a label.
-- `Type = qc` rows are evidence only; their `L2` says what they flag (e.g. quality, proliferation, mast cells).
+- `Type = qc` rows are evidence only; their `L2` says what they flag (e.g. quality).
 - Each tissue has its own marker file and vocabulary; never use one tissue's labels for another.
 
 ## Subclusters (you choose them)

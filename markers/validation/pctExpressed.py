@@ -1,7 +1,7 @@
 """% of cells expressing each marker gene per cell type, healthy donors only, for every PBMC dataset used to measure
 pct_expected (read-only on the datasets). One file per dataset: markers/validation/pctExpressed/<dataset>.pctExpressed.csv.
 Labels: annotL2 from an earlier pipeline run (names normalised to the marker file), the current pipeline (Su20), or author
-labels mapped to the marker-file types. Then run pctExpressed_range.py and build_pbmcMarkers.py.
+labels mapped to the marker-file types. Then run build_pbmcMarkers.py.
 Usage: python pctExpressed.py [dataset ...]   (no argument = all datasets; --check = only count labelled cells)"""
 import os, sys, time, numpy as np, pandas as pd, h5py
 B = "/home/ouyangjfc/home/yylim/datasets_old/pbmc/"; M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "validation/"
@@ -74,8 +74,8 @@ HEALTHY = {  # dataset: (obs column, values that mean healthy); vaccine studies:
  "Gur22": ("disease", {"Control"}), "Gong25": ("timepoint", {"Day0"}), "Zhang23": ("timepoint", {"Day0"}),
  "AIDA25": ("disease", {"Healthy"}), "CIMA26": ("disease", {"Healthy"}), "OneK1K": ("disease", {"Healthy"}),
  "Su20": ("disease", {"Healthy"}), "Terekhova23": (None, None)}   # Terekhova23: all donors healthy
-lit = pd.read_csv(M + "pbmcMarkers_literature.csv"); cur = pd.read_csv(M + "pbmcMarkers.csv"); cur = cur[cur.Type != "qc"]
-GENES = sorted(set(lit.Gene) | set(cur.Gene))
+cur = pd.read_csv(M + "pbmcMarkers.csv"); cur = cur[cur.Type != "qc"]
+GENES = sorted(set(cur.Gene))
 def col(o, c):
     g = o[c]
     if isinstance(g, h5py.Group): return pd.Categorical.from_codes(g["codes"][:], g["categories"].asstr()[:]).astype(str)

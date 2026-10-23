@@ -1,65 +1,91 @@
-"""Build markers/pbmcMarkers.csv (the default PBMC panel) from the literature list + measured detection in 14 healthy PBMC datasets.
-pct_expected = median % of cells expressing the gene in that cell type across datasets; pct_range = min-max."""
-import glob, os, pandas as pd
-M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "validation/"
-fr = []
-for f in glob.glob(V + "pctExpressed/*.pctExpressed.csv"):
-    d = pd.read_csv(f); d["ds"] = os.path.basename(f).split(".")[0]; fr.append(d)
-A = pd.concat(fr); G = A.groupby(["Celltype", "Gene"]).pct_expr
-MED, MIN, MAX, NDS = G.median(), G.min(), G.max(), G.size()
-ALIAS = {"LymBC4_intB": "LymBC_intB", "LymNK5_prolifNK": "LymNK_prolif", "LymTn3_prolifT": "LymT_prolif"}   # names in the data files
-LIN = {"LymBC": "CD19 MS4A1 CD79A CD79B", "LymNK": "KLRF1 KLRD1", "LymT4": "CD3D CD3E CD4", "LymT8": "CD3D CD3E CD8A CD8B", "LymTn": "CD3D CD3E"}
-# Celltype: (L1, positive markers, negatives, lineage genes override (None = L1 default, "" = none), note)
-T = {
- "LymBC1_naiveB": ("LymBC", "TCL1A IL4R FCER2 IGHD YBX3", "CD27 TNFRSF13B AIM2 CD3D CD14", None, ""),
- "LymBC2_memB": ("LymBC", "CD27 TNFRSF13B AIM2 COCH TEX9", "TCL1A IGHD CD3D CD14", None, "memory genes are lowly detected (~15-45%); call by enrichment over naive B"),
- "LymBC3_plasmaB": ("LymBC", "MZB1 JCHAIN TNFRSF17 DERL3 TXNDC5 PRDM1 XBP1", "CD3D CD14", "CD79A", "MS4A1 is often kept by plasmablasts: not a negative"),
- "LymBC4_intB": ("LymBC", "TNFRSF13B AIM2 RALGPS2 BANK1 LINC01857 IGHM IGHD", "CD3D CD14", None, "new: between naive and memory B (keeps IGHM/IGHD, gains TNFRSF13B/AIM2, lower TCL1A); not measured yet"),
- "LymNK1_CD56NK": ("LymNK", "NCAM1 XCL1 XCL2 KLRC1 GZMK SELL", "FCGR3A FGFBP2 CD3D", None, "CD3E transcript is common in CD56bright NK: use CD3D as the T negative"),
- "LymNK2_CD16NK": ("LymNK", "FCGR3A FGFBP2 SPON2 PRF1 GZMB", "XCL1 SPINK2 CD3D", None, ""),
- "LymNK3_AdapNK": ("LymNK", "KLRC2 GZMH", "FCER1G KLRC1 ZBTB16", None, "CMV+ donors only; adaptive NK lose FCER1G and ZBTB16"),
- "LymNK4_ILC": ("LymNK", "KIT IL7R TNFRSF4 TNFRSF18 IL2RA IL1R1 KLRB1", "CD3D FCGR3A", "", "blood ILCs are KLRF1-low: no NK lineage genes"),
- "LymNK5_prolifNK": ("LymNK", "MKI67 TYMS PCLAF STMN1 TOP2A", "CD3D", None, "new: proliferating NK"),
- "LymT41_CD4Tnaive": ("LymT4", "CCR7 SELL TCF7 LEF1 FHIT", "CD8A CD8B GZMK GZMB CCL5 KLRB1", None, "CD4 is detected in only ~20-30% of CD4 T cells"),
- "LymT42_CD4Tem": ("LymT4", "IL7R LTB AQP3 CD40LG KLRB1 GZMK", "CD8A CD8B GZMB FOXP3", None, "covers TCM + TEM; separated from naive by lower CCR7/SELL plus memory genes, a continuum"),
- "LymT43_CD4Treg": ("LymT4", "FOXP3 IL2RA CTLA4 RTKN2 TIGIT IKZF2 FCRL3", "CD8A CD8B GZMB GZMK CCL5", None, "each gene ~15-35%: call on several enriched together; naive Tregs may sit inside CD4 naive"),
- "LymT44_CD4Tcyto": ("LymT4", "GZMH FGFBP2 GNLY NKG7 CST7 GZMA CCL5", "CD8A CD8B CCR7", None, ""),
- "LymT81_CD8Tnaive": ("LymT8", "CCR7 LEF1 SELL TCF7 LINC02446 LRRN3 S100B", "CD4 GZMK GZMB CCL5 GZMH", None, ""),
- "LymT82_CD8Tgzmk": ("LymT8", "GZMK CCL5 DUSP2 LYAR ANXA1", "CD4 FGFBP2 CX3CR1", None, "continuum between naive and GZMB+: genes are only modestly enriched"),
- "LymT83_CD8Tgzmb": ("LymT8", "GZMB GZMH FGFBP2 PRF1 CX3CR1 ZNF683 GNLY", "CD4 CCR7", None, ""),
- "LymT84_CD8Tmait": ("LymT8", "SLC4A10 TRAV1-2 KLRB1 ZBTB16 NCR3 CEBPD RORC", "CD4 CCR7", "CD3D CD3E", "CD8A/CD8B optional: part of MAIT cells are CD8-negative"),
- "LymTn1_dnT": ("LymTn", "FXYD2 MYB CAV1 PTPN3 NUCB2 GPR183", "CD4 CD8A TRDC", None, ""),
- "LymTn2_gdT": ("LymTn", "TRDC TRGC1 TRGC2 TRDV2 TRGV9 KLRC1", "CD4 CD8B SLC4A10", None, ""),
- "LymTn3_prolifT": ("LymTn", "MKI67 TYMS PCLAF TK1 NUSAP1 TOP2A", "KLRF1", None, "new: proliferating T; CD4 vs CD8 from CD4/CD8B"),
- "MyeDC1_pDC": ("MyeDC", "LILRA4 IL3RA CLEC4C SPIB IRF4 TCF4 IRF7", "CD14 CD1C AXL SIGLEC6", "", ""),
- "MyeDC2_cDC2": ("MyeDC", "CD1C FCER1A CLEC10A FCGR2B ENHO", "LILRA4 CLEC9A", "", "CD14 is not a negative: CD14+ DC3 sit within cDC2"),
- "MyeDC3_cDC1": ("MyeDC", "CLEC9A XCR1 CADM1 CLNK IDO1 C1orf54 BATF3", "CD1C FCER1A CD14", "", "rare (~1-5% of DCs)"),
- "MyeDC4_ASDC": ("MyeDC", "AXL SIGLEC6 PPP1R14A CD22 SCT", "CD14", "", "new: AXL+SIGLEC6+ DC; shares LILRA4/IL3RA with pDC; not measured yet"),
- "MyeMn1_CD14Mono": ("MyeMn", "CD14 LYZ S100A8 S100A9 S100A12 VCAN FCN1", "FCGR3A CDKN1C", "", ""),
- "MyeMn2_CD16Mono": ("MyeMn", "FCGR3A CDKN1C LST1 MS4A7 HES4 TCF7L2", "S100A12", "", "CD14 is a weak negative: intermediate monocytes are CD14+CD16+"),
- "MyeMn3_Macro": ("MyeMn", "C1QA C1QB C1QC", "", "", "in PBMC usually C1Q+ CD16 monocytes; measured in 1 dataset"),
- "MyeMn4_Neu": ("MyeMn", "CSF3R FCGR3B CXCR2 CMTM2 CEACAM8 LTF MPO", "CD14 HLA-DRA", "", "low-density neutrophils / precursors; measured in 1 dataset"),
- "Other1_HSPC": ("Other", "CD34 SPINK2 PRSS57 CYTL1 SMIM24 EGFL7", "", "", ""),
- "Other2_Platelet": ("Other", "PPBP PF4 GNG11 TUBB1 GP9 NRGN", "", "", ""),
- "Other3_RBC": ("Other", "HBB HBA1 ALAS2 AHSP HBM CA1", "", "", ""),
+"""Build markers/pbmcMarkers.csv (the PBMC panel): the cell types and genes below, with evidence from the % of cells
+expressing each gene per cell type in the healthy donors of the labelled PBMC datasets (validation/pctExpressed/).
+pct_expected = median % in its own cell type; pct_range = min-max across datasets; pct_rival = median % in the closest
+competing type (rival_type); check = good / enriched only / low detection (positives), good / weak (negatives)."""
+import glob, os, numpy as np, pandas as pd
+M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
+T, B, NK = "CD3D CD3E", "CD19 CD79A MS4A1", "KLRF1 KLRD1"
+PROLIF = "MKI67 TOP2A STMN1 TYMS"
+V = {
+ "LymBC1_naiveB":    ("LymBC", "naiveB", B, "TCL1A IL4R IGHD FCER2", "CD27 TNFRSF13B", ""),
+ "LymBC2_memB":      ("LymBC", "memB", B, "CD27 TNFRSF13B AIM2", "TCL1A", "memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1"),
+ "LymBC3_plasmaB":   ("LymBC", "plasmaB", "MZB1", "TNFRSF17 TNFRSF13B XBP1 DERL3 CD38", "TCL1A", "MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low"),
+ "LymBC4_intB":      ("LymBC", "intB", B, "TNFRSF13B AIM2 RALGPS2 BANK1 LINC01857 IGHM IGHD", "CD3D CD14", "between naive and memory B (keeps IGHM/IGHD, gains TNFRSF13B/AIM2, lower TCL1A); not labelled in the validation datasets"),
+ "LymNK1_CD56NK":    ("LymNK", "CD56NK", NK, "NCAM1 XCL1 XCL2 GZMK KLRC1", "", "FCGR3A is low but present (~20%): not a negative"),
+ "LymNK2_CD16NK":    ("LymNK", "CD16NK", NK, "FCGR3A SPON2 FGFBP2", "GZMK", ""),
+ "LymNK3_AdapNK":    ("LymNK", "AdapNK", NK, "KLRC2", "", "CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G"),
+ "LymNK4_ILC":       ("LymNK", "ILC", "", "KIT IL7R TNFRSF4", "FCGR3A", "rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%"),
+ "LymNK5_prolifNK":  ("LymNK", "prolifNK", NK, PROLIF, "CD3D", "proliferating NK"),
+ "LymT41_CD4Tnaive": ("LymT4", "CD4Tnaive", T + " CD4", "CCR7 SELL LEF1", "CD8A CD8B GZMK CCL5", "CD4 transcript is detected in only ~25-30% of CD4 T cells"),
+ "LymT42_CD4Tem":    ("LymT4", "CD4Tem", T + " CD4", "IL7R KLRB1 AQP3", "CD8A CD8B", "no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4"),
+ "LymT43_CD4Treg":   ("LymT4", "CD4Treg", T + " CD4", "FOXP3 IL2RA RTKN2 IKZF2 TIGIT", "CD8A CD8B", "each gene ~25-45%: call on several enriched together"),
+ "LymT44_CD4Tcyto":  ("LymT4", "CD4Tcyto", T + " CD4", "GZMB GZMH NKG7 GNLY FGFBP2", "CD8A CD8B", ""),
+ "LymT81_CD8Tnaive": ("LymT8", "CD8Tnaive", T + " CD8A CD8B", "CCR7 SELL LEF1 LINC02446", "CD4 GZMK", ""),
+ "LymT82_CD8Tgzmk":  ("LymT8", "CD8Tgzmk", T + " CD8A CD8B", "GZMK", "CD4 SLC4A10", "GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low"),
+ "LymT83_CD8Tgzmb":  ("LymT8", "CD8Tgzmb", T + " CD8A CD8B", "GZMB GZMH FGFBP2 GNLY", "CD4 CCR7", ""),
+ "LymT84_CD8Tmait":  ("LymT8", "CD8Tmait", T + " CD8A", "SLC4A10 TRAV1-2 KLRB1 NCR3", "CD4 CCR7", "CD8B is low in MAIT (~20%): not a lineage gene"),
+ "LymTn1_dnT":       ("LymTn", "dnT", T, "FXYD2 NUCB2", "CD4 TRDC", "rare, label quality varies (7 datasets); FXYD2 ~20%"),
+ "LymTn2_gdT":       ("LymTn", "gdT", T, "TRDC TRDV2 TRGV9", "CD4 SLC4A10", "TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset"),
+ "LymTn3_prolifT":   ("LymTn", "prolifT", T, PROLIF, "KLRF1", "proliferating T; CD4 vs CD8 from CD4/CD8B"),
+ "MyeDC1_pDC":       ("MyeDC", "pDC", "", "LILRA4 IL3RA IRF7 CLEC4C SCT", "CD1C CD14", "JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)"),
+ "MyeDC2_cDC2":      ("MyeDC", "cDC2", "", "CD1C CLEC10A FCER1A", "LILRA4 CLEC9A", "CD14 is not a negative: CD14+ DC3 sit within cDC2"),
+ "MyeDC3_cDC1":      ("MyeDC", "cDC1", "", "CLEC9A XCR1 CADM1 IDO1 CLNK", "CD1C CD14", "rare (~1-5% of DCs); 4 datasets"),
+ "MyeDC4_ASDC":      ("MyeDC", "ASDC", "", "AXL SIGLEC6 PPP1R14A CD22 SCT", "CD14", "AXL+SIGLEC6+ DC; shares LILRA4/IL3RA/SCT with pDC but lacks MZB1/JCHAIN; not labelled in the validation datasets"),
+ "MyeMn1_CD14Mono":  ("MyeMn", "CD14Mono", "CD68", "CD14 S100A8 VCAN S100A12", "CDKN1C", ""),
+ "MyeMn2_CD16Mono":  ("MyeMn", "CD16Mono", "CD68", "FCGR3A LST1 CDKN1C MS4A7 HES4", "S100A12", "CD14 is a weak negative: intermediate monocytes are CD14+CD16+"),
+ "MyeMn3_Macro":     ("MyeMn", "Macro", "CD68", "C1QA C1QB", "", "rare in PBMC (C1Q+ monocytes); measured in 1 dataset"),
+ "MyeMn4_Neu":       ("MyeMn", "Neu", "", "CSF3R FCGR3B", "", "not a PBMC type (density-gradient contamination / low-density granulocytes); measured in 1 dataset"),
+ "Other1_HSPC":      ("Other", "HSPC", "", "CD34 SPINK2 PRSS57 CYTL1", "CD3D CD14", ""),
+ "Other2_Platelet":  ("Other", "Platelet", "", "PPBP PF4 TUBB1 GP9", "", ""),
+ "Other3_RBC":       ("Other", "RBC", "", "HBB HBA1 ALAS2", "", ""),
 }
-QC = [("mast", "CPA3"), ("mast", "TPSAB1"), ("proliferation", "MKI67"), ("proliferation", "TOP2A"), ("quality", "MALAT1"), ("quality", "NEAT1"), ("quality", "MT-CO2")]
-rows = []
-def stat(ct, g):
-    k = (ALIAS.get(ct, ct), g)
-    if k not in MED.index: return "", "", 0
-    a, b = MIN[k], MAX[k]
-    return round(MED[k]), (f"{a:.0f}" if round(a) == round(b) else f"{a:.0f}-{b:.0f}"), int(NDS[k])
-for ct, (l1, pos, neg, lin, note) in T.items():
-    lin = LIN.get(l1, "") if lin is None else lin
-    for typ, d, genes in [("lineage", "pos", lin), ("marker", "pos", pos), ("negative", "neg", neg)]:
-        for i, g in enumerate(genes.split()):
-            e, r, n = stat(ct, g)
-            rows.append(dict(Celltype=ct, L1=l1, L2=ct.split("_", 1)[1], Type=typ, Dir=d, Gene=g, pct_expected=e, pct_range=r,
-                             n_datasets=n, Note=note if (typ == "marker" and i == 0) else ""))
-for l2, g in QC:
-    rows.append(dict(Celltype="QC_genes", L1="Other", L2=l2, Type="qc", Dir="pos", Gene=g, pct_expected="", pct_range="", n_datasets=0, Note=""))
-v2 = pd.DataFrame(rows)
-assert not v2.duplicated(["Celltype", "Gene", "Dir"]).any(), v2[v2.duplicated(["Celltype", "Gene", "Dir"], keep=False)]
-v2.to_csv(M + "pbmcMarkers.csv", index=False)
-print(f"pbmcMarkers.csv: {v2.Celltype.nunique()-1} cell types, {len(v2)} rows")
+QC = ("Other", "quality", "MALAT1 NEAT1 MT-CO2", "quality genes: high in a cluster with low nGene / high pctMT points to lowQual")
+DATA_NAMES = {"LymNK_prolif": "LymNK5_prolifNK", "LymT_prolif": "LymTn3_prolifT"}
+
+d = pd.concat([pd.read_csv(f).assign(ds=os.path.basename(f).split(".")[0]) for f in glob.glob(M + "validation/pctExpressed/*.pctExpressed.csv")])
+d["Celltype"] = d["Celltype"].replace(DATA_NAMES)
+P = d.pivot_table(index=["ds", "Gene"], columns="Celltype", values="pct_expr", aggfunc="max")
+L1 = {c: V[c][0] if c in V else c.split("_")[0] for c in P.columns}
+FAM = {"LymT4": "T", "LymT8": "T", "LymTn": "T", "LymNK": "NK", "LymBC": "B", "MyeDC": "My", "MyeMn": "My"}
+fam = {c: FAM.get(L1[c], c) for c in P.columns}
+PROLIF_TYPES = set(DATA_NAMES.values())
+
+def score(ct, gene, typ, dirn):
+    if ct not in P.columns or gene not in P.index.get_level_values(1):
+        return None
+    g = P.xs(gene, level="Gene")
+    if dirn == "neg":
+        comp = [c for c in P.columns if c != ct]
+    elif typ == "lineage":
+        comp = [c for c in P.columns if fam[c] != fam[ct] and c not in PROLIF_TYPES]
+    else:
+        comp = [c for c in P.columns if c != ct and L1[c] == L1[ct]] or [c for c in P.columns if c != ct and fam[c] == fam[ct]]
+    rows = g[g[ct].notna()]
+    if not len(rows) or not comp:
+        return None
+    return rows[ct], rows[comp].max(axis=1).median(), rows[comp].median().idxmax()
+
+out = []
+for ct, (l1, l2, lin, mk, neg, note) in V.items():
+    for typ, dirn, genes in [("lineage", "pos", lin), ("marker", "pos", mk), ("negative", "neg", neg)]:
+        for gene in genes.split():
+            s = score(ct, gene, typ, dirn)
+            row = dict(Celltype=ct, L1=l1, L2=l2, Type=typ, Dir=dirn, Gene=gene, pct_expected="", pct_range="", n_datasets=0,
+                       pct_rival="", rival_type="", check="not measured", Note=note)
+            if s is not None:
+                t, r, rt = s
+                med = t.median()
+                if dirn == "neg":
+                    chk = "good" if med < 10 and r >= 40 else "weak"
+                else:
+                    chk = "good" if med >= 25 and med - r >= (30 if typ == "lineage" else 15) else ("low detection" if med < 25 else "enriched only")
+                row.update(pct_expected=round(med, 1), pct_range=f"{t.min():.0f}-{t.max():.0f}%", n_datasets=len(t),
+                           pct_rival=round(r, 1), rival_type=rt, check=chk)
+            out.append(row)
+for gene in QC[2].split():
+    out.append(dict(Celltype="QC_genes", L1=QC[0], L2=QC[1], Type="qc", Dir="pos", Gene=gene, pct_expected="", pct_range="",
+                    n_datasets=0, pct_rival="", rival_type="", check="", Note=QC[3]))
+mk = pd.DataFrame(out)
+mk.to_csv(M + "pbmcMarkers.csv", index=False)
+print(f"pbmcMarkers.csv: {mk[mk.Type != 'qc'].Celltype.nunique()} cell types, {len(mk)} rows, {mk.Gene.nunique()} genes")
+print(mk[mk.Type != "qc"].groupby(["Dir", "check"]).size().to_string())
