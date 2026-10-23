@@ -423,21 +423,21 @@ def _natural_key(label):
     return tuple(int(p) if p.isdigit() else p for p in str(label).split("."))
 
 
-def _panel(adata, markers=None, groupOrder=None):
+def _panel(adata, markers=None, groupOrder=None, unique=True):
     markers = load_markers() if markers is None else markers
     if not isinstance(markers, dict):
         markers = {"panel": list(markers)}
     order = [g for g in (groupOrder or []) if g in markers] + [g for g in markers if g not in (groupOrder or [])]
     panel, seen, dropped = {}, set(), []
     for grp in order:
-        genes = [g for g in markers[grp] if g not in seen]
+        genes = [g for g in dict.fromkeys(markers[grp]) if not (unique and g in seen)]
         seen.update(genes)
         dropped += [g for g in genes if g not in adata.var_names]
         genes = [g for g in genes if g in adata.var_names]
         if genes:
             panel[grp] = genes
     if dropped:
-        log.info(f"[markers] {len(dropped)} panel genes not in data: {dropped}")
+        log.info(f"[markers] {len(set(dropped))} panel genes not in data: {sorted(set(dropped))}")
     return panel
 
 
@@ -880,9 +880,17 @@ def plot_author_annotation(adata, path, col=AUTHOR, bases=(UMAP_AUTHOR, UMAP_H, 
                labelled=(col,), ncol=1)
 
 
-def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None, target_sum=TARGET_SUM, diagonal=True):
-    panel = _panel(adata, markers, groupOrder)
-    genes = [g for v in panel.values() for g in v]
+CD_NAMES = {"FCGR3A": "CD16", "NCAM1": "CD56", "IL2RA": "CD25", "IL3RA": "CD123", "IL7R": "CD127", "SELL": "CD62L",
+            "KLRD1": "CD94", "KLRB1": "CD161", "KLRC1": "NKG2A", "KLRC2": "NKG2C", "KIT": "CD117", "TNFRSF4": "OX40",
+            "TNFRSF13B": "TACI", "TNFRSF17": "BCMA", "CLEC4C": "CD303", "LILRA4": "ILT7", "CD1C": "BDCA1", "CLEC9A": "CD370",
+            "FCER1A": "FcERIa", "TRAV1-2": "Va7.2", "FCGR3B": "CD16b", "CSF3R": "CD114", "GP9": "CD42a", "PF4": "CXCL4",
+            "PPBP": "CXCL7", "MS4A1": "CD20", "FCER2": "CD23"}
+
+
+def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None, target_sum=TARGET_SUM, diagonal=True,
+                 unique=True, cd_names=None):
+    panel = _panel(adata, markers, groupOrder, unique=unique)
+    genes = list(dict.fromkeys(g for v in panel.values() for g in v))
     sub = adata if cells is None else adata[np.asarray(cells)]
     labels = sub.obs[groupby].astype(str)
     if diagonal:
@@ -895,9 +903,10 @@ def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None
     else:
         cats = sub.obs[groupby].cat.categories if isinstance(sub.obs[groupby].dtype, pd.CategoricalDtype) else sorted(labels.unique())
         order = [str(c) for c in cats if str(c) in set(labels)]
-    plot = sc.AnnData(X=_lognorm(sub, genes=genes, target_sum=target_sum), var=pd.DataFrame(index=genes),
+    name = {g: f"{g} ({cd_names[g]})" if cd_names and g in cd_names else g for g in genes}
+    plot = sc.AnnData(X=_lognorm(sub, genes=genes, target_sum=target_sum), var=pd.DataFrame(index=[name[g] for g in genes]),
                       obs=pd.DataFrame({groupby: pd.Categorical(labels.values, categories=order)}, index=sub.obs_names))
-    sc.pl.dotplot(plot, panel, groupby=groupby, standard_scale="var", show=False,
+    sc.pl.dotplot(plot, {grp: [name[g] for g in v] for grp, v in panel.items()}, groupby=groupby, standard_scale="var", show=False,
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
     log.info(f"[plot_dotplot] {len(order)} groups{' (diagonal)' if diagonal else ''} by {' > '.join(panel)} -> Saved {path}")
