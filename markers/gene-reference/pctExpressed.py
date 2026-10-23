@@ -1,7 +1,7 @@
 """% of cells expressing each marker gene per cell type, healthy donors only, for every PBMC dataset used to measure
 pct_expected (read-only on the datasets). One file per dataset: markers/gene-reference/pctExpressed/<dataset>.pctExpressed.csv.
 Labels: annotL2 from an earlier pipeline run (names normalised to the marker file), the current pipeline (Su20), or author
-labels mapped to the marker-file types. Then run build_pbmcMarkers.py.
+labels mapped to the marker-file types.
 Usage: python pctExpressed.py [dataset ...]   (no argument = all datasets; --check = only count labelled cells)"""
 import os, sys, time, numpy as np, pandas as pd, h5py
 B = "/home/ouyangjfc/home/yylim/datasets_old/pbmc/"; M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; V = M + "gene-reference/"

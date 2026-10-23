@@ -18,8 +18,7 @@ cluster is missing or has no `celltype`.
 
 `MARKERS` in the dataset's annot.py (a file in the `markers/` folder next to `cellPipe.py`, found with `cp.marker_path(MARKERS)`; default
 `pbmcMarkers.csv`). Re-read it every time; never rely on memory or on genes written in these instructions.
-For PBMC, `pbmcMarkers.csv` is generated: to add or change markers, edit the cell-type table in
-`markers/gene-reference/build_pbmcMarkers.py` and rerun it (it recomputes the evidence columns), never the CSV by hand.
+To add or change markers, edit that file only.
 
 | Column | Meaning |
 |---|---|
