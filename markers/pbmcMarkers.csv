@@ -116,7 +116,6 @@ LymTn2_gdT,LymTn,gdT,marker,pos,TRDC,59.3,36-96%,11,9.1,LymTn3_prolifT,good,TRDC
 LymTn2_gdT,LymTn,gdT,negative,neg,CD4,1.4,0-7%,11,72.5,MyeDC1_pDC,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,,
 LymTn2_gdT,LymTn,gdT,negative,neg,SLC4A10,3.5,0-23%,11,49.0,LymT84_CD8Tmait,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,,
 LymTn3_prolifT,LymTn,prolifT,lineage,pos,CD3D,87.2,79-98%,8,37.4,Other3_RBC,good,proliferating T; CD4 vs CD8 from CD4/CD8B,0,
-LymTn3_prolifT,LymTn,prolifT,lineage,pos,CD3E,93.5,67-98%,8,58.0,LymNK3_AdapNK,good,proliferating T; CD4 vs CD8 from CD4/CD8B,1,10.4049/jimmunol.1401125
 LymTn3_prolifT,LymTn,prolifT,marker,pos,MKI67,48.9,23-91%,8,2.6,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,13,10.1016/j.immuni.2023.10.002;10.1093/gastro/goad034
 LymTn3_prolifT,LymTn,prolifT,marker,pos,TOP2A,32.9,18-74%,8,2.1,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,6,10.1038/s41598-021-91087-5;10.2147/ijgm.s381188
 LymTn3_prolifT,LymTn,prolifT,marker,pos,STMN1,88.0,55-100%,8,23.9,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,2,10.1038/s41392-026-02724-2;10.3390/biom15091241

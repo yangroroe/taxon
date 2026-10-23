@@ -26,7 +26,7 @@ V = {
  "LymT84_CD8Tmait":  ("LymT8", "CD8Tmait", "CD3D CD8A", "SLC4A10 TRAV1-2 KLRB1", "CD4 CCR7", "CD8B is low in MAIT (~20%): not a lineage gene"),
  "LymTn1_dnT":       ("LymTn", "dnT", "CD3D", "FXYD2 NUCB2", "CD4 TRDC", "rare, label quality varies (7 datasets); FXYD2 ~20%"),
  "LymTn2_gdT":       ("LymTn", "gdT", "CD3D", "TRDV2 TRGV9 TRDC", "CD4 SLC4A10", "TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset"),
- "LymTn3_prolifT":   ("LymTn", "prolifT", T, PROLIF, "KLRF1", "proliferating T; CD4 vs CD8 from CD4/CD8B"),
+ "LymTn3_prolifT":   ("LymTn", "prolifT", "CD3D", PROLIF, "KLRF1", "proliferating T; CD4 vs CD8 from CD4/CD8B"),
  "MyeDC1_pDC":       ("MyeDC", "pDC", "", "IL3RA IRF7 LILRA4 CLEC4C SCT", "CD1C CD14", "JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)"),
  "MyeDC2_cDC2":      ("MyeDC", "cDC2", "", "CD1C CLEC10A FCER1A", "LILRA4 CLEC9A", "CD14 is not a negative: CD14+ DC3 sit within cDC2"),
  "MyeDC3_cDC1":      ("MyeDC", "cDC1", "", "CLEC9A XCR1 CADM1 IDO1 CLNK", "CD1C CD14", "rare (~1-5% of DCs); 4 datasets"),
