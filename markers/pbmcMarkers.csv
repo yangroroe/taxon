@@ -73,7 +73,6 @@ LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,GNLY,86.7,71-98%,9,13.5,LymT42_CD4Tem,
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,marker,pos,FGFBP2,76.4,68-89%,9,2.1,LymT42_CD4Tem,good,,1,10.1111/cns.14682
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,negative,neg,CD8A,8.2,1-22%,9,75.2,LymT81_CD8Tnaive,good,,,
 LymT44_CD4Tcyto,LymT4,CD4Tcyto,negative,neg,CD8B,2.2,1-10%,9,88.0,LymT81_CD8Tnaive,good,,,
-LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD3D,86.2,79-96%,12,29.0,Other3_RBC,good,,2,10.3389/fimmu.2022.878226;10.4172/neuropsychiatry.1000454
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD8A,69.6,17-92%,12,17.4,LymNK3_AdapNK,good,,26,10.4049/jimmunol.1203149;10.18632/oncotarget.9624
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,lineage,pos,CD8B,87.2,21-98%,12,6.0,Other3_RBC,good,,4,10.1038/s41467-018-08271-x;10.1186/s40001-024-01991-5
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,CCR7,60.8,41-89%,12,15.4,LymT82_CD8Tgzmk,good,,198,10.1038/nm.2446;10.1016/j.ccell.2016.06.003
@@ -82,13 +81,11 @@ LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,LEF1,67.1,37-94%,12,19.0,LymT82_CD8T
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,marker,pos,LINC02446,62.0,5-74%,10,17.5,LymT83_CD8Tgzmb,good,,0,
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,negative,neg,CD4,1.4,1-16%,12,70.7,MyeMn3_Macro,good,,,
 LymT81_CD8Tnaive,LymT8,CD8Tnaive,negative,neg,GZMK,3.0,1-10%,12,89.2,LymT84_CD8Tmait,good,,,
-LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD3D,83.5,78-94%,12,29.0,Other3_RBC,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,6,10.18632/aging.102841;10.3390/cancers15112871
 LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD8A,68.0,26-87%,12,17.4,LymNK3_AdapNK,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,20,10.3389/fimmu.2018.01578;10.18632/aging.102841
 LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,lineage,pos,CD8B,61.2,35-85%,12,6.0,Other3_RBC,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,3,10.1128/iai.00871-13;10.7554/elife.98258
 LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,marker,pos,GZMK,72.8,35-91%,12,86.7,LymT84_CD8Tmait,enriched only,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,97,10.1126/scitranslmed.abo0686;10.1038/s43018-022-00480-0
 LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,negative,neg,CD4,2.8,0-7%,12,70.7,MyeMn3_Macro,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,,
 LymT82_CD8Tgzmk,LymT8,CD8Tgzmk,negative,neg,SLC4A10,0.8,0-4%,12,45.2,LymT84_CD8Tmait,good,GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low,,
-LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD3D,86.9,60-96%,12,29.0,Other3_RBC,good,,10,10.1186/1471-2164-9-225;10.1016/j.celrep.2023.112040
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD8A,70.1,27-89%,12,17.4,LymNK3_AdapNK,good,,65,10.1186/1471-2164-9-225;10.7150/thno.37513
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,lineage,pos,CD8B,59.1,32-79%,12,6.0,Other3_RBC,good,,12,10.1038/s41467-018-08271-x;10.18632/oncotarget.8798
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,GZMB,75.0,48-92%,12,12.2,LymT82_CD8Tgzmk,good,,182,10.1038/s41590-019-0378-1;10.1172/jci96313
@@ -97,25 +94,21 @@ LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,FGFBP2,75.4,54-90%,12,15.3,LymT82_CD8T
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,marker,pos,GNLY,82.1,67-100%,12,43.3,LymT84_CD8Tmait,good,,44,10.1038/s41590-019-0378-1;10.1136/gutjnl-2021-325915
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,negative,neg,CD4,2.4,1-10%,12,70.7,MyeMn3_Macro,good,,,
 LymT83_CD8Tgzmb,LymT8,CD8Tgzmb,negative,neg,CCR7,3.6,0-10%,12,60.8,LymT81_CD8Tnaive,good,,,
-LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD3D,83.3,77-93%,11,29.7,Other3_RBC,good,CD8B is low in MAIT (~20%): not a lineage gene,3,10.3389/fimmu.2024.1399856;10.3389/fimmu.2022.878226
 LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8A,52.1,21-77%,11,17.1,LymNK3_AdapNK,good,CD8B is low in MAIT (~20%): not a lineage gene,7,10.3389/fimmu.2023.1123366;10.1681/asn.0000000000000116
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,SLC4A10,49.0,14-64%,11,0.8,LymT82_CD8Tgzmk,good,CD8B is low in MAIT (~20%): not a lineage gene,3,10.3892/mco.2025.2871;10.1161/atvbaha.125.322718
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,TRAV1-2,35.6,0-82%,10,3.9,LymT82_CD8Tgzmk,good,CD8B is low in MAIT (~20%): not a lineage gene,26,10.1084/jem.20130958;10.1111/imcb.12021
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,KLRB1,98.1,76-100%,11,27.2,LymT83_CD8Tgzmb,good,CD8B is low in MAIT (~20%): not a lineage gene,22,10.1016/j.cell.2021.01.022;10.1080/2162402x.2017.1423184
 LymT84_CD8Tmait,LymT8,CD8Tmait,negative,neg,CD4,1.6,1-16%,11,69.2,MyeMn3_Macro,good,CD8B is low in MAIT (~20%): not a lineage gene,,
 LymT84_CD8Tmait,LymT8,CD8Tmait,negative,neg,CCR7,4.5,2-12%,11,61.4,LymT81_CD8Tnaive,good,CD8B is low in MAIT (~20%): not a lineage gene,,
-LymTn1_dnT,LymTn,dnT,lineage,pos,CD3D,89.7,66-97%,7,45.2,Other3_RBC,good,"rare, label quality varies (7 datasets); FXYD2 ~20%",1,10.1172/jci22588
 LymTn1_dnT,LymTn,dnT,marker,pos,FXYD2,22.3,5-63%,7,1.9,LymTn2_gdT,low detection,"rare, label quality varies (7 datasets); FXYD2 ~20%",0,
 LymTn1_dnT,LymTn,dnT,marker,pos,NUCB2,68.2,36-94%,7,56.2,LymTn3_prolifT,enriched only,"rare, label quality varies (7 datasets); FXYD2 ~20%",0,
 LymTn1_dnT,LymTn,dnT,negative,neg,CD4,6.3,1-21%,7,77.1,MyeDC1_pDC,good,"rare, label quality varies (7 datasets); FXYD2 ~20%",,
 LymTn1_dnT,LymTn,dnT,negative,neg,TRDC,2.4,1-10%,7,80.0,LymTn2_gdT,good,"rare, label quality varies (7 datasets); FXYD2 ~20%",,
-LymTn2_gdT,LymTn,gdT,lineage,pos,CD3D,82.3,42-95%,11,29.7,Other3_RBC,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,16,10.1038/ni.3424;10.1016/j.cell.2023.02.027
 LymTn2_gdT,LymTn,gdT,marker,pos,TRDV2,32.3,1-97%,11,1.6,LymTn3_prolifT,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,8,10.1158/1078-0432.ccr-13-3451;10.1084/jem.20190580
 LymTn2_gdT,LymTn,gdT,marker,pos,TRGV9,30.3,3-96%,11,4.4,LymTn3_prolifT,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,6,10.1158/1078-0432.ccr-13-3451;10.1038/s41375-021-01122-7
 LymTn2_gdT,LymTn,gdT,marker,pos,TRDC,59.3,36-96%,11,9.1,LymTn3_prolifT,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,5,10.3389/fimmu.2016.00675;10.1038/s41598-021-94017-7
 LymTn2_gdT,LymTn,gdT,negative,neg,CD4,1.4,0-7%,11,72.5,MyeDC1_pDC,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,,
 LymTn2_gdT,LymTn,gdT,negative,neg,SLC4A10,3.5,0-23%,11,49.0,LymT84_CD8Tmait,good,TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset,,
-LymTn3_prolifT,LymTn,prolifT,lineage,pos,CD3D,87.2,79-98%,8,37.4,Other3_RBC,good,proliferating T; CD4 vs CD8 from CD4/CD8B,0,
 LymTn3_prolifT,LymTn,prolifT,marker,pos,MKI67,48.9,23-91%,8,2.6,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,13,10.1016/j.immuni.2023.10.002;10.1093/gastro/goad034
 LymTn3_prolifT,LymTn,prolifT,marker,pos,TOP2A,32.9,18-74%,8,2.1,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,6,10.1038/s41598-021-91087-5;10.2147/ijgm.s381188
 LymTn3_prolifT,LymTn,prolifT,marker,pos,STMN1,88.0,55-100%,8,23.9,LymTn1_dnT,good,proliferating T; CD4 vs CD8 from CD4/CD8B,2,10.1038/s41392-026-02724-2;10.3390/biom15091241
