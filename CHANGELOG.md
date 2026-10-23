@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
-- `pbmcMarkers.csv` and the Su20 dotplot list: ZBTB16, CEBPD removed from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `HASH`
+- `pbmcMarkers.csv` and the Su20 dotplot list: ZBTB16, CEBPD removed from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `d727373`
 - `pbmcMarkers.csv`: TRDC, TRGC1 removed from gdT. Su20 final dotplot: `DOTPLOT_GENES` is a dict of L1 sections (same
   order), drawn with a bracket and L1 label per section; TRDC, TRGC1 removed there too. `8af2f9c`
 - `pbmcMarkers.csv`: AIM2, IGHD removed from LymBC4_intB. Su20 final dotplot: one flat gene list in the original order
