@@ -7,7 +7,7 @@ required edits here when a pipeline change needs them.
 ## 2026-10-23
 - `pbmcMarkers.csv` back to the original list (as in `5404a92`: 6 columns, no evidence columns) plus: MAIT KLRB1, ZBTB16, CEBPD;
   gdT TRDC, TRGC1; new MyeDC4_ASDC (AXL, SIGLEC6, PPP1R14A, CD22). 28 types, 124 rows, 67 genes. Edit the CSV directly again:
-  `gene-reference/build_pbmcMarkers.py`, `literature_hits.py` and `literature_hits.csv` removed. `HASH`
+  `gene-reference/build_pbmcMarkers.py`, `literature_hits.py` and `literature_hits.csv` removed. `bf6c81e`
 - `pbmcMarkers.csv`: proliferation markers reduced to MKI67 (STMN1, TYMS, TOP2A removed). `3b6997f`
 - `pbmcMarkers.csv`: CD3D and CD3E only in the CD4 T types; CD8 T keep CD8A/CD8B as lineage, dnT / gdT / prolifT have none. `fb56646`
 - `pbmcMarkers.csv`: CD3E removed from the CD8 T and other-T types (kept for CD4 T); CD3D stays the T lineage gene. `bea5c63`
