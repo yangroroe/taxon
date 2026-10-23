@@ -6,7 +6,7 @@ lit_n_papers / lit_top_dois: Europe PMC papers naming the gene with the cell typ
 import glob, os, numpy as np, pandas as pd
 M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 T, B, NK = "CD3D CD3E", "CD19 CD79A", "KLRD1 KLRF1"
-PROLIF = "MKI67 TOP2A STMN1 TYMS"
+PROLIF = "MKI67"
 V = {
  "LymBC1_naiveB":    ("LymBC", "naiveB", B, "IL4R TCL1A", "", ""),
  "LymBC2_memB":      ("LymBC", "memB", B, "CD27 TNFRSF13B", "", "memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by MZB1/TNFRSF17"),
