@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
-- `pbmcMarkers.csv`: proliferation markers reduced to MKI67 (STMN1, TYMS, TOP2A removed). `HASH`
+- `pbmcMarkers.csv`: proliferation markers reduced to MKI67 (STMN1, TYMS, TOP2A removed). `3b6997f`
 - `pbmcMarkers.csv`: CD3D and CD3E only in the CD4 T types; CD8 T keep CD8A/CD8B as lineage, dnT / gdT / prolifT have none. `fb56646`
 - `pbmcMarkers.csv`: CD3E removed from the CD8 T and other-T types (kept for CD4 T); CD3D stays the T lineage gene. `bea5c63`
 - `pbmcMarkers.csv`: original genes back in the original order within each cell type (new genes after them). `52622ac`
