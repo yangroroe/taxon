@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
-- `pbmcMarkers.csv`: LymBC4_intB added (CD19, CD79A; TNFRSF13B, AIM2, IGHD). 29 types. `HASH`
+- `pbmcMarkers.csv`: LymBC4_intB added (CD19, CD79A; TNFRSF13B, AIM2, IGHD). 29 types. `16efdcb`
 - `markers/gene-reference/` removed (by the user): `umapReference.py` now holds its own dataset list and label maps. Skill:
   `pct_expected` / `pct_range` rules removed (genes judged by enrichment across clusters); literature check now also
   covers marker genes that behave unexpectedly, and every recommendation to the user cites 1-2 DOIs (never relabel or
