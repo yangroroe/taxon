@@ -7,7 +7,7 @@ required edits here when a pipeline change needs them.
 ## 2026-10-23
 - New `marker_sections(path)`: positive marker-file genes by L1 section in file order (lineage genes once; a gene repeats
   only across lineage families, e.g. FCGR3A under NK and monocytes). Su20 final dotplot reads its genes from it instead of a
-  hard-coded `DOTPLOT_GENES`; `pbmcMarkers.csv` gets `qc` rows (MKI67, MALAT1, NEAT1, MT-CO2; evidence only, never labels). `HASH`
+  hard-coded `DOTPLOT_GENES`; `pbmcMarkers.csv` gets `qc` rows (MKI67, MALAT1, NEAT1, MT-CO2; evidence only, never labels). `c5107c6`
 - `pbmcMarkers.csv` and the Su20 dotplot list: NUCB2 removed from dnT again. `a86ad92`
 - `pbmcMarkers.csv` and the Su20 dotplot list: NUCB2 added to dnT, C1QB to macrophages, CD68 dropped from the DC types
   (kept for monocytes / macrophages / neutrophils). `30fbfce`
