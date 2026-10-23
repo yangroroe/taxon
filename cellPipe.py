@@ -906,7 +906,10 @@ def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None
     name = {g: f"{g} ({cd_names[g]})" if cd_names and g in cd_names else g for g in genes}
     plot = sc.AnnData(X=_lognorm(sub, genes=genes, target_sum=target_sum), var=pd.DataFrame(index=[name[g] for g in genes]),
                       obs=pd.DataFrame({groupby: pd.Categorical(labels.values, categories=order)}, index=sub.obs_names))
-    sc.pl.dotplot(plot, {grp: [name[g] for g in v] for grp, v in panel.items()}, groupby=groupby, standard_scale="var", show=False,
+    var_names = {grp: [name[g] for g in v] for grp, v in panel.items()}
+    if not isinstance(markers, dict):
+        var_names = [g for v in var_names.values() for g in v]
+    sc.pl.dotplot(plot, var_names, groupby=groupby, standard_scale="var", show=False,
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
     log.info(f"[plot_dotplot] {len(order)} groups{' (diagonal)' if diagonal else ''} by {' > '.join(panel)} -> Saved {path}")
