@@ -5,6 +5,9 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
+- `pbmcMarkers.csv`: AIM2, IGHD removed from LymBC4_intB. Su20 final dotplot: one flat gene list in the original order
+  (`DOTPLOT_GENES` in annot.py User Input, as in the old Terekhova23 / AIDA25 figures) plus MAIT (KLRB1, ZBTB16, CEBPD), gdT
+  (TRDC, TRGC1) and ASDC (AXL, SIGLEC6, PPP1R14A, CD22) genes; rows grouped by lineage. `HASH`
 - `pbmcMarkers.csv`: LymBC4_intB added (CD19, CD79A; TNFRSF13B, AIM2, IGHD). 29 types. `16efdcb`
 - `markers/gene-reference/` removed (by the user): `umapReference.py` now holds its own dataset list and label maps. Skill:
   `pct_expected` / `pct_range` rules removed (genes judged by enrichment across clusters); literature check now also
