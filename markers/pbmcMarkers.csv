@@ -120,3 +120,7 @@ Other1_HSPC,Other,HSPC,marker,pos,SPINK2
 Other2_Platelet,Other,Platelet,marker,pos,PF4
 Other2_Platelet,Other,Platelet,marker,pos,PPBP
 Other3_RBC,Other,RBC,marker,pos,HBB
+QC_genes,Other,proliferation,qc,pos,MKI67
+QC_genes,Other,quality,qc,pos,MALAT1
+QC_genes,Other,quality,qc,pos,NEAT1
+QC_genes,Other,quality,qc,pos,MT-CO2

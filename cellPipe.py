@@ -419,6 +419,23 @@ def load_markers(path=None):
     return {l1: list(dict.fromkeys(g["Gene"])) for l1, g in m.groupby("L1", sort=False)}
 
 
+def marker_sections(path=None, family_chars=4):
+    m = pd.read_csv(marker_path(path))
+    m = m[m["Dir"].astype(str).str.lower() == "pos"]
+    out, shown_lineage, shown_family = {}, set(), {}
+    for l1, g in m.groupby("L1", sort=False):
+        fam = shown_family.setdefault(str(l1)[:family_chars], set())
+        genes = []
+        for typ, gene in zip(g["Type"], g["Gene"]):
+            if gene in genes or gene in fam or (typ == "lineage" and gene in shown_lineage):
+                continue
+            genes.append(gene)
+        fam.update(genes)
+        shown_lineage |= set(g.loc[g["Type"] == "lineage", "Gene"])
+        out[l1] = genes
+    return out
+
+
 def _natural_key(label):
     return tuple(int(p) if p.isdigit() else p for p in str(label).split("."))
 
