@@ -908,7 +908,7 @@ def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None
                       obs=pd.DataFrame({groupby: pd.Categorical(labels.values, categories=order)}, index=sub.obs_names))
     var_names = {grp: [name[g] for g in v] for grp, v in panel.items()}
     if not isinstance(markers, dict):
-        var_names = [g for v in var_names.values() for g in v]
+        var_names = [name[g] for g in markers if g in name]
     sc.pl.dotplot(plot, var_names, groupby=groupby, standard_scale="var", show=False,
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
