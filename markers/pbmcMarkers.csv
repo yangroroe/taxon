@@ -79,8 +79,6 @@ LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8B
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,SLC4A10
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,TRAV1-2
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,KLRB1
-LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,ZBTB16
-LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,CEBPD
 LymTn1_dnT,LymTn,dnT,lineage,pos,CD3D
 LymTn1_dnT,LymTn,dnT,lineage,pos,CD3E
 LymTn1_dnT,LymTn,dnT,lineage,neg,CD4
