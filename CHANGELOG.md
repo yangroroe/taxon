@@ -5,7 +5,7 @@ Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`)
 required edits here when a pipeline change needs them.
 
 ## 2026-10-23
-- `pbmcMarkers.csv`: NCR3 dropped from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `HASH`
+- `pbmcMarkers.csv`: NCR3 dropped from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `b5b5bf0`
 - `pbmcMarkers.csv`: B cells back to the original types and genes (LymBC4_intB removed; MS4A1, IGHD, FCER2, AIM2, XBP1,
   DERL3, CD38 and B negatives dropped); TIGIT, IKZF2 dropped from Treg. New `validation/literature_hits.py` (Europe PMC: papers
   naming the gene with the cell type and "marker") -> `lit_n_papers`, `lit_top_dois` columns. 30 types, 97 genes. `2518315`
