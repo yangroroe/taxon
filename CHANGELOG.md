@@ -9,7 +9,7 @@ required edits here when a pipeline change needs them.
   PBMC datasets. 28 types, 184 rows (146 pos, 38 neg), 99 genes; undetected / non-specific genes dropped (e.g. PTPN3,
   WNT5A, MPO, CEACAM8, CCR6, FAS, CD68 for DCs, CD27 as a T lineage gene), strong missing ones added, negatives added,
   new Other4_Prolif. Evidence columns: pct_target, pct_rival, rival_type, n_datasets, check, Source, Note.
-  Try with `MARKERS = "pbmcMarkers_v3_draft.csv"`. `HASH`
+  Try with `MARKERS = "pbmcMarkers_v3_draft.csv"`. `0214607`
 
 ## 2026-10-22
 - `plot_umaps`: every UMAP fills its square panel (same ratio in figures 0-3); cell-type labels sit outside the
