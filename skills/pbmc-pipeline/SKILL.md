@@ -55,9 +55,7 @@ RUN 1 on ~530k cells takes most of its time in Harmony (PyTorch on CPU, faster w
 ## How to annotate (summary; full rules in [annotation.md](annotation.md), read it before annotating)
 
 Genes and labels come only from the dataset's `MARKERS` file (+ `lowQual`, `doublet`); no genes are listed here.
-Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) compared across clusters and, when the
-marker file has `pct_expected` / `pct_range`, against each gene's measured norm (a low-detection gene at its expected % is
-full support):
+Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) compared across clusters:
 
 1. **Gene expression decides.** Lineage positives in most cells, subtype positives enriched vs other clusters (dropout
    keeps some true markers at 10-30%), and the label's negatives (`Dir = neg`) low, roughly < 15%.
@@ -68,8 +66,8 @@ full support):
 4. **Position check, last.** `nearest_clusters` (Harmony PCA) should share the L1 lineage and match the usual neighbours in
    `markers/umap-reference/pbmcNeighbours_healthy.csv` (overall map vs `pbmcUMAPreference_healthy.png`); a mismatch lowers
    confidence and never overrides clear marker evidence.
-   Clusters that fit no type: literature check (`markers/literature_check.py`, Europe PMC) for a hypothesis to report;
-   never relabel from a paper (annotation.md).
+   Clusters that fit no type, or marker genes that behave unexpectedly: literature check (`markers/literature_check.py`,
+   Europe PMC) and a recommendation to the user with DOIs; never relabel or edit the marker file from a paper (annotation.md).
 5. **Confidence** = count of weak points (rubric in annotation.md): 0 high, 1 medium, 2+ low. **Evidence** cites
    positives and one negative as % of cells. Show the user a summary before RUN 2.
 

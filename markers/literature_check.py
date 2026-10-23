@@ -1,7 +1,7 @@
 """Literature check for clusters that fit no cell type of the marker file (pbmc-pipeline skill, annotation step).
 Searches Europe PMC (PubMed + bioRxiv/medRxiv preprints) for papers whose title/abstract mention the cluster's
 specific genes together, and ranks them by how many of the genes they mention. Results are hypotheses to report to
-the maintainer, never labels: the cluster's own expression decides.
+the user, never labels: the cluster's own expression decides.
 
   python literature_check.py --genes CPA3 HDC TPSAB1 CD34 [--context "blood OR PBMC"]
   python literature_check.py --markers <ds>.claude.markers.csv --cluster 27.3 [--n-genes 6]   (genes picked from the
