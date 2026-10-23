@@ -1,16 +1,16 @@
 """Build markers/pbmcMarkers.csv (the PBMC panel): the cell types and genes below, with evidence from the % of cells
 expressing each gene per cell type in the healthy donors of the labelled PBMC datasets (validation/pctExpressed/).
 pct_expected = median % in its own cell type; pct_range = min-max across datasets; pct_rival = median % in the closest
-competing type (rival_type); check = good / enriched only / low detection (positives), good / weak (negatives)."""
+competing type (rival_type); check = good / enriched only / low detection (positives), good / weak (negatives).
+lit_n_papers / lit_top_dois: Europe PMC papers naming the gene with the cell type and "marker" (validation/literature_hits.py)."""
 import glob, os, numpy as np, pandas as pd
 M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
-T, B, NK = "CD3D CD3E", "CD19 CD79A MS4A1", "KLRF1 KLRD1"
+T, B, NK = "CD3D CD3E", "CD19 CD79A", "KLRF1 KLRD1"
 PROLIF = "MKI67 TOP2A STMN1 TYMS"
 V = {
- "LymBC1_naiveB":    ("LymBC", "naiveB", B, "TCL1A IL4R IGHD FCER2", "CD27 TNFRSF13B", ""),
- "LymBC2_memB":      ("LymBC", "memB", B, "CD27 TNFRSF13B AIM2", "TCL1A", "memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by XBP1/MZB1"),
- "LymBC3_plasmaB":   ("LymBC", "plasmaB", "MZB1", "TNFRSF17 TNFRSF13B XBP1 DERL3 CD38", "TCL1A", "MZB1/JCHAIN are also high in pDC: check LILRA4/IL3RA are low"),
- "LymBC4_intB":      ("LymBC", "intB", B, "TNFRSF13B AIM2 RALGPS2 BANK1 LINC01857 IGHM IGHD", "CD3D CD14", "between naive and memory B (keeps IGHM/IGHD, gains TNFRSF13B/AIM2, lower TCL1A); not labelled in the validation datasets"),
+ "LymBC1_naiveB":    ("LymBC", "naiveB", B, "IL4R TCL1A", "", ""),
+ "LymBC2_memB":      ("LymBC", "memB", B, "CD27 TNFRSF13B", "", "memory genes are lowly detected (~30-40%); call by enrichment over naive B; plasma B separate by MZB1/TNFRSF17"),
+ "LymBC3_plasmaB":   ("LymBC", "plasmaB", "MZB1", "TNFRSF13B TNFRSF17", "", "MZB1 is also high in pDC: check LILRA4/IL3RA are low"),
  "LymNK1_CD56NK":    ("LymNK", "CD56NK", NK, "NCAM1 XCL1 XCL2 GZMK KLRC1", "", "FCGR3A is low but present (~20%): not a negative"),
  "LymNK2_CD16NK":    ("LymNK", "CD16NK", NK, "FCGR3A SPON2 FGFBP2", "GZMK", ""),
  "LymNK3_AdapNK":    ("LymNK", "AdapNK", NK, "KLRC2", "", "CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G"),
@@ -18,7 +18,7 @@ V = {
  "LymNK5_prolifNK":  ("LymNK", "prolifNK", NK, PROLIF, "CD3D", "proliferating NK"),
  "LymT41_CD4Tnaive": ("LymT4", "CD4Tnaive", T + " CD4", "CCR7 SELL LEF1", "CD8A CD8B GZMK CCL5", "CD4 transcript is detected in only ~25-30% of CD4 T cells"),
  "LymT42_CD4Tem":    ("LymT4", "CD4Tem", T + " CD4", "IL7R KLRB1 AQP3", "CD8A CD8B", "no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4"),
- "LymT43_CD4Treg":   ("LymT4", "CD4Treg", T + " CD4", "FOXP3 IL2RA RTKN2 IKZF2 TIGIT", "CD8A CD8B", "each gene ~25-45%: call on several enriched together"),
+ "LymT43_CD4Treg":   ("LymT4", "CD4Treg", T + " CD4", "FOXP3 IL2RA RTKN2", "CD8A CD8B", "each gene ~25-45%: call on several enriched together"),
  "LymT44_CD4Tcyto":  ("LymT4", "CD4Tcyto", T + " CD4", "GZMB GZMH NKG7 GNLY FGFBP2", "CD8A CD8B", ""),
  "LymT81_CD8Tnaive": ("LymT8", "CD8Tnaive", T + " CD8A CD8B", "CCR7 SELL LEF1 LINC02446", "CD4 GZMK", ""),
  "LymT82_CD8Tgzmk":  ("LymT8", "CD8Tgzmk", T + " CD8A CD8B", "GZMK", "CD4 SLC4A10", "GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low"),
@@ -86,6 +86,12 @@ for gene in QC[2].split():
     out.append(dict(Celltype="QC_genes", L1=QC[0], L2=QC[1], Type="qc", Dir="pos", Gene=gene, pct_expected="", pct_range="",
                     n_datasets=0, pct_rival="", rival_type="", check="", Note=QC[3]))
 mk = pd.DataFrame(out)
+lit = M + "validation/literature_hits.csv"
+if os.path.exists(lit):
+    lh = pd.read_csv(lit)[["Celltype", "Gene", "lit_n_papers", "lit_top_dois"]]
+    mk = mk.merge(lh, on=["Celltype", "Gene"], how="left")
+    mk.loc[mk.Dir != "pos", ["lit_n_papers", "lit_top_dois"]] = None
+    mk["lit_n_papers"] = mk["lit_n_papers"].astype("Int64")
 mk.to_csv(M + "pbmcMarkers.csv", index=False)
 print(f"pbmcMarkers.csv: {mk[mk.Type != 'qc'].Celltype.nunique()} cell types, {len(mk)} rows, {mk.Gene.nunique()} genes")
 print(mk[mk.Type != "qc"].groupby(["Dir", "check"]).size().to_string())
