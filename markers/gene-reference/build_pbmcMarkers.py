@@ -23,7 +23,7 @@ V = {
  "LymT81_CD8Tnaive": ("LymT8", "CD8Tnaive", T + " CD8A CD8B", "CCR7 SELL LEF1 LINC02446", "CD4 GZMK", ""),
  "LymT82_CD8Tgzmk":  ("LymT8", "CD8Tgzmk", T + " CD8A CD8B", "GZMK", "CD4 SLC4A10", "GZMK is also high in MAIT: separate by SLC4A10/KLRB1 low and FGFBP2 low"),
  "LymT83_CD8Tgzmb":  ("LymT8", "CD8Tgzmb", T + " CD8A CD8B", "GZMB GZMH FGFBP2 GNLY", "CD4 CCR7", ""),
- "LymT84_CD8Tmait":  ("LymT8", "CD8Tmait", T + " CD8A", "SLC4A10 TRAV1-2 KLRB1 NCR3", "CD4 CCR7", "CD8B is low in MAIT (~20%): not a lineage gene"),
+ "LymT84_CD8Tmait":  ("LymT8", "CD8Tmait", T + " CD8A", "SLC4A10 TRAV1-2 KLRB1", "CD4 CCR7", "CD8B is low in MAIT (~20%): not a lineage gene"),
  "LymTn1_dnT":       ("LymTn", "dnT", T, "FXYD2 NUCB2", "CD4 TRDC", "rare, label quality varies (7 datasets); FXYD2 ~20%"),
  "LymTn2_gdT":       ("LymTn", "gdT", T, "TRDC TRDV2 TRGV9", "CD4 SLC4A10", "TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset"),
  "LymTn3_prolifT":   ("LymTn", "prolifT", T, PROLIF, "KLRF1", "proliferating T; CD4 vs CD8 from CD4/CD8B"),

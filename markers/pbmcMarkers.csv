@@ -106,7 +106,6 @@ LymT84_CD8Tmait,LymT8,CD8Tmait,lineage,pos,CD8A,52.1,21-77%,11,17.1,LymNK3_AdapN
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,SLC4A10,49.0,14-64%,11,0.8,LymT82_CD8Tgzmk,good,CD8B is low in MAIT (~20%): not a lineage gene,3,10.3892/mco.2025.2871;10.1161/atvbaha.125.322718
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,TRAV1-2,35.6,0-82%,10,3.9,LymT82_CD8Tgzmk,good,CD8B is low in MAIT (~20%): not a lineage gene,26,10.1084/jem.20130958;10.1111/imcb.12021
 LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,KLRB1,98.1,76-100%,11,27.2,LymT83_CD8Tgzmb,good,CD8B is low in MAIT (~20%): not a lineage gene,22,10.1016/j.cell.2021.01.022;10.1080/2162402x.2017.1423184
-LymT84_CD8Tmait,LymT8,CD8Tmait,marker,pos,NCR3,59.7,42-79%,11,20.6,LymT83_CD8Tgzmb,good,CD8B is low in MAIT (~20%): not a lineage gene,3,10.1186/s13046-024-03046-3;10.1371/journal.pone.0315981
 LymT84_CD8Tmait,LymT8,CD8Tmait,negative,neg,CD4,1.6,1-16%,11,69.2,MyeMn3_Macro,good,CD8B is low in MAIT (~20%): not a lineage gene,,
 LymT84_CD8Tmait,LymT8,CD8Tmait,negative,neg,CCR7,4.5,2-12%,11,61.4,LymT81_CD8Tnaive,good,CD8B is low in MAIT (~20%): not a lineage gene,,
 LymTn1_dnT,LymTn,dnT,lineage,pos,CD3D,89.7,66-97%,7,45.2,Other3_RBC,good,"rare, label quality varies (7 datasets); FXYD2 ~20%",1,10.1172/jci22588
