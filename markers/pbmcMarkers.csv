@@ -10,6 +10,11 @@ LymBC2_memB,LymBC,memB,marker,pos,TNFRSF13B
 LymBC3_plasmaB,LymBC,plasmaB,lineage,pos,MZB1
 LymBC3_plasmaB,LymBC,plasmaB,marker,pos,TNFRSF13B
 LymBC3_plasmaB,LymBC,plasmaB,marker,pos,TNFRSF17
+LymBC4_intB,LymBC,intB,lineage,pos,CD19
+LymBC4_intB,LymBC,intB,lineage,pos,CD79A
+LymBC4_intB,LymBC,intB,marker,pos,TNFRSF13B
+LymBC4_intB,LymBC,intB,marker,pos,AIM2
+LymBC4_intB,LymBC,intB,marker,pos,IGHD
 LymNK1_CD56NK,LymNK,CD56NK,lineage,pos,KLRD1
 LymNK1_CD56NK,LymNK,CD56NK,lineage,pos,KLRF1
 LymNK1_CD56NK,LymNK,CD56NK,marker,pos,NCAM1
