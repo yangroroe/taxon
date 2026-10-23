@@ -6,7 +6,7 @@ required edits here when a pipeline change needs them.
 
 ## 2026-10-23
 - `pbmcMarkers.csv` and the Su20 dotplot list: NUCB2 added to dnT, C1QB to macrophages, CD68 dropped from the DC types
-  (kept for monocytes / macrophages / neutrophils). `HASH`
+  (kept for monocytes / macrophages / neutrophils). `30fbfce`
 - `pbmcMarkers.csv` and the Su20 dotplot list: ZBTB16, CEBPD removed from MAIT (SLC4A10, TRAV1-2, KLRB1 remain). `d727373`
 - `pbmcMarkers.csv`: TRDC, TRGC1 removed from gdT. Su20 final dotplot: `DOTPLOT_GENES` is a dict of L1 sections (same
   order), drawn with a bracket and L1 label per section; TRDC, TRGC1 removed there too. `8af2f9c`
