@@ -5,7 +5,7 @@ competing type (rival_type); check = good / enriched only / low detection (posit
 lit_n_papers / lit_top_dois: Europe PMC papers naming the gene with the cell type and "marker" (gene-reference/literature_hits.py)."""
 import glob, os, numpy as np, pandas as pd
 M = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
-T, B, NK = "CD3D CD3E", "CD19 CD79A", "KLRF1 KLRD1"
+T, B, NK = "CD3D CD3E", "CD19 CD79A", "KLRD1 KLRF1"
 PROLIF = "MKI67 TOP2A STMN1 TYMS"
 V = {
  "LymBC1_naiveB":    ("LymBC", "naiveB", B, "IL4R TCL1A", "", ""),
@@ -14,7 +14,7 @@ V = {
  "LymNK1_CD56NK":    ("LymNK", "CD56NK", NK, "NCAM1 XCL1 XCL2 GZMK KLRC1", "", "FCGR3A is low but present (~20%): not a negative"),
  "LymNK2_CD16NK":    ("LymNK", "CD16NK", NK, "FCGR3A SPON2 FGFBP2", "GZMK", ""),
  "LymNK3_AdapNK":    ("LymNK", "AdapNK", NK, "KLRC2", "", "CMV+ donors only; KLRC2 only modestly enriched (4 datasets); adaptive NK also lose FCER1G"),
- "LymNK4_ILC":       ("LymNK", "ILC", "", "KIT IL7R TNFRSF4", "FCGR3A", "rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%"),
+ "LymNK4_ILC":       ("LymNK", "ILC", "", "IL7R KIT TNFRSF4", "FCGR3A", "rare; blood ILCs are KLRF1/KLRD1-low (no NK lineage genes); KIT detected in ~25%"),
  "LymNK5_prolifNK":  ("LymNK", "prolifNK", NK, PROLIF, "CD3D", "proliferating NK"),
  "LymT41_CD4Tnaive": ("LymT4", "CD4Tnaive", T + " CD4", "CCR7 SELL LEF1", "CD8A CD8B GZMK CCL5", "CD4 transcript is detected in only ~25-30% of CD4 T cells"),
  "LymT42_CD4Tem":    ("LymT4", "CD4Tem", T + " CD4", "IL7R KLRB1 AQP3", "CD8A CD8B", "no single specific gene (continuum with naive): call by IL7R/KLRB1 with lower CCR7/SELL/LEF1 than naive CD4"),
@@ -25,9 +25,9 @@ V = {
  "LymT83_CD8Tgzmb":  ("LymT8", "CD8Tgzmb", T + " CD8A CD8B", "GZMB GZMH FGFBP2 GNLY", "CD4 CCR7", ""),
  "LymT84_CD8Tmait":  ("LymT8", "CD8Tmait", T + " CD8A", "SLC4A10 TRAV1-2 KLRB1", "CD4 CCR7", "CD8B is low in MAIT (~20%): not a lineage gene"),
  "LymTn1_dnT":       ("LymTn", "dnT", T, "FXYD2 NUCB2", "CD4 TRDC", "rare, label quality varies (7 datasets); FXYD2 ~20%"),
- "LymTn2_gdT":       ("LymTn", "gdT", T, "TRDC TRDV2 TRGV9", "CD4 SLC4A10", "TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset"),
+ "LymTn2_gdT":       ("LymTn", "gdT", T, "TRDV2 TRGV9 TRDC", "CD4 SLC4A10", "TRDC catches all gd T; TRDV2/TRGV9 only the Vd2 subset"),
  "LymTn3_prolifT":   ("LymTn", "prolifT", T, PROLIF, "KLRF1", "proliferating T; CD4 vs CD8 from CD4/CD8B"),
- "MyeDC1_pDC":       ("MyeDC", "pDC", "", "LILRA4 IL3RA IRF7 CLEC4C SCT", "CD1C CD14", "JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)"),
+ "MyeDC1_pDC":       ("MyeDC", "pDC", "", "IL3RA IRF7 LILRA4 CLEC4C SCT", "CD1C CD14", "JCHAIN/MZB1/GZMB are high in pDC too (overlap with plasma B)"),
  "MyeDC2_cDC2":      ("MyeDC", "cDC2", "", "CD1C CLEC10A FCER1A", "LILRA4 CLEC9A", "CD14 is not a negative: CD14+ DC3 sit within cDC2"),
  "MyeDC3_cDC1":      ("MyeDC", "cDC1", "", "CLEC9A XCR1 CADM1 IDO1 CLNK", "CD1C CD14", "rare (~1-5% of DCs); 4 datasets"),
  "MyeDC4_ASDC":      ("MyeDC", "ASDC", "", "AXL SIGLEC6 PPP1R14A CD22 SCT", "CD14", "AXL+SIGLEC6+ DC; shares LILRA4/IL3RA/SCT with pDC but lacks MZB1/JCHAIN; not labelled in the validation datasets"),
@@ -36,7 +36,7 @@ V = {
  "MyeMn3_Macro":     ("MyeMn", "Macro", "CD68", "C1QA C1QB", "", "rare in PBMC (C1Q+ monocytes); measured in 1 dataset"),
  "MyeMn4_Neu":       ("MyeMn", "Neu", "", "CSF3R FCGR3B", "", "not a PBMC type (density-gradient contamination / low-density granulocytes); measured in 1 dataset"),
  "Other1_HSPC":      ("Other", "HSPC", "", "CD34 SPINK2 PRSS57 CYTL1", "CD3D CD14", ""),
- "Other2_Platelet":  ("Other", "Platelet", "", "PPBP PF4 TUBB1 GP9", "", ""),
+ "Other2_Platelet":  ("Other", "Platelet", "", "PF4 PPBP TUBB1 GP9", "", ""),
  "Other3_RBC":       ("Other", "RBC", "", "HBB HBA1 ALAS2", "", ""),
 }
 QC = ("Other", "quality", "MALAT1 NEAT1 MT-CO2", "quality genes: high in a cluster with low nGene / high pctMT points to lowQual")
