@@ -31,6 +31,7 @@ import scipy.sparse as sp
 import scanpy as sc
 import matplotlib
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from matplotlib.backends.backend_pdf import PdfPages
 import seaborn as sns
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
@@ -719,7 +720,7 @@ DISCARD_COLOR = "#d9d9d9"
 HEALTHY_LABELS = {"healthy", "control", "controls", "hc", "normal", "nil", "none", "ctrl"}
 HEALTHY_COLOR = "#bdbdbd"
 ORDINAL_COLS = ("subtype", "severity", "timepoint", "who", "stage", "grade")
-ORDINAL_CMAP = "YlOrRd"
+ORDINAL_CMAP = ["#2c7bb6", "#74add1", "#abd9e9", "#fee090", "#fdae61", "#f46d43", "#d7191c", "#a50026"]
 
 
 def annot_palette(labels, markers=None, l1_colors=L1_COLORS):
@@ -761,14 +762,14 @@ def ordinal_palette(series, col="", ordinal_cols=ORDINAL_COLS, cmap=ORDINAL_CMAP
             run = len(d) > 1 and all(int(b) - int(a) == 1 for a, b in zip(d, d[1:]))
             vals[c] = float(np.mean([int(x) for x in d])) if run else float(d)
         order = sorted(rest, key=lambda c: (vals[c], str(c)))
-    cm = plt.get_cmap(cmap)
+    cm = matplotlib.colors.LinearSegmentedColormap.from_list("ordinal", cmap) if isinstance(cmap, (list, tuple)) else plt.get_cmap(cmap)
     pal = {c: HEALTHY_COLOR for c in cats if c not in rest}
     for i, c in enumerate(order):
-        pal[c] = matplotlib.colors.to_hex(cm(0.3 + 0.7 * (i / max(len(order) - 1, 1))))
+        pal[c] = matplotlib.colors.to_hex(cm(i / max(len(order) - 1, 1)))
     return pal
 
 
-def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True):
+def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, inline=False):
     coords = np.asarray(coords)[:, :2]
     labels = np.asarray(labels).astype(str)
     x0, y0 = coords.min(axis=0)
@@ -778,6 +779,9 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True):
     for lab in pd.unique(labels):
         pts = coords[labels == lab]
         anchors.append((lab, pts[np.argmin(((pts - np.median(pts, axis=0)) ** 2).sum(axis=1))]))
+    if inline:
+        return [ax.text(x, y, lab, fontsize=fontsize, fontweight="bold", ha="center", va="center", zorder=6, clip_on=False,
+                        color="black", path_effects=[pe.withStroke(linewidth=4, foreground="white")]) for lab, (x, y) in anchors]
     step = max(h * fontsize * 1.6 / 72 / 18, h / max(len(anchors), 1) / 2.2) if len(anchors) else 0
     pad = (0.06 if fit else 0.03) * w
     texts = []
@@ -811,7 +815,7 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True):
     return texts
 
 
-def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
+def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
     groups = panels if panels and isinstance(panels[0], list) else [panels]
     n_pat = adata.obs[patient].nunique() if patient in adata.obs else 0
     single = {c for g in groups for _, c, _ in g if c in adata.obs
@@ -854,7 +858,7 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
             view = plot[np.argsort(-freq, kind="stable")]
         sc.pl.embedding(view, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
                         legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
-        texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False) if c in labelled else []
+        texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False, inline=c in centered) if c in labelled else []
         ax.set_title(t, fontsize=TITLE_FS)
         ax.set_box_aspect(1)
     fig.canvas.draw()
@@ -867,7 +871,7 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), ncol=3, max_patien
         hi = max([0] + [(b.x1 - box.x1) / box.width for b in tb])
         h, l = ax.get_legend_handles_labels()
         if h:
-            leg = ax.legend(h, l, ncol=2 if c == patient and len(l) > 15 else 1, loc="center left",
+            leg = ax.legend(h, l, ncol=3 if c in centered else 2 if c == patient and len(l) > 15 else 1, loc="center left",
                             bbox_to_anchor=(1.0 + hi + 0.02, 0.5), fontsize=LEGENDFS, frameon=False, markerscale=2)
             hi += 0.02 + leg.get_window_extent(rend).width / box.width
         over[ax] = (lo, hi)

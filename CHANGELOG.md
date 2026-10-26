@@ -4,6 +4,12 @@ Changes to `cellPipe.py`, `markers/` and `skills/pbmc-pipeline/`. Newest first; 
 Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`) are not in this repo: note their
 required edits here when a pipeline change needs them.
 
+## 2026-10-26
+- `plot_umaps(centered=(...))`: listed columns (Su20: clustR3) put a bold number at each cluster centre (point nearest the median, white
+  outline, no leader lines) and get a 3-column legend; `_repel_labels(inline=True)`. `ORDINAL_CMAP` is now blue (low) to red (high)
+  with a yellow middle (was all-red YlOrRd), so WHO subtype / timepoint panels read as a gradient; Healthy / NIL stay grey.
+  Su20 `annot.py`: figures 1/2 pass `centered=(clusterKey,)`. Not committed yet.
+
 ## 2026-10-23
 - New `marker_sections(path)`: positive marker-file genes by L1 section in file order (lineage genes once; a gene repeats
   only across lineage families, e.g. FCGR3A under NK and monocytes). Su20 final dotplot reads its genes from it instead of a
