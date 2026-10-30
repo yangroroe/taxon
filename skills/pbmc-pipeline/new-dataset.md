@@ -11,7 +11,10 @@ Template: the most up-to-date dataset scripts (currently `pbmc/Su20/0raw/Su20.0r
    - 2) Sample metadata: one row per sample with the 10 standard columns
      `sample, patient, disease, subtype, timepoint, age, sex, tissue, batch, ethnicity`.
      Placeholders: `NIL` (not applicable), `na` (unknown age), `U` (unknown sex). Never leave NaN / empty.
-   - 3) Cell metadata + batch: map each barcode to its sample; `batch` = sequencing batch / chip.
+     `timepoint`, `subtype` and the like: only what the files give, else `NIL`; never assumed.
+   - 3) Cell metadata + batch: map each barcode to its sample; `batch` = sequencing batch / pool / chip, read from the metadata files in `rawData/` (CSV,
+     h5ad `obs`, then the old dataset folder) before any barcode parsing (CLAUDE.md, "Metadata sources"). Say which batch you chose and where it comes
+     from; no batch found = tell the user to check; no information at all = `NIL`.
    - Gene handling if needed (e.g. CELLxGENE files: keep `feature_is_filtered == False`, var_names = `feature_name`).
    - Author cell types go in `celltype.author` if the dataset provides them.
    - `DROP_SAMPLES` in USER INPUT.

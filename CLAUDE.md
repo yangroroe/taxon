@@ -72,8 +72,23 @@ helper of a few lines into its caller instead of giving it its own function.
 - `obs` has the standard columns (`sample, patient, disease, subtype, timepoint, age, sex, tissue, batch, ethnicity`)
   with no missing values. Missing = NaN, `"nan"`, empty, `"none"`, `"null"`; the placeholders `"NIL"`, `"na"`
   (unknown age) and `"U"` (unknown sex) are valid. Author cell types go in `celltype.author` (else `"NIL"`).
-- `batch` is the sequencing batch (chip / lane / run) unless the dataset script documents another choice.
+- `batch` is the sequencing batch (pool / chip / lane / run) unless the dataset script documents another choice. It comes from the metadata files, not a guess
+  (see "Metadata sources" below); no batch information anywhere = `"NIL"`.
 - All cells after dropping samples; QC happens in annot.py.
+
+## Metadata sources for `<ds>.0raw.py`
+
+Sample / cell metadata (batch, timepoint, subtype, ...) comes from the files, never from a guess:
+
+1. Look first at what is in `<ds>/rawData/`: metadata CSVs (batch tables are named `*_batch.csv` / `*_batchOBS.csv`, one per dataset; other
+   clinical tables such as CLUES SLEDAI stay in their own CSV) and the `obs` of the rawData h5ad. Then the same dataset's old folder
+   (`datasets_old/pbmc/<old name>/rawData/`) for a metadata CSV or an h5ad `obs` with batch information.
+2. Only then parse the barcode, and only when it is a good assumption: the parsed value has a plausible number of batches and matches the paper or
+   supplement (Terekhova23 `ALAW-AS<pool>`, Kock25 `<site>_<Bnnn>`). A barcode suffix that gives far too many batches for the cell count
+   (Perez22: 84 suffixes = 10x libraries, not the 4 processing batches) is not a good assumption.
+3. State the batch choice to the user at set-up: which column / pattern, where it comes from, how many values. If no batch is found, tell the user to check.
+   If there is really no batch information, set `batch = "NIL"`.
+4. The same for `timepoint`, `subtype` and every other field: use the file's information, else `"NIL"`. Never assume a value the files do not give.
 
 ## Changing the pipeline
 

@@ -4,6 +4,9 @@ Changes to `cellPipe.py`, `markers/` and `skills/pbmc-pipeline/`. Newest first; 
 Add an entry with every change (see SKILL.md). Dataset scripts (`pbmc/<ds>/...`) are not in this repo: note their
 required edits here when a pipeline change needs them.
 
+## 2026-10-30
+- Rule (user decision): `0raw.py` metadata is taken from the rawData metadata CSVs and h5ad `obs` (then the old dataset folder) BEFORE any barcode parsing; barcode parsing only when it is a good assumption (plausible batch count, matches the paper); the batch choice is always stated to the user at set-up; no batch information = `"NIL"`; same for timepoint / subtype and other fields (use the file, else `"NIL"`); one `*_batch.csv` / `*_batchOBS.csv` per dataset in `rawData/`. CLAUDE.md (new section "Metadata sources for `<ds>.0raw.py`", `batch` contract line), `new-dataset.md` step 3. Dataset script edit: `Perez22.0raw.py` still builds `batch` from the 84 barcode suffixes (10x libraries): change to `Processing_Cohort` from `rawData/Perez22_raw_batchOBS.csv`. Other 0raw scripts: check against the new `*_batch*.csv` files.
+
 ## 2026-10-26
 - `plot_umaps(centered=(...))`: listed columns (Su20: clustR3) put a bold number at each cluster centre (point nearest the median, white
   outline, no leader lines) and get a 3-column legend; `_repel_labels(inline=True)`. `ORDINAL_CMAP` is now blue (low) to red (high)
