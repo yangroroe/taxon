@@ -146,8 +146,9 @@ if RUN == 2:
     adata = cp.annotateClust(adata, CLAUDE_CSV, clusterKey=annotKey)   # annotL2, annotL1, qc_std
     allCells = cp.with_removed(adata)                # + lowQual/doublet cells removed by an earlier RUN 2
     n_batch = allCells.obs["batch"].nunique()
-    titles = {c: f"batch ({n_batch} batches)" if c == "batch" else c for c in UMAP_COLORS + UMAP_EXTRA_ROW}
-    for basis, fig, name in [("X_umap", "figure1_unintegrated", f"unintegrated ({n_batch} batches)"),
+    n_pat = allCells.obs["patient"].nunique()
+    titles = {c: f"batch ({n_batch} batches)" if c == "batch" else f"patient ({n_pat} patients)" if c == "patient" else c for c in UMAP_COLORS + UMAP_EXTRA_ROW}
+    for basis, fig, name in [("X_umap", "figure1_unintegrated", f"unintegrated ({n_batch} batches; Harmony integrates by {INTEGRATE_BY})"),
                              ("X_umap_harmony", "figure2_integrated", f"integrated (Harmony on {INTEGRATE_BY})")]:
         cp.plot_umaps(allCells, [[(basis, c, titles[c]) for c in cols] for cols in [UMAP_COLORS, UMAP_EXTRA_ROW]],
                       figPrefix + f".{fig}.png", f"{datasetName} {name}", labelled=("annotL2", "annotL1", clusterKey), centered=(clusterKey,))
@@ -162,7 +163,7 @@ if RUN == 2:
 
     cp.plot_umaps(adata, [(b, c, f"{t}: {c}") for b, t in [("X_umap", "unintegrated"), ("X_umap_harmony", "integrated")]
                           for c in FIG3_COLORS],
-                  figPrefix + ".figure3_final.png", f"{datasetName} final (lowQual/doublet removed)", ncol=len(FIG3_COLORS))
+                  figPrefix + ".figure3_final.png", f"{datasetName} final, integrated by {INTEGRATE_BY} (lowQual/doublet removed)", ncol=len(FIG3_COLORS))
     l1 = lambda c: c.split("_")[0][:-1]
     adata.obs["annotL2"] = adata.obs["annotL2"].astype(str).astype("category")
     adata.obs["annotL2"] = adata.obs["annotL2"].cat.reorder_categories(sorted(adata.obs["annotL2"].cat.categories,
