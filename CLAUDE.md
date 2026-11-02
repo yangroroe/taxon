@@ -60,9 +60,10 @@ helper of a few lines into its caller instead of giving it its own function.
   Log key facts only (counts, cutoffs, files saved), never parameter dumps or per-iteration progress.
 - UMAP figures 1 / 2 (annot.py RUN 2) are 2 rows x 3 columns: `UMAP_COLORS = [annotL2, clustR3, patient, batch, sex, ethnicity]` (row 1: annotL2 to spot bad cells, clustR3, patient;
   row 2: batch, sex, ethnicity), `UMAP_EXTRA_ROW = []`; single-valued or missing columns are skipped. Figure 3 is 2x2: `FIG3_COLORS = [annotL1, annotL2]` (row 1 unintegrated, row 2 integrated).
+  Titles: the patient panel reads `patient (N patients)`; only integrated panels name the integration (`integrated (Harmony on <INTEGRATE_BY>)`); figure 1 and the unintegrated row are just `unintegrated`; no batch count in titles.
   `plot_umaps` rules: points of patient / batch / sex / ethnicity are shuffled (`SHUFFLE_COLS`) so no group hides the others; sex is pink (F) / navy (M) (`SEX_COLORS`);
   a column with more than `LEGEND_MAX` (60) categories (patient, clustR3) gets colours but no legend; other legends are split into as many columns as needed
-  (up to `LEGEND_MAX_COLS` = 4) to fit the panel height.
+  (up to `LEGEND_MAX_COLS` = 4) to fit the panel height. Legends of `COUNT_COLS` (batch, sex, ethnicity) read `F (nPatient = 97)`: patients per category, from the `patient` column.
 - Cell QC cutoffs in annot.py are inclusive at both ends (`_qc_pass`: `>=` for `min*`, `<=` for `max*`), and their comments say so: `# keep cells with nCount >= minCount (min UMI per cell, inclusive)`.
   Any new or copied annot.py keeps these comments (the template has them).
 - Marker panel and annotation vocabulary come from the dataset's `MARKERS` file in `markers/`

@@ -26,7 +26,7 @@ what the user says); no leftover placeholder or another person's path. A new mac
 4. **annot.py**: set `MARKERS` (`pbmcMarkers.csv` for PBMC; another tissue needs its own file in
    `pipeline/markers/` with the same columns, incl. `Dir = neg` rows, and `DOTPLOT_ORDER` set to its L1 groups),
    `SUBCLUSTER = False`, `SUBCLUSTER_RES = {}`,
-   `UMAP_COLORS = [annotL2, clustR3, patient, batch, sex, ethnicity]`, `UMAP_EXTRA_ROW = []`, `FIG3_COLORS = [annotL1, annotL2]` (figure 3 is 2x2) (figures are 2 rows x 3; `plot_umaps` shuffles points, colours sex pink / navy, fits legends into columns and draws none for > 60 categories),
+   `UMAP_COLORS = [annotL2, clustR3, patient, batch, sex, ethnicity]`, `UMAP_EXTRA_ROW = []`, `FIG3_COLORS = [annotL1, annotL2]` (figure 3 is 2x2; titles name the integration only on integrated panels; batch / sex / ethnicity legends show `nPatient`) (figures are 2 rows x 3; `plot_umaps` shuffles points, colours sex pink / navy, fits legends into columns and draws none for > 60 categories),
    and the QC cutoffs (choose them from this dataset's QC histograms, first run with `QC_ONLY = True`; never reuse another dataset's cutoffs). Keep the RUN 2 copy to
    `datasets_processed/pbmc_<ds>.annot.h5ad` (`PROCESSED_H5AD` + `shutil.copy2` after the final save) — required for every dataset.
 5. The user runs 0raw (give them the command); then read its log (cells, samples, patients, `Output contract: OK`) against the paper, then follow the
