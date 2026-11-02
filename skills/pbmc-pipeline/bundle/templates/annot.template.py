@@ -147,8 +147,8 @@ if RUN == 2:
     allCells = cp.with_removed(adata)                # + lowQual/doublet cells removed by an earlier RUN 2
     n_batch = allCells.obs["batch"].nunique()
     n_pat = allCells.obs["patient"].nunique()
-    titles = {c: f"batch ({n_batch} batches)" if c == "batch" else f"patient ({n_pat} patients)" if c == "patient" else c for c in UMAP_COLORS + UMAP_EXTRA_ROW}
-    for basis, fig, name in [("X_umap", "figure1_unintegrated", f"unintegrated ({n_batch} batches; Harmony integrates by {INTEGRATE_BY})"),
+    titles = {c: f"patient ({n_pat} patients)" if c == "patient" else c for c in UMAP_COLORS + UMAP_EXTRA_ROW}
+    for basis, fig, name in [("X_umap", "figure1_unintegrated", f"unintegrated (Harmony integrates by {INTEGRATE_BY})"),
                              ("X_umap_harmony", "figure2_integrated", f"integrated (Harmony on {INTEGRATE_BY})")]:
         cp.plot_umaps(allCells, [[(basis, c, titles[c]) for c in cols] for cols in [UMAP_COLORS, UMAP_EXTRA_ROW]],
                       figPrefix + f".{fig}.png", f"{datasetName} {name}", labelled=("annotL2", "annotL1", clusterKey), centered=(clusterKey,))

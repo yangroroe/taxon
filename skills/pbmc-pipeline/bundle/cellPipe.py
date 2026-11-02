@@ -406,6 +406,7 @@ LEGEND_MAX_COLS = 4
 LEGEND_ENTRY_PT = 1.5
 SHUFFLE_COLS = (PATIENT, BATCH, "sex", "ethnicity")
 SHUFFLE_SEED = 0
+COUNT_COLS = (BATCH, "sex", "ethnicity")   # legend entries read "F (nPatient = 80)"
 SEX_COLORS = {"F": "#ff69b4", "Female": "#ff69b4", "M": "#000080", "Male": "#000080", "U": "#bdbdbd"}
 COLUMN_PALETTES = {"sex": SEX_COLORS}
 PALETTE_FALLBACK = "#bdbdbd"
@@ -828,7 +829,7 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, 
 
 
 def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=3, max_patients=None, patient=PATIENT,
-               shuffle=SHUFFLE_COLS, palettes=COLUMN_PALETTES):
+               shuffle=SHUFFLE_COLS, palettes=COLUMN_PALETTES, count_cols=COUNT_COLS):
     groups = panels if panels and isinstance(panels[0], list) else [panels]
     n_pat = adata.obs[patient].nunique() if patient in adata.obs else 0
     single = {c for g in groups for _, c, _ in g if c in adata.obs
@@ -890,6 +891,9 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
         lo = max([0] + [(box.x0 - b.x0) / box.width for b in tb])
         hi = max([0] + [(b.x1 - box.x1) / box.width for b in tb])
         h, l = ax.get_legend_handles_labels()
+        if h and c in count_cols and patient in adata.obs and c in adata.obs:
+            npat = adata.obs.groupby(adata.obs[c].astype(str), observed=True)[patient].nunique()
+            l = [f"{k} (nPatient = {npat.get(k, 0)})" for k in l]
         if h:
             rows_fit = max(1, int(box.height / (LEGENDFS * LEGEND_ENTRY_PT * fig.dpi / 72)))
             leg = ax.legend(h, l, ncol=min(LEGEND_MAX_COLS, max(1, -(-len(l) // rows_fit))), loc="center left",
