@@ -7,7 +7,7 @@ Raw step (xxx.0raw.py) uses:
 Annotation step (xxx.annot.py) uses:
     computeQC, clean_genes, plot_qc_histograms, applyQC, umapHarmony, clustNmarkers, subclustNmarkers, plot_dotplot,
     plot_author_annotation, write_claude_template, annotateClust, with_removed, removeLowQual,
-    plot_umaps, plot_composition
+    plot_umaps
 
 Column names, embedding keys and labels are the constants below; every function takes them as arguments with these
 defaults, so another collection can pass its own.
@@ -35,6 +35,8 @@ import matplotlib.patheffects as pe
 from matplotlib.backends.backend_pdf import PdfPages
 import seaborn as sns
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)
+import anndata
+warnings.filterwarnings("ignore", category=anndata.ImplicitModificationWarning)   # scanpy colour setup on a view; harmless
 
 # ---------------------------------------------------- constants ---------------------------------------------------- #
 SAMPLE, PATIENT, BATCH, AUTHOR = "sample", "patient", "batch", "celltype.author"
@@ -399,6 +401,15 @@ def umapHarmony(adata, batchKey=BATCH, nPCs=50, nHVG=2000, nNeighbors=15, scale=
 
 
 MAX_PATIENTS_PLOT = 30
+LEGEND_MAX = 60
+LEGEND_MAX_COLS = 4
+LEGEND_ENTRY_PT = 1.5
+SHUFFLE_COLS = (PATIENT, BATCH, "sex", "ethnicity")
+SHUFFLE_SEED = 0
+SEX_COLORS = {"F": "#ff69b4", "Female": "#ff69b4", "M": "#000080", "Male": "#000080", "U": "#bdbdbd"}
+COLUMN_PALETTES = {"sex": SEX_COLORS}
+PALETTE_FALLBACK = "#bdbdbd"
+PALETTE_MANY = 102
 
 
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
@@ -714,6 +725,7 @@ def with_removed(adata, qc_std=QC_STD, cols=None, bases=(UMAP, UMAP_H)):
 
 # ---------------------------------------------------- final figures ---------------------------------------------------- #
 LEGENDFS, TEXTFS, TITLE_FS = 20, 20, 28
+SUPTITLE_FS, SUPTITLE_PAD = 40, 0.35
 L1_COLORS = {"LymBC": "#2171b5", "LymT4": "#238b45", "LymT8": "#cb181d", "LymTn": "#6a51a3", "LymNK": "#e6550d",
              "MyeMn": "#8c510a", "MyeDC": "#c51b7d", "Other": "#525252"}
 DISCARD_COLOR = "#d9d9d9"
@@ -815,15 +827,16 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, 
     return texts
 
 
-def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=3, max_patients=MAX_PATIENTS_PLOT, patient=PATIENT):
+def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=3, max_patients=None, patient=PATIENT,
+               shuffle=SHUFFLE_COLS, palettes=COLUMN_PALETTES):
     groups = panels if panels and isinstance(panels[0], list) else [panels]
     n_pat = adata.obs[patient].nunique() if patient in adata.obs else 0
     single = {c for g in groups for _, c, _ in g if c in adata.obs
               and adata.obs[c].astype(str)[~(_is_missing(adata.obs[c]) | (adata.obs[c].astype(str).str.upper() == NIL))].nunique() < 2}
-    skip = {c for g in groups for _, c, _ in g if c not in adata.obs or c in single or (c == patient and n_pat > max_patients)}
+    skip = {c for g in groups for _, c, _ in g if c not in adata.obs or c in single or (c == patient and max_patients is not None and n_pat > max_patients)}
     if skip:
         log.info(f"[plot_umaps] Not plotted: {sorted(skip)}" + (f" ({sorted(single)}: one value only)" if single else "")
-                 + (f" ({n_pat} {patient}s > {max_patients})" if n_pat > max_patients and patient in skip else ""))
+                 + (f" ({n_pat} {patient}s > {max_patients})" if max_patients is not None and n_pat > max_patients and patient in skip else ""))
     rows = [r for g in groups for g_ in [[p for p in g if p[1] not in skip]] for r in (g_[i:i + ncol] for i in range(0, len(g_), ncol))]
     panels = [p for r in rows for p in r]
     plot = sc.AnnData(obs=adata.obs[list({c for _, c, _ in panels})].copy())
@@ -841,6 +854,10 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
         if pal:
             plot.uns[f"{c}_colors"] = [pal[k] for k in plot.obs[c].cat.categories]
             pals[c] = pal
+        if c in palettes:
+            plot.uns[f"{c}_colors"] = [palettes[c].get(str(k), PALETTE_FALLBACK) for k in plot.obs[c].cat.categories]
+        elif f"{c}_colors" not in plot.uns and len(plot.obs[c].cat.categories) > PALETTE_MANY:
+            plot.uns[f"{c}_colors"] = [sc.pl.palettes.default_102[i % PALETTE_MANY] for i in range(len(plot.obs[c].cat.categories))]
     top, bottom, left, right, hspace = 0.95, 0.02, 0.02, 0.98, 0.12
     H = 22 * len(rows)
     A = (top - bottom) * H / (len(rows) + (len(rows) - 1) * hspace)
@@ -853,11 +870,14 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
     for ax, (basis, c, t) in zip(slots, panels):
         if c in labelled:
             view = plot
+        elif c in shuffle:
+            view = plot[np.random.default_rng(SHUFFLE_SEED).permutation(plot.n_obs)]
         else:
             freq = plot.obs[c].map(plot.obs[c].value_counts()).astype(float).values
             view = plot[np.argsort(-freq, kind="stable")]
         sc.pl.embedding(view, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
-                        legend_loc="right margin", legend_fontsize=LEGENDFS, sort_order=False)
+                        legend_loc="right margin" if len(plot.obs[c].cat.categories) <= LEGEND_MAX else None,
+                        legend_fontsize=LEGENDFS, sort_order=False)
         texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False, inline=c in centered) if c in labelled else []
         ax.set_title(t, fontsize=TITLE_FS)
         ax.set_box_aspect(1)
@@ -871,7 +891,8 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
         hi = max([0] + [(b.x1 - box.x1) / box.width for b in tb])
         h, l = ax.get_legend_handles_labels()
         if h:
-            leg = ax.legend(h, l, ncol=3 if c in centered else 2 if c == patient and len(l) > 15 else 1, loc="center left",
+            rows_fit = max(1, int(box.height / (LEGENDFS * LEGEND_ENTRY_PT * fig.dpi / 72)))
+            leg = ax.legend(h, l, ncol=min(LEGEND_MAX_COLS, max(1, -(-len(l) // rows_fit))), loc="center left",
                             bbox_to_anchor=(1.0 + hi + 0.02, 0.5), fontsize=LEGENDFS, frameon=False, markerscale=2)
             hi += 0.02 + leg.get_window_extent(rend).width / box.width
         over[ax] = (lo, hi)
@@ -880,7 +901,10 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
                         for j in range(ncol - 1) if cols[j] and cols[j + 1]])
     fig.set_size_inches((ncol + (ncol - 1) * gap) * A / (right - left), H)
     fig.subplots_adjust(wspace=gap)
-    fig.suptitle(f"{title}: {plot.n_obs:,} cells", fontsize=40, fontweight="bold", y=0.985)
+    for ax in slots:
+        ax.apply_aspect()
+    y_top = max(ax.get_position().y1 for ax in slots) + (TITLE_FS * 1.25 + plt.rcParams["axes.titlepad"]) / 72 / fig.get_figheight()
+    fig.suptitle(f"{title}: {plot.n_obs:,} cells", fontsize=SUPTITLE_FS, fontweight="bold", y=y_top + SUPTITLE_PAD / fig.get_figheight(), va="bottom")
     plt.savefig(path, dpi=100, bbox_inches="tight")
     plt.close(fig)
     log.info(f"[plot_umaps] Saved {path}")
@@ -895,6 +919,7 @@ def plot_author_annotation(adata, path, col=AUTHOR, bases=(UMAP_AUTHOR, UMAP_H, 
         log.info("[plot_author_annotation] No UMAP in obsm: figure0 skipped")
         return
     where = {UMAP_AUTHOR: "author UMAP", UMAP_H: "Harmony UMAP"}.get(basis, "UMAP")
+    log.info(f"[plot_author_annotation] Drawn on the {where}" + ("" if basis == UMAP_AUTHOR else f": no {UMAP_AUTHOR} in obsm"))
     plot = sc.AnnData(obs=adata.obs[[col]].astype(str).copy())
     plot.obsm[basis] = np.asarray(adata.obsm[basis])[:, :2]
     plot_umaps(plot, [(basis, col, f"{col} ({where})")], path, f"Author annotation ({adata.obs[col].nunique()} types)",
@@ -934,20 +959,3 @@ def plot_dotplot(adata, path, groupby, markers=None, groupOrder=None, cells=None
                   return_fig=True).savefig(path, dpi=120, bbox_inches="tight")
     plt.close("all")
     log.info(f"[plot_dotplot] {len(order)} groups{' (diagonal)' if diagonal else ''} by {' > '.join(panel)} -> Saved {path}")
-
-
-def plot_composition(adata, path, groupBy, groupOrder=None, celltype=L2, sample=SAMPLE, cmap="tab20"):
-    per_sample = pd.crosstab(adata.obs[sample], adata.obs[celltype].astype(str), normalize="index")
-    group = adata.obs.groupby(sample, observed=True)[groupBy].first().astype(str)
-    comp = per_sample.groupby(group).mean()
-    order = [g for g in (groupOrder or []) if g in comp.index] + sorted(g for g in comp.index if g not in (groupOrder or []))
-    comp, n = comp.loc[order], group.value_counts()
-    ax = comp.plot.bar(stacked=True, figsize=(2 + 0.8 * len(comp), 8), width=0.85, colormap=cmap)
-    ax.set_xticklabels([f"{g}\n(n={n[g]})" for g in comp.index], rotation=0)
-    ax.set_xlabel(groupBy)
-    ax.set_ylabel(f"Mean proportion of cells per {sample}")
-    ax.legend(bbox_to_anchor=(1.01, 1), loc="upper left", fontsize=9, title=celltype)
-    plt.tight_layout()
-    plt.savefig(path, dpi=120, bbox_inches="tight")
-    plt.close("all")
-    log.info(f"[plot_composition] Saved {path}")

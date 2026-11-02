@@ -14,7 +14,7 @@ Teammates and the maintainer's boss run their own jobs here (some are other Clau
 - Any `pgrep`/`ps` lookup gets `-u yylim`. Wait with `while kill -0 <PID>; do sleep 30; done`.
 - Never read, edit, move or delete files outside `/home/ouyangjfc/home/yylim/`.
 - Long jobs: background with `nohup`; check `free -g` first, memory is shared. Keep thread counts moderate.
-- Do not run a pipeline script on real data without the maintainer's go-ahead.
+- Never run any part of the pipeline (a script, or a `cellPipe` function or figure re-render on real data): the maintainer runs it manually. Suggest the command and offer; run it only if the maintainer then says yes.
 
 ## Layout
 
@@ -41,8 +41,7 @@ Existing files in a dataset folder (older runs, author files) are never modified
 Shared logic goes in `cellPipe.py`; scripts hold only configuration and dataset-specific code.
 annot.py calls, in order: `ensure_raw_counts`, `computeQC`, `clean_genes`, `plot_qc_histograms`, `applyQC`,
 `umapHarmony`, `clustNmarkers`, `plot_dotplot`, `plot_author_annotation`, `subclustNmarkers`,
-`write_claude_template`, `annotateClust`, `with_removed`, `plot_umaps`, `removeLowQual`, `plot_dotplot(diagonal=False)`,
-`plot_composition`.
+`write_claude_template`, `annotateClust`, `with_removed`, `plot_umaps`, `removeLowQual`, `plot_dotplot(diagonal=False)`.
 One function per job: extend an existing function with an option rather than adding a near-copy, and fold a
 helper of a few lines into its caller instead of giving it its own function.
 
@@ -59,6 +58,13 @@ helper of a few lines into its caller instead of giving it its own function.
   (they break batch jobs and leave no record): settings live in the script and are written to the log.
 - Logs are appended per run (`<ds>.<step>.pipeline_log.txt`); each run's first line names the cellPipe git commit.
   Log key facts only (counts, cutoffs, files saved), never parameter dumps or per-iteration progress.
+- UMAP figures 1 / 2 (annot.py RUN 2) are 2 rows x 3 columns: `UMAP_COLORS = [annotL2, clustR3, patient, batch, sex, ethnicity]` (row 1: annotL2 to spot bad cells, clustR3, patient;
+  row 2: batch, sex, ethnicity), `UMAP_EXTRA_ROW = []`; single-valued or missing columns are skipped. Figure 3 is 2x2: `FIG3_COLORS = [annotL1, annotL2]` (row 1 unintegrated, row 2 integrated).
+  `plot_umaps` rules: points of patient / batch / sex / ethnicity are shuffled (`SHUFFLE_COLS`) so no group hides the others; sex is pink (F) / navy (M) (`SEX_COLORS`);
+  a column with more than `LEGEND_MAX` (60) categories (patient, clustR3) gets colours but no legend; other legends are split into as many columns as needed
+  (up to `LEGEND_MAX_COLS` = 4) to fit the panel height.
+- Cell QC cutoffs in annot.py are inclusive at both ends (`_qc_pass`: `>=` for `min*`, `<=` for `max*`), and their comments say so: `# keep cells with nCount >= minCount (min UMI per cell, inclusive)`.
+  Any new or copied annot.py keeps these comments (the template has them).
 - Marker panel and annotation vocabulary come from the dataset's `MARKERS` file in `markers/`
   (`pbmcMarkers.csv` for PBMC; other tissues need their own file with the same columns, incl. `Dir = neg` rows).
 - Standard metadata columns (`META_STD`) are the default; functions take the column list as an argument, so other
@@ -74,6 +80,9 @@ helper of a few lines into its caller instead of giving it its own function.
   (unknown age) and `"U"` (unknown sex) are valid. Author cell types go in `celltype.author` (else `"NIL"`).
 - `batch` is the sequencing batch (pool / chip / lane / run) unless the dataset script documents another choice. It comes from the metadata files, not a guess
   (see "Metadata sources" below); no batch information anywhere = `"NIL"`.
+- Author embeddings: if the raw file has an author PCA / UMAP, 0raw keeps them as `obsm['X_pca']` / `obsm['X_umap']` (only those present; a file
+  without them gets none). `umapHarmony` renames them to `X_pca_author` / `X_umap_author`; figure0 (author annotation) is drawn on
+  `X_umap_author`, else on the Harmony UMAP.
 - All cells after dropping samples; QC happens in annot.py.
 
 ## Metadata sources for `<ds>.0raw.py`
