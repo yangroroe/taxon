@@ -34,9 +34,13 @@ maxPctMT = None         # keep cells with pctMT <= maxPctMT  (max % mitochondria
 MARKERS = "pbmcMarkers.csv"   # marker file in datasets/pipeline/markers/ (or a full path): panel genes + annotation vocabulary
 DOTPLOT_ORDER = None     # L1 groups of MARKERS in dotplot order; None = order of the marker file
 
+# Label columns written by annotateClust (defaults; an atlas whose input already has annotL1 / annotL2 gives other names)
+L2_COL, L1_COL = "annotL2", "annotL1"
+CONF_COL, FLAG_COL = "annotConf", "annotFlag"
+
 # Figures
-UMAP_COLORS = ["annotL2", "clustR3", "patient", "batch", "sex", "ethnicity"]   # figures 1 / 2: row 1 = annotL2 (find bad cells), clustR3, patient; row 2 = batch, sex, ethnicity. Single-valued/missing columns are skipped; legends with > 60 entries are not drawn
-FIG3_COLORS = ["annotL1", "annotL2"]   # figure 3 (2x2): row 1 unintegrated, row 2 integrated
+UMAP_COLORS = [L2_COL, "clustR3", "patient", "batch", "sex", "ethnicity"]   # figures 1 / 2: row 1 = annotL2 (find bad cells), clustR3, patient; row 2 = batch, sex, ethnicity. Single-valued/missing columns are skipped; legends with > 60 entries are not drawn
+FIG3_COLORS = [L1_COL, L2_COL]   # figure 3 (2x2): row 1 unintegrated, row 2 integrated
 UMAP_EXTRA_ROW = []      # optional extra row of panels under UMAP_COLORS
 
 # ══════════════════════ END OF USER INPUT ═══════════════════════════════
@@ -125,7 +129,7 @@ if RUN == 1 and SUBCLUSTER:
     # ── 3b) Subcluster the saved clustering (never reclusters) ──────────
     adata = sc.read_h5ad(ANNOT_H5AD)
     cp.log_summary(adata, "Loaded clustered " + datasetName + ".annot.h5ad")
-    if "annotL2" in adata.obs:
+    if L2_COL in adata.obs:
         raise RuntimeError(f"{datasetName}.annot.h5ad is already final (RUN 2 done): redo RUN 1 with SUBCLUSTER = False first")
     adata = cp.subclustNmarkers(adata, clusterKey, SUBCLUSTER_RES, key_added=subKey,
                                 csvMarkers=claudePrefix + ".markers.csv",   # vs whole dataset + vs siblings
@@ -143,7 +147,7 @@ if RUN == 2:
     adata = sc.read_h5ad(ANNOT_H5AD)
     cp.log_summary(adata, "Loaded " + datasetName + ".annot.h5ad")
     annotKey = subKey if subKey in adata.obs else clusterKey               # subclusters if they were made
-    adata = cp.annotateClust(adata, CLAUDE_CSV, clusterKey=annotKey)   # annotL2, annotL1, qc_std
+    adata = cp.annotateClust(adata, CLAUDE_CSV, clusterKey=annotKey, l2=L2_COL, l1=L1_COL, confCol=CONF_COL, flagCol=FLAG_COL)   # annotL2, annotL1, annotConf, annotFlag, qc_std
     allCells = cp.with_removed(adata)                # + lowQual/doublet cells removed by an earlier RUN 2
     n_batch = allCells.obs["batch"].nunique()
     n_pat = allCells.obs["patient"].nunique()
@@ -151,7 +155,7 @@ if RUN == 2:
     for basis, fig, name in [("X_umap", "figure1_unintegrated", "unintegrated"),
                              ("X_umap_harmony", "figure2_integrated", f"integrated (Harmony on {INTEGRATE_BY})")]:
         cp.plot_umaps(allCells, [[(basis, c, titles[c]) for c in cols] for cols in [UMAP_COLORS, UMAP_EXTRA_ROW]],
-                      figPrefix + f".{fig}.png", f"{datasetName} {name}", labelled=("annotL2", "annotL1", clusterKey), centered=(clusterKey,))
+                      figPrefix + f".{fig}.png", f"{datasetName} {name}", labelled=(L2_COL, L1_COL, clusterKey), centered=(clusterKey,))
 
     # ── 6) Final object + figures (lowQual/doublet removed) ─────────────
     adata = cp.removeLowQual(adata)
@@ -165,9 +169,9 @@ if RUN == 2:
                           for c in FIG3_COLORS],
                   figPrefix + ".figure3_final.png", f"{datasetName} final (lowQual/doublet removed)", ncol=len(FIG3_COLORS))
     l1 = lambda c: c.split("_")[0][:-1]
-    adata.obs["annotL2"] = adata.obs["annotL2"].astype(str).astype("category")
-    adata.obs["annotL2"] = adata.obs["annotL2"].cat.reorder_categories(sorted(adata.obs["annotL2"].cat.categories,
+    adata.obs[L2_COL] = adata.obs[L2_COL].astype(str).astype("category")
+    adata.obs[L2_COL] = adata.obs[L2_COL].cat.reorder_categories(sorted(adata.obs[L2_COL].cat.categories,
         key=lambda c: (DOTPLOT_ORDER.index(l1(c)) if l1(c) in DOTPLOT_ORDER else len(DOTPLOT_ORDER), c)))
-    cp.plot_dotplot(adata, figPrefix + ".dotplot_final.png", "annotL2", markers=cp.marker_sections(MARKERS), diagonal=False, unique=False,
+    cp.plot_dotplot(adata, figPrefix + ".dotplot_final.png", L2_COL, markers=cp.marker_sections(MARKERS), diagonal=False, unique=False,
                     cd_names=cp.CD_NAMES)   # rows: cell types by lineage; columns: marker-file genes by L1 section (cp.marker_sections)
     cp.log.info("RUN 2 done")

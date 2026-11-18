@@ -46,6 +46,9 @@ META_STD_EXT = META_STD + [AUTHOR]
 TARGET_SUM = 1e4
 PCA, UMAP, PCA_H, UMAP_H, UMAP_AUTHOR = "X_pca", "X_umap", "X_pca_harmony", "X_umap_harmony", "X_umap_author"
 L2, L1, QC_STD = "annotL2", "annotL1", "qc_std"
+# obs columns written by later pipeline steps (default names): keeping one of them in computeQC may clash with that step
+DOWNSTREAM_KEYS = {"clustR3": "clustNmarkers", "clustR3sub": "subclustNmarkers", L2: "annotateClust", L1: "annotateClust",
+                   "annotConf": "annotateClust", "annotFlag": "annotateClust", QC_STD: "annotateClust"}
 
 # Values treated as missing metadata. Placeholders such as "NIL", "na" (unknown age)
 # and "U" (unknown sex) are deliberate and count as complete.
@@ -154,13 +157,22 @@ def ensure_raw_counts(adata):
 
 # ---------------------------------------------------- QC ---------------------------------------------------- #
 def computeQC(adata, symbol_col=None, mt_prefix=MT_PREFIX, ribo_prefix=RIBO_PREFIX, hb_pattern=HB_PATTERN,
-              obs_keep=META_STD_EXT, author=AUTHOR):
+              obs_keep=META_STD_EXT, author=AUTHOR, keepCols=None):
+    if keepCols:                                   # extra obs columns to keep on top of obs_keep (e.g. an atlas 0raw's labels)
+        obs_keep = list(obs_keep) + [c for c in keepCols if c not in obs_keep]
     if author in obs_keep and author not in adata.obs.columns:
         adata.obs[author] = NIL
         log.info(f"{author}: not provided, set to {NIL}")
     missing = [c for c in obs_keep if c not in adata.obs.columns]
     if missing:
         raise KeyError(f"[computeQC] obs is missing required columns: {missing}")
+    clash = {c: DOWNSTREAM_KEYS[c] for c in obs_keep if c in DOWNSTREAM_KEYS}
+    if clash:
+        log.info("WARNING: [computeQC] keeping columns that later steps write: "
+                 + ", ".join(f"{c} ({f})" for c, f in clash.items())
+                 + ". Fine if intended, but make sure they are not overwritten: pass other names to the step "
+                   "(annotateClust: l2= / l1= / confCol= / flagCol= / qc_std=), and a kept clustR3 / clustR3sub is replaced by "
+                   "clustNmarkers / subclustNmarkers.")
     symbols = (adata.var_names.to_series() if symbol_col is None else adata.var[symbol_col]).astype(str)
     adata.var["mt"] = symbols.str.startswith(mt_prefix).values
     adata.var["ribo"] = symbols.str.startswith(tuple(ribo_prefix)).values
@@ -633,9 +645,10 @@ def write_claude_template(adata, path, clusterKey="clustR3"):
 
 
 def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, discardLabels=DISCARD_LABELS,
-                  l2=L2, l1=L1, qc_std=QC_STD):
+                  l2=L2, l1=L1, qc_std=QC_STD, confCol=None, flagCol=None):
     cluster, celltype, l1col, conf, flag = CLAUDE_COLUMNS[:5]
-    confCol, flagCol = l2[:-2] + "Conf", l2[:-2] + "Flag"
+    confCol = confCol or l2[:-2] + "Conf"     # default: annotL2 -> annotConf / annotFlag; pass names when l2 does not end in "L2"
+    flagCol = flagCol or l2[:-2] + "Flag"
     ann = pd.read_csv(oupCLAUDE, dtype=str).fillna("")
     ann.columns = [c.strip() for c in ann.columns]
     if clusterKey in ann.columns and cluster not in ann.columns:
@@ -670,6 +683,10 @@ def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, di
         if bad:
             raise ValueError(f"[annotateClust] Labels not in the harmonised vocabulary: {bad}")
 
+    existing = [c for c in [l2, l1, confCol, flagCol, qc_std] if c in adata.obs.columns]
+    if existing:
+        log.info(f"[annotateClust] WARNING: overwriting existing obs columns {existing} "
+                 "(expected when RUN 2 is repeated; if they hold other labels, pass l2= / l1= / confCol= / flagCol= with new names)")
     ann = ann.set_index(cluster)
     cl = adata.obs[clusterKey].astype(str)
     adata.obs[l2] = cl.map(ann[celltype]).values
