@@ -86,6 +86,7 @@ Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) co
 - **Prompts for a whole run** (what to run, what to ask Claude at each stage): [workflow-prompts.md](workflow-prompts.md).
 - **Set up the pipeline** (new machine / teammate / first dataset): [setup.md](setup.md); it installs everything from `bundle/`, markers included.
 - **New dataset**: [new-dataset.md](new-dataset.md). Scripts are generated with the dataset name and paths filled in (setup.md).
+- **Figures 0-3, UMAP style (colours, dots, label lines), recreating them for a new dataset**: [figures.md](figures.md).
 - **Integration key**: `INTEGRATE_BY = "patient"` removes donor effects but patient is confounded with disease severity in disease cohorts; `"batch"` (sequencing chip) keeps biology. Compare the `batch`, `patient`, `disease`, `subtype` panels of figure 2 before choosing.
 - **Changing `cellPipe.py`**: it serves every dataset. Keep existing defaults and signatures, add options instead; test on small synthetic AnnData, never the real data; ask before committing.
 - **Log every change** to `cellPipe.py`, `markers/` or this skill in `/home/ouyangjfc/home/yylim/datasets/pipeline/CHANGELOG.md`:

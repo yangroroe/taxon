@@ -6,14 +6,10 @@ How to run, annotate or set up a dataset: the `pbmc-pipeline` skill (`skills/pbm
 
 ## monster2 is a shared server
 
-Teammates and the maintainer's boss run their own jobs here (some are other Claude sessions).
+Full server rules: the global `~/.claude/CLAUDE.md` on monster2, and `skills/pbmc-pipeline/server-rules.md`.
+Repeated here, because they matter most and another user's session may load neither:
 
-- **Never kill, signal, renice or modify a process you did not start.** Only touch `yylim` processes you started.
-- Stop a job by its exact PID (`kill <PID>`), recorded when you start it. Never `pkill -f` / `killall` with a name
-  pattern: it can match other users' jobs.
-- Any `pgrep`/`ps` lookup gets `-u yylim`. Wait with `while kill -0 <PID>; do sleep 30; done`.
-- Never read, edit, move or delete files outside `/home/ouyangjfc/home/yylim/`.
-- Long jobs: background with `nohup`; check `free -g` first, memory is shared. Keep thread counts moderate.
+- **Never kill, signal, renice or modify a process you did not start.** Stop a job by its exact PID, never `pkill -f` / `killall`. Any `ps` / `pgrep` lookup gets `-u yylim`.
 - Never run any part of the pipeline (a script, or a `cellPipe` function or figure re-render on real data): the maintainer runs it manually. Suggest the command and offer; run it only if the maintainer then says yes.
 
 ## Layout

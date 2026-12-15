@@ -49,7 +49,35 @@ part of the cluster), with the minority large enough to matter (~>10% of the clu
 - Subclusters under max(100 cells, 1% of the parent) are folded into a sibling; a cluster that does not split keeps
   its clustR3 label. Sibling subclusters of the same cell type get the same label (they merge in annotL2).
 
+## Over-clustering check (after a subclustering pass, before filling the template)
+
+The subclustering pass also writes two tables. Read both before labelling any subcluster:
+
+- `<ds>.claude.merge_candidates.csv`: one row per subcluster: `parent`, `n_cells`, `frac_of_parent`, `size_flag`
+  (< 100 cells or < 1% of the parent), `closest_sibling` and `n_markers_vs_closest` (the sibling with the fewest DE
+  genes), `distinct_flag` (< 10 DE genes vs that sibling), `merge_group` (siblings chained by merge-candidate pairs,
+  e.g. `6.0+6.2+6.3`), `stability_jaccard` (only if the stability check was switched on; < 0.5 = unstable) and
+  `suggestion` (`ok`, `small`, `merge with X`, `unstable`).
+- `<ds>.claude.sibling_markers.csv`: one row per sibling pair: `n_up` / `n_down` / `n_total` DE genes (Wilcoxon on
+  log-normalised counts, <= 2000 cells per subcluster, genes in >= 10% of either side, adj p < 0.05, |logFC| > 1),
+  `merge_candidate`, and the top genes up in each side (`top_up_in_a`, `top_up_in_b`).
+
+Rules:
+- Subclusters of one `merge_group` (or a pair with `merge_candidate = True`) get the **same `celltype`** unless the
+  marker file clearly justifies different labels: the separating genes (`top_up_in_a` / `top_up_in_b`, plus the
+  marker-file `_pct`) are specific markers of two different marker-file cell types, several-fold apart. A few DE genes
+  that are lineage-generic, ribosomal / MT, stress / interferon or patient-driven do not justify a split.
+- Note it in `evidence` on every flagged row: `merge: same label as <sibling> (<n> DE genes)`, or, when you keep them
+  apart, `kept apart from <sibling> (<n> DE genes): <gene> a/b%` with the deciding genes.
+- `small` rows: label by markers as usual, cap `confidence` at `medium` and say `small` in `evidence`.
+- `unstable` rows: a weak point (see Confidence); if all of a parent's subclusters are unstable, prefer one label.
+- Many merge candidates under one parent mean its resolution was too high: tell the user and suggest lowering that
+  parent's value in `SUBCLUSTER_RES` (or dropping it) and rerunning the subclustering pass.
+- In the summary for the user, list the merge groups and which you labelled the same or kept apart.
+
 ## Inputs to read
+
+- After a subclustering pass: `<ds>.claude.merge_candidates.csv` and `<ds>.claude.sibling_markers.csv` (see Over-clustering check above).
 
 - `<ds>.claude.geneexp.csv`: one row per cluster to annotate: `parent`, `n_cells`, `pct_of_parent`, `n_patients`,
   `top_patient_frac`, `median_nGene/nCount/pctMT`, `top_markers` (vs the whole dataset: identity),

@@ -5,7 +5,7 @@ Raw step (xxx.0raw.py) uses:
     setup_logger, log_summary, ensure_raw_counts, drop_incomplete_samples, check_raw_output, write_meta_csvs
 
 Annotation step (xxx.annot.py) uses:
-    computeQC, clean_genes, plot_qc_histograms, applyQC, umapHarmony, clustNmarkers, subclustNmarkers, plot_dotplot,
+    computeQC, clean_genes, plot_qc_histograms, applyQC, umapHarmony, clustNmarkers, subclustNmarkers (-> overcluster_checks), plot_dotplot,
     plot_author_annotation, write_claude_template, annotateClust, with_removed, removeLowQual,
     plot_umaps
 
@@ -428,7 +428,7 @@ PALETTE_MANY = 102
 # ==================================================== PART 3: annotation (xxx.annot.py) ==================================================== #
 MARKERS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "markers", "pbmcMarkers.csv")
 CLAUDE_COLUMNS = ["cluster", "celltype", "L1", "confidence", "flag", "evidence"]
-CLAUDE_FLAGS = {"", "none", "lowqual", "recluster"}
+CLAUDE_FLAGS = {"", "none", "lowqual", "recluster", "cycling"}
 DISCARD_LABELS = {"lowqual", "doublet"}
 
 
@@ -571,7 +571,10 @@ def clustNmarkers(adata, res=3, csvMarkers=None, csvAgent=None, markers=None, n_
 
 def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, csvMarkers=None,
                      csvAgent=None, markers=None, n_neighbors=15, n_top=30, max_cells_per_cluster=1000, seed=42,
-                     merge=False, res_all=0.8, min_cells=100, min_frac=0.01, global_cells_per_cluster=300, use_rep=PCA_H):
+                     merge=False, res_all=0.8, min_cells=100, min_frac=0.01, global_cells_per_cluster=300, use_rep=PCA_H,
+                     checks=True, checksPrefix=None, check_min_markers=10, check_stability=False):
+    # checks: run overcluster_checks after splitting -> <checksPrefix>.merge_candidates.csv / .sibling_markers.csv
+    # (checksPrefix default: csvMarkers / csvAgent without .markers.csv / .geneexp.csv). Failures only warn.
     key = key_added or clusterKey + "sub"
     parent_lab = adata.obs[clusterKey].astype(str)
     if isinstance(subclusters, str):
@@ -635,7 +638,154 @@ def subclustNmarkers(adata, clusterKey, subclusters, key_added=None, csvMarkers=
                            {"top_markers": mk_all, "top_markers_vs_siblings": mk_sib}, parentKey=clusterKey)
         tab.to_csv(csvAgent)
         log.info(f"[subclustNmarkers] Agent table ({len(tab)} rows) -> {csvAgent}")
+    if checks and is_sub.any():
+        out = checksPrefix or next((re.sub(r"(\.markers|\.geneexp)?\.csv$", "", p) for p in [csvMarkers, csvAgent] if p), None)
+        try:
+            overcluster_checks(adata, clusterKey, key, prefix=out, min_cells=min_cells, min_frac=min_frac,
+                               min_markers=check_min_markers, stability=check_stability, resolutions=subclusters,
+                               n_neighbors=n_neighbors, seed=seed, use_rep=use_rep)
+        except Exception as e:                     # the checks are advisory: never lose a subclustering pass to them
+            log.info(f"WARNING: [overcluster_checks] failed, subclustering output is unaffected: {e!r}")
     return adata
+
+
+def _jaccard_best(orig, new):
+    """For each original label: the best Jaccard overlap with any new label (same cells, same order)."""
+    ct = pd.crosstab(pd.Series(orig, name="o"), pd.Series(new, name="n"))
+    inter = ct.values
+    union = ct.sum(axis=1).values[:, None] + ct.sum(axis=0).values[None, :] - inter
+    return pd.Series((inter / union).max(axis=1), index=ct.index)
+
+
+def overcluster_checks(adata, parentKey, subKey, prefix=None, min_cells=100, min_frac=0.01, min_markers=10,
+                       max_cells=2000, padj=0.05, lfc=1.0, min_pct=0.1, n_list=10, stability=False,
+                       stability_cells=50_000, stability_seeds=(0, 1, 2), stability_dres=0.2, min_jaccard=0.5,
+                       resolutions=None, n_neighbors=15, seed=42, use_rep=PCA_H, target_sum=TARGET_SUM):
+    """Flag subclusters that may be over-split: too small, too few DE genes vs the closest sibling, or (optional) unstable.
+
+    Size: n_cells < min_cells or < min_frac of the parent. Distinctness: per parent with >= 2 subclusters, Wilcoxon of every
+    sibling pair on log-normalised counts (<= max_cells per subcluster, fixed seed; genes in >= min_pct of either subcluster);
+    a pair with < min_markers genes at adj p < padj and |logFC| > lfc is a merge candidate. Stability (stability=True): Leiden
+    within each parent on <= stability_cells cells with each seed at res -dres / res / +dres; median best Jaccard < min_jaccard.
+    Writes <prefix>.merge_candidates.csv and <prefix>.sibling_markers.csv when prefix is given; returns (candidates, pairs).
+    """
+    t0 = time.time()
+    sub_lab = adata.obs[subKey].astype(str).values
+    par_lab = adata.obs[parentKey].astype(str).values
+    sizes = pd.Series(sub_lab).value_counts()
+    par_n = pd.Series(par_lab).value_counts()
+    subs = sorted([s for s in sizes.index if "." in s], key=_natural_key)
+    parent_of = {s: par_lab[np.flatnonzero(sub_lab == s)[0]] for s in subs}
+    families = {}
+    for s in subs:
+        families.setdefault(parent_of[s], []).append(s)
+
+    cand = pd.DataFrame({"parent": [parent_of[s] for s in subs], "subcluster": subs,
+                         "n_cells": [int(sizes[s]) for s in subs]})
+    cand["frac_of_parent"] = (cand["n_cells"] / cand["parent"].map(par_n)).round(4)
+    cand["size_flag"] = (cand["n_cells"] < min_cells) | (cand["frac_of_parent"] < min_frac)
+
+    # ── distinctness: sibling pairs ──
+    rng = np.random.default_rng(seed)
+    rows = []
+    for parent, sibs in families.items():
+        if len(sibs) < 2:
+            continue
+        pick = _subsample(rng, sub_lab, sibs, max_cells)
+        X = _lognorm(adata, pick, target_sum=target_sum)
+        lab = sub_lab[pick]
+        pct = pd.DataFrame({s: np.asarray((X[lab == s] > 0).mean(axis=0)).ravel() for s in sibs}, index=adata.var_names)
+        for j, ref in enumerate(sibs[:-1]):
+            others = sibs[j + 1:]
+            keep_cells = np.isin(lab, [ref] + others)
+            # genes expressed in >= min_pct of ref or of at least one compared sibling (one gene set per reference)
+            genes = (pct[ref] >= min_pct) | (pct[others] >= min_pct).any(axis=1)
+            m = sc.AnnData(X[keep_cells][:, genes.values], obs=pd.DataFrame({"g": lab[keep_cells]}),
+                           var=pd.DataFrame(index=adata.var_names[genes.values]))
+            m.obs["g"] = m.obs["g"].astype("category")
+            sc.tl.rank_genes_groups(m, "g", groups=others, reference=ref, method="wilcoxon")
+            for a in others:
+                df = sc.get.rank_genes_groups_df(m, group=a)
+                sig = df[df["pvals_adj"] < padj]
+                up = sig[sig["logfoldchanges"] > lfc].sort_values("scores", ascending=False)
+                down = sig[sig["logfoldchanges"] < -lfc].sort_values("scores")
+                rows.append({"parent": parent, "sub_a": a, "sub_b": ref, "n_cells_a": int(sizes[a]), "n_cells_b": int(sizes[ref]),
+                             "n_up": len(up), "n_down": len(down), "n_total": len(up) + len(down),
+                             "merge_candidate": len(up) + len(down) < min_markers,
+                             "top_up_in_a": ";".join(up["names"].head(n_list)),
+                             "top_up_in_b": ";".join(down["names"].head(n_list))})
+    pairs = pd.DataFrame(rows, columns=["parent", "sub_a", "sub_b", "n_cells_a", "n_cells_b", "n_up", "n_down", "n_total",
+                                        "merge_candidate", "top_up_in_a", "top_up_in_b"])
+    t_de = time.time() - t0
+
+    closest, n_closest = {}, {}
+    for s in subs:
+        p = pairs[(pairs["sub_a"] == s) | (pairs["sub_b"] == s)]
+        if len(p):
+            r = p.loc[p["n_total"].idxmin()]
+            closest[s] = r["sub_b"] if r["sub_a"] == s else r["sub_a"]
+            n_closest[s] = int(r["n_total"])
+    cand["closest_sibling"] = cand["subcluster"].map(closest).fillna("")
+    cand["n_markers_vs_closest"] = cand["subcluster"].map(n_closest).astype("Int64")
+    cand["distinct_flag"] = (cand["n_markers_vs_closest"] < min_markers).fillna(False).astype(bool)
+    group = {s: s for s in subs}                   # merge_group: siblings linked by merge-candidate pairs (connected components)
+    find = lambda s: s if group[s] == s else find(group[s])
+    for a, b in pairs.loc[pairs["merge_candidate"], ["sub_a", "sub_b"]].itertuples(index=False):
+        group[find(a)] = find(b)
+    members = pd.Series({s: find(s) for s in subs})
+    members = members.map(members.groupby(members).apply(lambda g: "+".join(sorted(g.index, key=_natural_key))))
+    cand["merge_group"] = [m if "+" in m else "" for m in members.reindex(subs)]
+
+    # ── stability (optional) ──
+    cand["stability_jaccard"] = np.nan
+    if stability:
+        pcs = np.asarray(adata.obsm[use_rep])
+        res_of = {str(k): float(v) for k, v in (resolutions or adata.uns.get("subcluster", {}).get("resolutions", {})).items()}
+        frac = min(1.0, stability_cells / max(sum(int((par_lab == p).sum()) for p in families if len(families[p]) > 1), 1))
+        jac = {}
+        for parent, sibs in families.items():
+            if len(sibs) < 2 or parent not in res_of:
+                continue
+            idx = np.flatnonzero(par_lab == parent)
+            idx = np.sort(rng.choice(idx, size=max(int(len(idx) * frac), min(len(idx), 2 * min_cells)), replace=False))
+            sub = sc.AnnData(np.zeros((len(idx), 1), dtype=np.float32))
+            sub.obsm[use_rep] = pcs[idx]
+            sc.pp.neighbors(sub, use_rep=use_rep, n_neighbors=min(n_neighbors, len(idx) - 1), random_state=seed)
+            runs = []
+            for s_ in stability_seeds:
+                for dr in (-stability_dres, 0.0, stability_dres):
+                    sc.tl.leiden(sub, flavor="igraph", n_iterations=2, directed=False, resolution=max(res_of[parent] + dr, 0.05),
+                                 random_state=s_, key_added="stab")
+                    runs.append(_jaccard_best(sub_lab[idx], sub.obs["stab"].astype(str).values))
+            jac.update(pd.concat(runs, axis=1).median(axis=1).to_dict())
+        cand["stability_jaccard"] = cand["subcluster"].map(jac).round(3)
+    unstable = cand["stability_jaccard"] < min_jaccard
+
+    def suggest(r):
+        out = []
+        if r["size_flag"]:
+            out.append("small")
+        if r["distinct_flag"]:
+            out.append(f"merge with {r['closest_sibling']}")
+        if unstable[r.name]:
+            out.append("unstable")
+        return "; ".join(out) or "ok"
+    cand["suggestion"] = cand.apply(suggest, axis=1) if len(cand) else pd.Series(dtype=str)
+
+    if prefix:
+        cand.to_csv(prefix + ".merge_candidates.csv", index=False)
+        pairs.to_csv(prefix + ".sibling_markers.csv", index=False)
+    flagged = cand[cand["suggestion"] != "ok"]
+    log.info(f"[overcluster_checks] {len(subs)} subclusters in {sum(len(v) > 1 for v in families.values())} parents, "
+             f"{len(pairs)} sibling pairs: {int(cand['size_flag'].sum())} small, {int(pairs['merge_candidate'].sum())} pairs with "
+             f"< {min_markers} DE genes (adj p < {padj}, |logFC| > {lfc})"
+             + (f", {int(unstable.sum())} unstable (median Jaccard < {min_jaccard})" if stability else "")
+             + f"; DE {t_de / 60:.1f} min, total {(time.time() - t0) / 60:.1f} min"
+             + (f" -> {os.path.basename(prefix)}.merge_candidates.csv / .sibling_markers.csv" if prefix else ""))
+    for _, r in flagged.iterrows():
+        log.info(f"[overcluster_checks]   {r['subcluster']} ({r['n_cells']:,} cells, {r['frac_of_parent']:.1%} of {r['parent']}): "
+                 f"{r['suggestion']}" + (f" ({r['n_markers_vs_closest']} DE genes vs {r['closest_sibling']})" if r["closest_sibling"] else ""))
+    return cand, pairs
 
 
 def write_claude_template(adata, path, clusterKey="clustR3"):
@@ -672,7 +822,7 @@ def annotateClust(adata, oupCLAUDE, clusterKey="clustR3", allowedLabels=None, di
         log.info(f"[annotateClust] WARNING: clusters in the file but not in the data (ignored): {extra}")
     bad_flags = sorted(set(ann[flag]) - CLAUDE_FLAGS)
     if bad_flags:
-        raise ValueError(f"[annotateClust] Unknown flag values {bad_flags}; use none / lowQual / recluster")
+        raise ValueError(f"[annotateClust] Unknown flag values {bad_flags}; use none / lowQual / recluster / cycling")
     recl = sorted(ann.loc[ann[flag] == "recluster", cluster])
     if recl:
         raise ValueError(f"[annotateClust] Clusters flagged 'recluster': {recl}. Subclustering is not "
@@ -752,8 +902,17 @@ HEALTHY_COLOR = "#bdbdbd"
 ORDINAL_COLS = ("subtype", "severity", "timepoint", "who", "stage", "grade")
 ORDINAL_CMAP = ["#2c7bb6", "#74add1", "#abd9e9", "#fee090", "#fdae61", "#f46d43", "#d7191c", "#a50026"]
 
+AUTHOR_L1_PATTERNS = [("LymTn", r"(^|_)(gd|tgd)|gdt"), ("LymNK", r"^nk|(^|_)ilc"),
+                      ("Other", r"prog|hsc|hspc|platelet|(^|_)rbc|eryth|megak"), ("LymT4", r"treg|^th\d|cd4"),
+                      ("LymT8", r"cd8|mait"), ("LymBC", r"^b_|^b$|plasma|bcell"), ("MyeMn", r"mono|macro|neutro"),
+                      ("MyeDC", r"(^|_)(c|p|as)?dc\d*(_|$)"), ("LymT4", r"^t(_|$)")]
 
-def annot_palette(labels, markers=None, l1_colors=L1_COLORS):
+
+def author_l1(label, patterns=AUTHOR_L1_PATTERNS):
+    return next((l1 for l1, p in patterns if re.search(p, str(label).lower())), "Other")
+
+
+def annot_palette(labels, markers=None, l1_colors=L1_COLORS, l1_map=None):
     m = pd.read_csv(marker_path(markers))
     l1_of = dict(zip(m["Celltype"], m["L1"]))
     labels = [str(x) for x in labels]
@@ -761,7 +920,7 @@ def annot_palette(labels, markers=None, l1_colors=L1_COLORS):
     for lab in labels:
         if lab.lower() in DISCARD_LABELS:
             continue
-        l1 = lab if lab in l1_colors else l1_of.get(lab, next((k for k in l1_colors if lab.startswith(k)), lab.split("_")[0]))
+        l1 = lab if lab in l1_colors else (l1_map or {}).get(lab) or l1_of.get(lab, next((k for k in l1_colors if lab.startswith(k)), lab.split("_")[0]))
         if l1 not in l1_colors:
             return None
         group.setdefault(l1, []).append(lab)
@@ -799,7 +958,7 @@ def ordinal_palette(series, col="", ordinal_cols=ORDINAL_COLS, cmap=ORDINAL_CMAP
     return pal
 
 
-def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, inline=False):
+def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, inline=False, skip=()):
     coords = np.asarray(coords)[:, :2]
     labels = np.asarray(labels).astype(str)
     x0, y0 = coords.min(axis=0)
@@ -807,6 +966,8 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, 
     cx, w, h = (x0 + x1) / 2, x1 - x0, y1 - y0
     anchors = []
     for lab in pd.unique(labels):
+        if lab in skip:
+            continue
         pts = coords[labels == lab]
         anchors.append((lab, pts[np.argmin(((pts - np.median(pts, axis=0)) ** 2).sum(axis=1))]))
     if inline:
@@ -846,7 +1007,7 @@ def _repel_labels(ax, coords, labels, fontsize=TEXTFS, color_of=None, fit=True, 
 
 
 def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=3, max_patients=None, patient=PATIENT,
-               shuffle=SHUFFLE_COLS, palettes=COLUMN_PALETTES, count_cols=COUNT_COLS):
+               shuffle=SHUFFLE_COLS, palettes=COLUMN_PALETTES, count_cols=COUNT_COLS, skip_labels=()):
     groups = panels if panels and isinstance(panels[0], list) else [panels]
     n_pat = adata.obs[patient].nunique() if patient in adata.obs else 0
     single = {c for g in groups for _, c, _ in g if c in adata.obs
@@ -876,6 +1037,12 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
             plot.uns[f"{c}_colors"] = [palettes[c].get(str(k), PALETTE_FALLBACK) for k in plot.obs[c].cat.categories]
         elif f"{c}_colors" not in plot.uns and len(plot.obs[c].cat.categories) > PALETTE_MANY:
             plot.uns[f"{c}_colors"] = [sc.pl.palettes.default_102[i % PALETTE_MANY] for i in range(len(plot.obs[c].cat.categories))]
+        if c in labelled and c not in pals:
+            cats = plot.obs[c].cat.categories
+            if f"{c}_colors" not in plot.uns:
+                base = sc.pl.palettes.default_20 if len(cats) <= 20 else sc.pl.palettes.default_28 if len(cats) <= 28 else sc.pl.palettes.default_102
+                plot.uns[f"{c}_colors"] = [base[i % len(base)] for i in range(len(cats))]
+            pals[c] = dict(zip(cats, plot.uns[f"{c}_colors"]))
     top, bottom, left, right, hspace = 0.95, 0.02, 0.02, 0.98, 0.12
     H = 22 * len(rows)
     A = (top - bottom) * H / (len(rows) + (len(rows) - 1) * hspace)
@@ -896,7 +1063,7 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
         sc.pl.embedding(view, basis=basis, color=c, ax=ax, show=False, frameon=False, size=TEXTFS,
                         legend_loc="right margin" if len(plot.obs[c].cat.categories) <= LEGEND_MAX else None,
                         legend_fontsize=LEGENDFS, sort_order=False)
-        texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False, inline=c in centered) if c in labelled else []
+        texts[ax] = _repel_labels(ax, plot.obsm[basis], plot.obs[c].values, color_of=pals.get(c), fit=False, inline=c in centered, skip=skip_labels) if (c in labelled or c in centered) else []
         ax.set_title(t, fontsize=TITLE_FS)
         ax.set_box_aspect(1)
     fig.canvas.draw()
@@ -931,20 +1098,88 @@ def plot_umaps(adata, panels, path, title, labelled=(L2, L1), centered=(), ncol=
     log.info(f"[plot_umaps] Saved {path}")
 
 
-def plot_author_annotation(adata, path, col=AUTHOR, bases=(UMAP_AUTHOR, UMAP_H, UMAP)):
+def plot_cluster_umap(adata, path, clusterKey, bases=(UMAP, UMAP_H), titles=None, name=None):
+    bases = [b for b in bases if b in adata.obsm]
+    if clusterKey not in adata.obs or not bases:
+        log.info(f"[plot_cluster_umap] '{clusterKey}' or its UMAPs missing: skipped")
+        return
+    names = titles or {UMAP: "unintegrated", UMAP_H: "integrated (Harmony)", UMAP_AUTHOR: "author UMAP"}
+    plot = sc.AnnData(obs=adata.obs[[clusterKey]].astype(str).copy())
+    for b in bases:
+        plot.obsm[b] = np.asarray(adata.obsm[b])[:, :2]
+    plot_umaps(plot, [(b, clusterKey, f"{names.get(b, b)}: {clusterKey}") for b in bases], path,
+               name or f"{clusterKey} ({adata.obs[clusterKey].nunique()} clusters)",
+               labelled=(clusterKey,), centered=(clusterKey,), ncol=len(bases))
+
+
+def plot_subcluster_candidates(adata, path, clusterKey, subclusters, bases=(UMAP, UMAP_H), other="other", other_color="#d9d9d9"):
+    ids = [str(k) for k in subclusters]
+    bases = [b for b in bases if b in adata.obsm]
+    if clusterKey not in adata.obs or not bases or not ids:
+        log.info(f"[plot_subcluster_candidates] '{clusterKey}', UMAPs or clusters missing: skipped")
+        return
+    col = f"{clusterKey}_toSplit"
+    lab = adata.obs[clusterKey].astype(str)
+    plot = sc.AnnData(obs=pd.DataFrame({col: np.where(lab.isin(ids), lab, other)}, index=adata.obs_names))
+    for b in bases:
+        plot.obsm[b] = np.asarray(adata.obsm[b])[:, :2]
+    cols = sc.pl.palettes.default_20
+    pal = {k: cols[i % len(cols)] for i, k in enumerate(ids)}
+    pal[other] = other_color
+    names = {UMAP: "unintegrated", UMAP_H: "integrated (Harmony)"}
+    n = int(lab.isin(ids).sum())
+    plot_umaps(plot, [(b, col, f"{names.get(b, b)}: clusters to subcluster") for b in bases], path,
+               f"{clusterKey} clusters to subcluster ({len(ids)} clusters, {n:,} cells)",
+               palettes={col: pal}, centered=(col,), skip_labels=(other,), ncol=len(bases))   # cluster numbers at centroids, none on grey other
+
+
+def plot_subclusters(adata, path, clusterKey, subKey, subclusters, bases=(UMAP, UMAP_H), other="other", other_color="#d9d9d9"):
+    """Only the subclusters of the split clusters are coloured (shades of the parent colour used in plot_subcluster_candidates); everything else is grey."""
+    ids = [str(k) for k in subclusters]
+    bases = [b for b in bases if b in adata.obsm]
+    if subKey not in adata.obs or not bases or not ids:
+        log.info(f"[plot_subclusters] {subKey}, UMAPs or clusters missing: skipped")
+        return
+    lab = adata.obs[subKey].astype(str)
+    parent = lab.str.split(".").str[0]
+    hit = parent.isin(ids) & lab.str.contains(".", regex=False)
+    col = f"{subKey}_split"
+    plot = sc.AnnData(obs=pd.DataFrame({col: np.where(hit, lab, other)}, index=adata.obs_names))
+    for b in bases:
+        plot.obsm[b] = np.asarray(adata.obsm[b])[:, :2]
+    base_cols = sc.pl.palettes.default_20
+    pal = {other: other_color}
+    for i, k in enumerate(ids):
+        subs = sorted({x for x in lab[hit & (parent == k)].unique()}, key=lambda x: int(x.split(".")[1]))
+        rgb = np.array(matplotlib.colors.to_rgb(base_cols[i % len(base_cols)]))
+        for j, x in enumerate(subs):
+            f = j / max(len(subs) - 1, 1)               # 0 = darkest ... 1 = lightest shade of the parent colour
+            pal[x] = matplotlib.colors.to_hex(rgb * (0.7 + 0.3 * f) if f < 0.4 else rgb + (1 - rgb) * (f - 0.4) * 0.9)
+    names = {UMAP: "unintegrated", UMAP_H: "integrated (Harmony)"}
+    plot_umaps(plot, [(b, col, f"{names.get(b, b)}: subclusters") for b in bases], path,
+               f"{subKey}: {int(hit.sum()):,} cells in {hit.groupby(parent).any().sum()} split clusters",
+               palettes={col: pal}, centered=(col,), skip_labels=(other,), ncol=len(bases))
+
+
+def plot_author_annotation(adata, path, col=AUTHOR, bases=(UMAP_AUTHOR, UMAP, UMAP_H)):
     if col not in adata.obs or (_is_missing(adata.obs[col]) | (adata.obs[col].astype(str).str.strip().str.upper() == NIL)).all():
         log.info(f"[plot_author_annotation] No author cell types in obs['{col}']: figure0 skipped")
         return
-    basis = next((b for b in bases if b in adata.obsm), None)
-    if basis is None:
+    bases = [b for b in bases if b in adata.obsm]
+    if not bases:
         log.info("[plot_author_annotation] No UMAP in obsm: figure0 skipped")
         return
-    where = {UMAP_AUTHOR: "author UMAP", UMAP_H: "Harmony UMAP"}.get(basis, "UMAP")
-    log.info(f"[plot_author_annotation] Drawn on the {where}" + ("" if basis == UMAP_AUTHOR else f": no {UMAP_AUTHOR} in obsm"))
+    where = {UMAP_AUTHOR: "author UMAP", UMAP: "unintegrated", UMAP_H: "integrated (Harmony)"}
+    log.info("[plot_author_annotation] Drawn on: " + ", ".join(where.get(b, b) for b in bases)
+             + ("" if UMAP_AUTHOR in bases else f" (no {UMAP_AUTHOR} in obsm)"))
     plot = sc.AnnData(obs=adata.obs[[col]].astype(str).copy())
-    plot.obsm[basis] = np.asarray(adata.obsm[basis])[:, :2]
-    plot_umaps(plot, [(basis, col, f"{col} ({where})")], path, f"Author annotation ({adata.obs[col].nunique()} types)",
-               labelled=(col,), ncol=1)
+    for b in bases:
+        plot.obsm[b] = np.asarray(adata.obsm[b])[:, :2]
+    cats = sorted(plot.obs[col].unique())
+    pal = annot_palette(cats, l1_map={c: author_l1(c) for c in cats})
+    plot_umaps(plot, [(b, col, f"{where.get(b, b)}: {col}") for b in bases], path,
+               f"Author annotation ({adata.obs[col].nunique()} types)", labelled=(col,),
+               palettes={col: pal}, ncol=len(bases))
 
 
 CD_NAMES = {"FCGR3A": "CD16", "NCAM1": "CD56", "IL2RA": "CD25", "IL3RA": "CD123", "IL7R": "CD127", "SELL": "CD62L",

@@ -34,3 +34,5 @@ what the user says); no leftover placeholder or another person's path. A new mac
 
 `0raw.h5ad` contract (checked by `check_raw_output`): X = raw integer counts, unique gene symbols and barcodes,
 the 10 standard columns with no missing values.
+
+Figures 0-3 and how the UMAPs are drawn: [figures.md](figures.md).
