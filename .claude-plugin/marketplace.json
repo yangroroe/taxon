@@ -1,0 +1,14 @@
+{
+  "name": "yylim",
+  "description": "Claude Code workflows for the PBMC single-cell pipeline",
+  "owner": {
+    "name": "yangroroe"
+  },
+  "plugins": [
+    {
+      "name": "taxon",
+      "source": "./plugins/taxon",
+      "description": "Run, set up or annotate a PBMC single-cell dataset with the cellPipe pipeline."
+    }
+  ]
+}

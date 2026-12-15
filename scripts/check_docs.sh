@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Maintenance check for the documents that instruct a user or Claude.
+# plugin validate checks the manifests, never the Markdown, so this catches what it cannot.
+#
+# Scope: README.md, CLAUDE.md and the skill's own *.md - the files shipped to tell someone what to do.
+# Deliberately NOT scanned: docs/ (design records, which quote the author's real paths as evidence) and
+# CHANGELOG.md (history, where old paths are accurate). Those are records, not instructions.
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+SKILL="plugins/taxon/skills/pbmc-pipeline"
+FILES=(README.md CLAUDE.md "$SKILL"/*.md)
+fail=0
+
+# 1. A path into somebody's home. Catches the absolute form AND the tilde form, which is how the old
+#    skill actually wrote them. The configured interpreter default is the one allowed absolute path.
+# Allowed literals are removed from each line first, so a line cannot escape by also containing one.
+ALLOW='s#/home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan/bin/python##g; s#~/\.ssh##g; s#~/\.claude##g; s#~/\.git-credentials##g; s#~/taxon##g'
+if grep -n -E '(/home/[a-z][a-z0-9_-]*|~/)' "${FILES[@]}" | sed "$ALLOW" \
+   | grep -n -E '(/home/[a-z][a-z0-9_-]*|~/)'; then
+  echo "^ a path into a home directory in instructions - use the user_config values"; fail=1
+fi
+
+# 2. A user_config key that is not declared in plugin.json. Such a key renders literally into
+#    instructions Claude then follows. The whitelist is derived from the manifest, never duplicated.
+KEYS=$(python3 -c "
+import json
+print('|'.join(json.load(open('plugins/taxon/.claude-plugin/plugin.json'))['userConfig']))")
+if grep -n -o -E '\$\{user_config\.[A-Za-z0-9_-]*\}' "${FILES[@]}" \
+   | grep -v -E "\\\$\{user_config\.($KEYS)\}"; then
+  echo "^ user_config key not declared in plugin.json (declared: $KEYS)"; fail=1
+fi
+
+# 2b. Substitution happens in SKILL.md only - verified by probe. A reference file renders the
+#     placeholder literally, which is worse than writing the path, so it is an error anywhere else.
+if grep -n -o -E '\$\{user_config\.[A-Za-z0-9_-]*\}' README.md CLAUDE.md \
+     $(ls "$SKILL"/*.md | grep -v '/SKILL\.md$'); then
+  echo "^ user_config only substitutes in SKILL.md; elsewhere it renders literally"; fail=1
+fi
+
+# 3. The dataset layout that no longer exists, in any spelling, and the deleted bundle.
+if grep -n -E 'datasets/pbmc/|bundle/' "${FILES[@]}"; then
+  echo "^ stale dataset layout or a reference to the deleted bundle"; fail=1
+fi
+
+# 4. Personalisation: these documents ship to six other people.
+if grep -n -E '([A-Z][a-z]+ ){2}(runs|runs it|leaves|left)|Ask ([A-Z][a-z]+ ){2}|-u yylim|leaves? the lab|[A-Z][a-z]+ [A-Z][a-z]+.s (home|account|personal|separate)' "${FILES[@]}"; then
+  echo "^ names an individual, or refers to someone leaving, where it means whoever installed this"; fail=1
+fi
+
+# 5. The README must carry a working install command.
+if [ ! -s README.md ]; then
+  echo "MISSING README.md"; fail=1
+elif ! grep -q "plugin install taxon@yylim" README.md; then
+  echo "README.md does not carry the install command"; fail=1
+fi
+
+[ "$fail" -eq 0 ] && echo CLEAN
+exit $fail

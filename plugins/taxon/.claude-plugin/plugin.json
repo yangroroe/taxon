@@ -1,0 +1,35 @@
+{
+  "name": "taxon",
+  "version": "0.1.0",
+  "description": "Run, set up or annotate a PBMC single-cell dataset with the cellPipe pipeline (0raw -> annot RUN 1 -> fill claude.output.csv -> RUN 2).",
+  "author": {
+    "name": "yangroroe"
+  },
+  "keywords": [
+    "single-cell",
+    "pbmc",
+    "scanpy",
+    "annotation"
+  ],
+  "userConfig": {
+    "pipeline_dir": {
+      "type": "directory",
+      "title": "Pipeline folder",
+      "description": "Absolute path of your clone of this repository. cellPipe.py, markers/ and templates/ are read from here, and generated dataset scripts put it on sys.path.",
+      "required": true
+    },
+    "datasets_root": {
+      "type": "directory",
+      "title": "Datasets root",
+      "description": "Folder holding your dataset collections, laid out as <datasets_root>/<collection>/<ds>/ with rawData/, 0raw/ and annot/.",
+      "required": true
+    },
+    "python": {
+      "type": "file",
+      "title": "Python interpreter",
+      "description": "Interpreter that runs the pipeline. Needs scanpy, anndata >= 0.10, harmonypy, igraph, leidenalg, torch (CPU) and umap-learn; see env/PROVENANCE.md.",
+      "required": true,
+      "default": "/home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan/bin/python"
+    }
+  }
+}

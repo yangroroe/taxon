@@ -2,27 +2,26 @@
 
 Generic rules for every dataset. Dataset-specific choices (file names, metadata parsing, QC cutoffs, samples to
 drop, subclusters) live only in that dataset's scripts, never here or in the skill.
-How to run, annotate or set up a dataset: the `pbmc-pipeline` skill (`skills/pbmc-pipeline/`).
+How to run, annotate or set up a dataset: the `pbmc-pipeline` skill of the `taxon` plugin (`plugins/taxon/skills/pbmc-pipeline/`).
 
 ## monster2 is a shared server
 
-Full server rules: the global `~/.claude/CLAUDE.md` on monster2, and `skills/pbmc-pipeline/server-rules.md`.
+Full server rules: the global `~/.claude/CLAUDE.md` on monster2, and `plugins/taxon/skills/pbmc-pipeline/server-rules.md`.
 Repeated here, because they matter most and another user's session may load neither:
 
-- **Never kill, signal, renice or modify a process you did not start.** Stop a job by its exact PID, never `pkill -f` / `killall`. Any `ps` / `pgrep` lookup gets `-u yylim`.
-- Never run any part of the pipeline (a script, or a `cellPipe` function or figure re-render on real data): the maintainer runs it manually. Suggest the command and offer; run it only if the maintainer then says yes.
+- **Never kill, signal, renice or modify a process you did not start.** Stop a job by its exact PID, never `pkill -f` / `killall`. Any `ps` / `pgrep` lookup gets `-u $(whoami)`.
+- Never run any part of the pipeline (a script, or a `cellPipe` function or figure re-render on real data): the user runs it manually. Suggest the command and offer; run it only if the user then says yes.
 
 ## Layout
 
 ```
 datasets/
-├── pipeline/              this git repo: cellPipe.py, markers/, skills/, CHANGELOG.md (code only, no data)
-├── <collection>/<ds>/     e.g. pbmc/<ds>/
+├── <clone>/               this git repo: cellPipe.py, markers/, templates/, plugins/taxon/, env/, CHANGELOG.md (code only, no data)
+├── <collection>/<ds>/     e.g. Healthy-core/<ds>/
 │   ├── rawData/           inputs
 │   ├── 0raw/              <ds>.0raw.py and its outputs
 │   └── annot/             <ds>.annot.py, its outputs, figures/
 └── ...
-datasets_processed/        final objects copied by annot.py RUN 2 (<collection>_<ds>.annot.h5ad)
 ```
 
 Existing files in a dataset folder (older runs, author files) are never modified, moved or overwritten.
@@ -32,7 +31,7 @@ Existing files in a dataset folder (older runs, author files) are never modified
 | Script | Holds | Output |
 |---|---|---|
 | `<ds>.0raw.py` | everything dataset-specific: loading, sample/cell metadata, batch, gene handling, samples to drop. No QC. | `<ds>.0raw.h5ad` + sample/patient CSVs |
-| `<ds>.annot.py` | standard code: QC, Harmony, clustering, subclustering, annotation, figures; only its User Input block changes per dataset | `<ds>.annot.h5ad` (+ copy in `datasets_processed/`) |
+| `<ds>.annot.py` | standard code: QC, Harmony, clustering, subclustering, annotation, figures; only its User Input block changes per dataset | `<ds>.annot.h5ad` |
 
 Shared logic goes in `cellPipe.py`; scripts hold only configuration and dataset-specific code.
 annot.py calls, in order: `ensure_raw_counts`, `computeQC`, `clean_genes`, `plot_qc_histograms`, `applyQC`,
@@ -102,5 +101,5 @@ Sample / cell metadata (batch, timepoint, subtype, ...) comes from the files, ne
 
 - Keep existing defaults and function signatures; add options instead.
 - Test on small synthetic AnnData, never on real data.
-- Ask the maintainer before committing. Add a dated line to `CHANGELOG.md` for every change (what changed, any edit dataset
+- Ask the user before committing. Add a dated line to `CHANGELOG.md` for every change (what changed, any edit dataset
   scripts need, the commit hash).

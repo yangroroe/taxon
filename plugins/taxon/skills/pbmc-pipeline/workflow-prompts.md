@@ -144,13 +144,13 @@ For example 10x folders, csv / tsv matrices, loom, or a Seurat object.
 ## Stage 5: RUN 2 (final object and figures)
 
 - **You:** set `RUN = 2`. Run it. It removes the lowQual / doublet cells and writes figures 1-3, the final dotplot,
-  `<ds>.annot.h5ad` and the copy in `datasets_processed/`.
+  `<ds>.annot.h5ad`.
 
 > ### ▶ PROMPT
 > **"Check the `<ds>` final map."**
 
 - **Claude:** checks `figure3_final.png` against `markers/umap-reference/`, the neighbours and the log.
-- **Done when:** the log ends with `RUN 2 done` and `datasets_processed/<prefix>_<ds>.annot.h5ad` is updated.
+- **Done when:** the log ends with `RUN 2 done` and `<ds>.annot.h5ad` has been rewritten.
 
 ## Stage 6: relabel or refine (as often as needed)
 

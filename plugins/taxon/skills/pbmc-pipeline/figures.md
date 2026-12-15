@@ -1,7 +1,7 @@
 # Figures 0-3 of the cellPipe annot.py pipeline, and how to recreate them for a new dataset
 
 Written 2026-12-09 from `cellPipe.py` (`plot_umaps`, `_repel_labels`, `annot_palette`, `plot_author_annotation`, `plot_dotplot`)
-and `skills/pbmc-pipeline/bundle/templates/annot.template.py`. If the code changes, the code wins; update this file.
+and `templates/annot.template.py`. If the code changes, the code wins; update this file.
 
 ## 1. The figures
 
@@ -91,11 +91,11 @@ Full steps: `new-dataset.md` and `SKILL.md` (same folder). In short:
    First run with `QC_ONLY = True` for the QC histograms, choose the cutoffs, then `QC_ONLY = False`.
 4. RUN 1 (`RUN = 1, SUBCLUSTER = False`): Harmony, UMAP, Leiden, dotplot, **figure 0**.
 5. Subcluster if needed (`SUBCLUSTER = True` + `SUBCLUSTER_RES`), fill `<ds>.claude.output.csv`.
-6. RUN 2 (`RUN = 2`): **figures 1, 2**, remove lowQual/doublet, **figure 3**, final dotplot, copy to `datasets_processed/pbmc_<ds>.annot.h5ad`.
+6. RUN 2 (`RUN = 2`): **figures 1, 2**, remove lowQual/doublet, **figure 3**, final dotplot.
 7. To redraw only the figures later: RUN 2 is repeatable on a final object (annotation is re-applied; nothing is removed twice).
    The removed cells are kept in `uns["removed_cells"]` so figures 1 / 2 keep showing them.
 
-Per `CLAUDE.md`: the maintainer runs every step; Claude edits scripts and suggests the command.
+Per `CLAUDE.md`: the user runs every step; Claude edits scripts and suggests the command.
 
 Atlas difference: the Healthy-core atlas uses `dataset` instead of `batch` in `UMAP_COLORS`, the labels `annotL2_atlas` / `annotL1_atlas`,
 and `INTEGRATE_BY = "patient"`.

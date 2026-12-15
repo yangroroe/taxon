@@ -47,7 +47,7 @@ UMAP_EXTRA_ROW = []      # optional extra row of panels under UMAP_COLORS
 
 
 # ── Setup ───────────────────────────────────────────────────────────────
-import os, sys, shutil
+import os, sys
 for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"]:
     os.environ[v] = str(N_THREADS)              # must be set before numpy / scanpy / torch are imported
 import pandas as pd
@@ -67,7 +67,6 @@ prefix, figPrefix = OUT_DIR + datasetName + ".annot", FIG_DIR + datasetName + ".
 claudePrefix = OUT_DIR + datasetName + ".claude"
 ANNOT_H5AD = prefix + ".h5ad"
 CLAUDE_CSV = claudePrefix + ".output.csv"
-PROCESSED_H5AD = "<processed_dir>/pbmc_" + datasetName + ".annot.h5ad"   # copy of the final object
 os.makedirs(OUT_DIR, exist_ok=True); os.makedirs(FIG_DIR, exist_ok=True)
 
 QC = {"minCount": minCount, "maxCount": maxCount, "minGene": minGene, "maxGene": maxGene,
@@ -162,8 +161,6 @@ if RUN == 2:
     adata.write_h5ad(ANNOT_H5AD)
     cp.log_summary(adata, "Saved final " + datasetName + ".annot.h5ad")
     cp.write_meta_csvs(adata, prefix)               # <ds>.annot.sample.csv, <ds>.annot.patient.csv
-    shutil.copy2(ANNOT_H5AD, PROCESSED_H5AD)       # always copy the final object to datasets_processed/
-    cp.log.info(f"Copied final {datasetName}.annot.h5ad -> {PROCESSED_H5AD}")
 
     cp.plot_umaps(adata, [(b, c, f"{t}: {c}") for b, t in [("X_umap", "unintegrated"), ("X_umap_harmony", f"integrated (Harmony on {INTEGRATE_BY})")]
                           for c in FIG3_COLORS],

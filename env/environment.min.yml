@@ -1,0 +1,35 @@
+name: gongbaiwan
+channels:
+  - defaults
+dependencies:
+  - python=3.13
+  - pip
+  - seaborn
+  - scanpy
+  - numpy
+  - h5py
+  - statsmodels
+  - python-igraph
+  - jupyterlab
+  - tqdm
+  - python-graphviz
+  - umap-learn
+  - anndata
+  - graphviz
+  - pandas
+  - leidenalg
+  - ipykernel
+  - shapely
+  - requests
+  - progressbar2
+  - pynndescent
+  - matplotlib
+  - scipy
+  - numba
+  - pyreadr
+  - openpyxl
+  - python-dotenv
+  - pytables
+  - scikit-learn
+  - shap
+prefix: /home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan

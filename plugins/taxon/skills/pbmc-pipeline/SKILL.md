@@ -1,13 +1,19 @@
 ---
 name: pbmc-pipeline
-description: Run, set up or annotate a PBMC single-cell dataset with the user's cellPipe pipeline on monster2 (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for any dataset, set up this pipeline (new machine or teammate), add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
+description: Run, set up or annotate a PBMC single-cell dataset with the user's cellPipe pipeline (<dataset>.0raw.py -> <dataset>.annot.py RUN 1 -> fill <dataset>.claude.output.csv -> RUN 2). Use when asked to run 0raw/annot for any dataset, set up this pipeline (new machine or teammate), add a new PBMC dataset, change QC cutoffs / integration / clustering, annotate clusters or fill in claude.output.csv, or check on a running pipeline job.
 ---
 
 # PBMC pipeline (cellPipe)
 
-Shared code: `/home/ouyangjfc/home/yylim/datasets/pipeline/cellPipe.py` (git repo; every log records its commit).
-Datasets: `/home/ouyangjfc/home/yylim/datasets/pbmc/<dataset>/` with `rawData/`, `0raw/`, `annot/`, `annot/figures/`.
-Python env: **gongbaiwan** (`~/miniconda3/envs/gongbaiwan/bin/python`; has harmonypy, igraph, scanpy).
+Shared code: `${user_config.pipeline_dir}/cellPipe.py` (git repo; every log records its commit).
+Datasets: `${user_config.datasets_root}/<collection>/<ds>/` with `rawData/`, `0raw/`, `annot/`, `annot/figures/`.
+Collections on monster2: `Autoimmune`, `Healthy-core`, `Healthy-supp`, `Infect`, `scPert`, `tumorImmune`.
+Python env: `${user_config.python}` (has harmonypy, igraph, scanpy; exact versions in
+`${user_config.pipeline_dir}/env/PROVENANCE.md`).
+
+The reference documents below write these three as `<pipeline_dir>`, `<datasets_root>` and
+`<PY>`: substitution works in this file only, so take their values from the four paths above and never repeat a
+bracket back to the user in a command.
 
 monster2 is shared with teammates and the user's boss. Read [server-rules.md](server-rules.md) before starting, watching or stopping any job.
 
@@ -24,7 +30,7 @@ syntax checks (`py_compile`), and tests of a `cellPipe.py` change on small synth
 | Script | Does | Main output |
 |---|---|---|
 | `0raw/<ds>.0raw.py` | load raw counts, sample + cell metadata, batch, drop `DROP_SAMPLES` and incomplete samples, keep the author PCA / UMAP in `obsm` if the raw file has them. **No QC.** | `<ds>.0raw.h5ad`, `<ds>.0raw.sample.csv`, `.patient.csv` |
-| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden (`SUBCLUSTER = False`), or subcluster chosen clusters of the saved object (`SUBCLUSTER = True`). `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv`, copy `datasets_processed/pbmc_<ds>.annot.h5ad` |
+| `annot/<ds>.annot.py` | `RUN = 1`: gene QC + cell QC -> Harmony -> Leiden (`SUBCLUSTER = False`), or subcluster chosen clusters of the saved object (`SUBCLUSTER = True`). `RUN = 2`: annotate -> remove lowQual/doublet -> final figures | `<ds>.annot.h5ad` (overwritten by RUN 2), `<ds>.annot.sample.csv`, `.patient.csv` |
 
 Every setting lives in the boxed **USER INPUT** block at the top of each script. Edit only there.
 annot USER INPUT: `RUN`, `N_THREADS`, QC cutoffs (`minCount maxCount minGene maxGene minPctMT maxPctMT`, `None` = off), `QC_ONLY` (`True` = stop after the QC histograms), `INTEGRATE_BY` (`"patient"` or `"batch"`), `RES`, `SUBCLUSTER` (`False` = QC + clustering; `True` = only subcluster, never recluster), `SUBCLUSTER_RES` (`{"6": 0.8, ...}`), `MARKERS` (marker file: panel genes + annotation vocabulary, default `pbmcMarkers.csv`), `DOTPLOT_ORDER` (L1 groups of `MARKERS`), figure settings.
@@ -45,9 +51,6 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
    `SUBCLUSTER_RES` in annot.py and the user runs RUN 1 again (subclustering only, minutes; repeatable). Then fill in
    `<ds>.claude.output.csv`, see [annotation.md](annotation.md).
 5. **annot RUN 2**: set `RUN = 2`, run again. Loads `annot.h5ad`, annotates, writes figure1/figure2 (all cells), removes lowQual/doublet, overwrites `<ds>.annot.h5ad`, writes `<ds>.annot.sample.csv` / `.patient.csv`, figure3, `dotplot_final`.
-   **RUN 2 always copies the final object to `/home/ouyangjfc/home/yylim/datasets_processed/pbmc_<ds>.annot.h5ad`**
-   (overwrites the previous copy; check the log line `Copied final ...`). Every annot.py must keep this step:
-   if a dataset's script lacks it, add it before RUN 2 (see new-dataset.md).
    Figures 1/2 always include the lowQual/doublet cells: RUN 2 keeps the removed cells' labels and UMAP positions in
    `uns['removed_cells']` of the final object, and a later RUN 2 plots them again (`cp.with_removed`).
    Relabelling only needs RUN 2 again, not RUN 1.
@@ -55,7 +58,7 @@ The whole script runs each time; `RUN` picks the block. Never run parts of it un
 Background command (the user runs it; start it for them only if they say yes to your suggestion; check `free -g` first):
 
 ```bash
-cd ~/datasets/pbmc/<ds>/annot && nohup ~/miniconda3/envs/gongbaiwan/bin/python <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
+cd ${user_config.datasets_root}/<collection>/<ds>/annot && nohup ${user_config.python} <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
 echo $!          # record this PID
 ```
 
@@ -84,11 +87,18 @@ Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) co
 ## Other tasks
 
 - **Prompts for a whole run** (what to run, what to ask Claude at each stage): [workflow-prompts.md](workflow-prompts.md).
-- **Set up the pipeline** (new machine / teammate / first dataset): [setup.md](setup.md); it installs everything from `bundle/`, markers included.
+- **Set up the pipeline** (new machine / teammate / first dataset): [setup.md](setup.md); clone the repository, install the plugin, set the four config values.
 - **New dataset**: [new-dataset.md](new-dataset.md). Scripts are generated with the dataset name and paths filled in (setup.md).
 - **Figures 0-3, UMAP style (colours, dots, label lines), recreating them for a new dataset**: [figures.md](figures.md).
 - **Integration key**: `INTEGRATE_BY = "patient"` removes donor effects but patient is confounded with disease severity in disease cohorts; `"batch"` (sequencing chip) keeps biology. Compare the `batch`, `patient`, `disease`, `subtype` panels of figure 2 before choosing.
 - **Changing `cellPipe.py`**: it serves every dataset. Keep existing defaults and signatures, add options instead; test on small synthetic AnnData, never the real data; ask before committing.
-- **Log every change** to `cellPipe.py`, `markers/` or this skill in `/home/ouyangjfc/home/yylim/datasets/pipeline/CHANGELOG.md`:
+- **Check the clone before pipeline work**: `git -C ${user_config.pipeline_dir} fetch --quiet` and then
+  `git -C ${user_config.pipeline_dir} status -sb`. **The fetch is required**: on its own `status` compares HEAD with a
+  cached `origin/...` ref, so a clone that has never fetched reports no divergence however far `origin` has moved.
+  Fetching changes no file in the working tree. Say so when the clone is behind `origin` or has uncommitted
+  changes, and **never pull on the user's behalf**. One dataset should be produced
+  by one `cellPipe` commit (every log records it), so finish the current dataset and pull between datasets. If a pull
+  already happened mid-dataset, say plainly which applies: re-run from RUN 1, or accept that the logs name two commits.
+- **Log every change** to `cellPipe.py`, `markers/` or this skill in `${user_config.pipeline_dir}/CHANGELOG.md`:
   a line under today's date (newest first) saying what changed, any edit dataset scripts need, and the commit hash.
   Read CHANGELOG.md only when asked what changed or when a dataset script seems out of date.
