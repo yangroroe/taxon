@@ -177,6 +177,21 @@ for dir in "$SKILLS"/*; do
       deny "$s" "$name: must not write claude.output.csv" \
            '(fill|write|edit)[^.]{0,30}claude\.output\.csv'
       ;;
+    run1_annot_claudeLabel)
+      need "$s" "$name: must link the annotation rules" 'shared/annotation\.md'
+      for c in celltype L1 confidence flag evidence; do
+        need "$s" "$name: column $c not named" "$c"
+      done
+      need "$s" "$name: must run the position check" '(position check|nearest_clusters|umap-reference)'
+      need "$s" "$name: must handle the subcluster rows" 'clustR3sub'
+      need "$s" "$name: must keep rows already annotated" '(already annotated|already filled|keeps? the rows)'
+      need "$s" "$name: must say it may be invoked twice" '(twice|two passes|second time)'
+      need "$s" "$name: must show a summary before RUN 2" '(summary|before RUN 2)'
+      need "$s" "$name: must keep an unfittable cluster at low confidence" '(low confidence|closest label)'
+      need "$s" "$name: must never edit the marker file" '(never[^.]*marker file|not edit[^.]*marker)'
+      need "$s" "$name: must say relabelling needs RUN 2 only" '(RUN 2 only|only RUN 2|never RUN 1|not RUN 1)'
+      deny "$s" "$name: must not edit annot.py" '(edit|set|change)[^.]{0,24}annot\.py'
+      ;;
   esac
 done
 
