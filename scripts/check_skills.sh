@@ -73,7 +73,7 @@ for dir in "$SKILLS"/*; do
 
   # the six rules every skill carries
   need "$s" "$name: must say Claude never runs the pipeline" \
-       '(never run|does not run|the user runs|you run) '
+       '(never runs?|does not run|do not run|the user runs|you run)[ .,]'
   for key in pipeline_dir datasets_root python; do
     need "$s" "$name: missing \${user_config.$key}" '\$\{user_config\.'"$key"'\}'
   done
@@ -207,6 +207,19 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must explain removed_cells" 'removed_cells'
       need "$s" "$name: must say relabelling needs RUN 2 only" '(RUN 2 only|only RUN 2|never RUN 1|not RUN 1)'
       need "$s" "$name: must check the final map against the reference" '(umap-reference|figure3)'
+      ;;
+    query)
+      need "$s" "$name: must say it changes no file" '(changes no file|never changes a file|writes nothing|changes nothing)'
+      need "$s" "$name: must carry the whole-run map" '(run0_setup.*run1_QC|at a glance|whole run)'
+      need "$s" "$name: must carry the per-stage settings table" 'QC_ONLY'
+      for k in run0_setup run0_cleanH5ad run1_QC run1_annot_harmony run1_annot_subcluster run1_annot_claudeLabel run2_annot_UMAP summary; do
+        need "$s" "$name: must name the skill $k" "$k"
+      done
+      need "$s" "$name: must answer job-status questions" '(still running|job|nohup)'
+      need "$s" "$name: must read the dataset state before answering" '(before answering|read the log|check the object|current state)'
+      need "$s" "$name: the lowQual example must cover the recoverable case" 'removed_cells'
+      need "$s" "$name: the lowQual example must cover the cell-QC case" '(cell QC|cutoffs)'
+      need "$s" "$name: must say the two cases differ" '(not possible|cannot|impossible|two cases|which of the two)'
       ;;
   esac
 done
