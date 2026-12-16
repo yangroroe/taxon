@@ -2,11 +2,11 @@
 
 Generic rules for every dataset. Dataset-specific choices (file names, metadata parsing, QC cutoffs, samples to
 drop, subclusters) live only in that dataset's scripts, never here or in the skill.
-How to run, annotate or set up a dataset: the `pbmc-pipeline` skill of the `taxon` plugin (`plugins/taxon/skills/pbmc-pipeline/`).
+How to run, annotate or set up a dataset: the nine stage skills of the `taxon` plugin (`plugins/taxon/skills/`), with their common pages in `plugins/taxon/shared/`.
 
 ## monster2 is a shared server
 
-Full server rules: the global `~/.claude/CLAUDE.md` on monster2, and `plugins/taxon/skills/pbmc-pipeline/server-rules.md`.
+Full server rules: the global `~/.claude/CLAUDE.md` on monster2, and `plugins/taxon/shared/server-rules.md`.
 Repeated here, because they matter most and another user's session may load neither:
 
 - **Never kill, signal, renice or modify a process you did not start.** Stop a job by its exact PID, never `pkill -f` / `killall`. Any `ps` / `pgrep` lookup gets `-u $(whoami)`.

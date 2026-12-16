@@ -2,14 +2,20 @@
 # Maintenance check for the documents that instruct a user or Claude.
 # plugin validate checks the manifests, never the Markdown, so this catches what it cannot.
 #
-# Scope: README.md, CLAUDE.md and the skill's own *.md - the files shipped to tell someone what to do.
+# Scope: README.md, CLAUDE.md, every skill's SKILL.md and every shared page - the files shipped to
+# tell someone what to do.
 # Deliberately NOT scanned: docs/ (design records, which quote the author's real paths as evidence) and
 # CHANGELOG.md (history, where old paths are accurate). Those are records, not instructions.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-SKILL="plugins/taxon/skills/pbmc-pipeline"
-FILES=(README.md CLAUDE.md "$SKILL"/*.md)
+SKILLS=(plugins/taxon/skills/*/SKILL.md)
+SHARED=(plugins/taxon/shared/*.md)
+FILES=(README.md CLAUDE.md "${SKILLS[@]}" "${SHARED[@]}")
+MKT=$(python3 -c "import json;print(json.load(open('.claude-plugin/marketplace.json'))['name'])")
+if [ "${#SKILLS[@]}" -eq 0 ] || [ ! -e "${SKILLS[0]}" ]; then
+  echo "no SKILL.md found under plugins/taxon/skills - nothing to check"; exit 1
+fi
 fail=0
 
 # 1. A path into somebody's home. Catches the absolute form AND the tilde form, which is how the old
@@ -33,8 +39,7 @@ fi
 
 # 2b. Substitution happens in SKILL.md only - verified by probe. A reference file renders the
 #     placeholder literally, which is worse than writing the path, so it is an error anywhere else.
-if grep -n -o -E '\$\{user_config\.[A-Za-z0-9_-]*\}' README.md CLAUDE.md \
-     $(ls "$SKILL"/*.md | grep -v '/SKILL\.md$'); then
+if grep -n -o -E '\$\{user_config\.[A-Za-z0-9_-]*\}' README.md CLAUDE.md "${SHARED[@]}"; then
   echo "^ user_config only substitutes in SKILL.md; elsewhere it renders literally"; fail=1
 fi
 
@@ -51,8 +56,20 @@ fi
 # 5. The README must carry a working install command.
 if [ ! -s README.md ]; then
   echo "MISSING README.md"; fail=1
-elif ! grep -q "plugin install taxon@yylim" README.md; then
-  echo "README.md does not carry the install command"; fail=1
+elif ! grep -q "plugin install taxon@$MKT" README.md; then
+  echo "README.md does not carry the install command for marketplace '$MKT'"; fail=1
+fi
+
+# 6. A marketplace name that is not the one in marketplace.json. The install string is what people
+#    type; a stale one sends them to a marketplace they have not added. CHANGELOG.md records history.
+if grep -n -E "taxon@[A-Za-z0-9_-]+|marketplace (add|update|remove) [A-Za-z0-9_-]+" "${FILES[@]}" \
+   | grep -v -E "taxon@$MKT|marketplace (add|update|remove) ($MKT|~|\\.|/|<)"; then
+  echo "^ a marketplace name other than '$MKT' (from .claude-plugin/marketplace.json)"; fail=1
+fi
+
+# 7. The old skill folder is gone; nothing may still point at it.
+if grep -n -E "skills/pbmc-pipeline" "${FILES[@]}"; then
+  echo "^ points at the deleted pbmc-pipeline skill folder"; fail=1
 fi
 
 [ "$fail" -eq 0 ] && echo CLEAN

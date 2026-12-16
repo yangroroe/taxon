@@ -19,7 +19,7 @@ mkdir -p $HOME/datasets
 
 git clone git@github.com:yangroroe/taxon.git ~/taxon
 claude plugin marketplace add ~/taxon
-claude plugin install taxon@yylim \
+claude plugin install taxon@oylab \
   --config pipeline_dir=$HOME/taxon \
   --config datasets_root=$HOME/datasets \
   --config python=/home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan/bin/python
@@ -50,7 +50,7 @@ The three values:
 Then verify:
 
 ```bash
-bash ~/taxon/plugins/taxon/skills/pbmc-pipeline/check_install.sh $HOME/taxon
+bash ~/taxon/scripts/check_install.sh $HOME/taxon
 ```
 
 `check_install.sh` must print `OK`. It fails if `pipeline_dir` is wrong or the clone is incomplete -
@@ -61,8 +61,8 @@ the annotation position check rather than raise an error.
 
 ```bash
 git -C <pipeline_dir> pull                 # code, markers, templates: live immediately
-claude plugin marketplace update yylim     # re-read the marketplace
-claude plugin update taxon@yylim           # re-copy the skill, then restart Claude Code
+claude plugin marketplace update oylab     # re-read the marketplace
+claude plugin update taxon@oylab           # re-copy the skill, then restart Claude Code
 ```
 
 The pull alone updates `cellPipe.py`, `markers/` and `templates/`, because your scripts read those from
@@ -86,7 +86,8 @@ logs name two commits - say which, do not leave it implicit.
 ├── .claude-plugin/marketplace.json    marketplace `yylim`
 ├── plugins/taxon/                     the plugin
 │   ├── .claude-plugin/plugin.json     the four userConfig options
-│   └── skills/pbmc-pipeline/          this skill
+│   ├── skills/                        the nine stage skills
+│   └── shared/                        pages they share
 ├── cellPipe.py                        shared functions, serves every dataset
 ├── markers/                           pbmcMarkers.csv, umap-reference/ (incl. layout/)
 ├── templates/                         0raw.template.py, annot.template.py
@@ -156,13 +157,13 @@ and the logged commit). New datasets need no change; it only breaks if the clone
 
 ## 6. Verify (read-only, no real data)
 
-- `bash <pipeline_dir>/plugins/taxon/skills/pbmc-pipeline/check_install.sh <pipeline_dir>` prints `OK`.
+- `bash <pipeline_dir>/scripts/check_install.sh <pipeline_dir>` prints `OK`.
 - `<PY> -I -m py_compile <pipeline_dir>/cellPipe.py <pipeline_dir>/templates/*.py`
 - `<PY> -I -c "import sys; sys.path.insert(0, '<pipeline_dir>'); import cellPipe as cp; print(len(cp.load_markers('pbmcMarkers.csv')))"`
   prints the number of L1 groups.
-- `claude plugin list` shows `taxon@yylim`.
+- `claude plugin list` shows `taxon@oylab`.
 - In a session, ask Claude to state the three configured paths. Each must be a real absolute path; a
-  literal `${user_config...}` string means a key is misspelled in the skill text - report it, do not work
+  literal `user_config` placeholder left unsubstituted means a key is misspelled in the skill text - report it, do not work
   around it.
 - If 5b was done: the same import from a different working directory prints a path under `<pipeline_dir>`.
 
