@@ -3,9 +3,10 @@
 Use when someone says "set up this pipeline", "install taxon", "install cellPipe" or "set up a new
 dataset" on an account that has no pipeline yet.
 
-The pipeline is distributed as the **`taxon`** Claude Code plugin, from a private git repository. Nothing
-is copied by hand: the clone *is* the installation, so the documents you read and the `cellPipe.py` your
-scripts import are always the same commit, and `git pull` is the only update action.
+The pipeline is distributed as the **`taxon`** Claude Code plugin, from a private git repository. Your clone
+supplies `cellPipe.py`, the markers and the templates directly, so those are whatever commit you last
+pulled. The skill documents are **not** read from the clone: the install copies them, so updating takes
+two actions, not one (see Staying current).
 
 **Prerequisites** (both already true for this lab): your own Claude Code installation and login on this
 machine, and a GitHub account that can read the repository.
@@ -24,9 +25,11 @@ claude plugin install taxon@yylim \
   --config python=/home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan/bin/python
 ```
 
-The clone is added as a **local-path** marketplace, so the plugin loads in place from it. Changes take
-effect at the next session start or after `/reload-plugins`, with no version to bump. There is no
-`claude plugin configure` subcommand; to change a value later, use `/plugin` inside a session.
+The clone is added as a **local-path** marketplace, but installing still **copies** the `plugins/taxon`
+subtree into `~/.claude/plugins/cache/yylim/taxon/<version>/`, and the session reads the skill from that
+copy. The copy is keyed by the `version` in `plugin.json`, so a `git pull` alone never changes the skill
+you are running. There is no `claude plugin configure` subcommand; to change a value later, use
+`/plugin` inside a session.
 
 You type these three values **once**, in that install command. They are stored in your own
 `~/.claude/settings.json` and Claude reads them in every session afterwards - nobody has to state a path
@@ -56,7 +59,21 @@ the annotation position check rather than raise an error.
 
 ## 2. Staying current
 
-`git -C <pipeline_dir> pull`. That updates the code, the markers, the templates and this skill together.
+```bash
+git -C <pipeline_dir> pull                 # code, markers, templates: live immediately
+claude plugin marketplace update yylim     # re-read the marketplace
+claude plugin update taxon@yylim           # re-copy the skill, then restart Claude Code
+```
+
+The pull alone updates `cellPipe.py`, `markers/` and `templates/`, because your scripts read those from
+the clone. It does **not** update this skill. `plugin update` compares versions, so it re-copies only
+when the maintainer bumped `version` in `plugins/taxon/.claude-plugin/plugin.json`; if the version is
+unchanged it reports "already at the latest version" and leaves your old copy in place. To check what
+you are actually running:
+
+```bash
+grep -m1 '"version"' ~/.claude/plugins/cache/yylim/taxon/*/.claude-plugin/plugin.json
+```
 
 One dataset should be produced by one `cellPipe` commit, so finish the dataset you are on and pull
 between datasets. If you have already pulled mid-dataset, either re-run from RUN 1 or accept that the
@@ -144,7 +161,7 @@ and the logged commit). New datasets need no change; it only breaks if the clone
 - `<PY> -I -c "import sys; sys.path.insert(0, '<pipeline_dir>'); import cellPipe as cp; print(len(cp.load_markers('pbmcMarkers.csv')))"`
   prints the number of L1 groups.
 - `claude plugin list` shows `taxon@yylim`.
-- In a session, ask Claude to state the four configured paths. Each must be a real absolute path; a
+- In a session, ask Claude to state the three configured paths. Each must be a real absolute path; a
   literal `${user_config...}` string means a key is misspelled in the skill text - report it, do not work
   around it.
 - If 5b was done: the same import from a different working directory prints a path under `<pipeline_dir>`.

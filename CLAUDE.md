@@ -101,5 +101,10 @@ Sample / cell metadata (batch, timepoint, subtype, ...) comes from the files, ne
 
 - Keep existing defaults and function signatures; add options instead.
 - Test on small synthetic AnnData, never on real data.
+- **Bump `version` in `plugins/taxon/.claude-plugin/plugin.json` whenever anything under
+  `plugins/taxon/` changes.** Installed copies are keyed by that version: `claude plugin update` compares
+  version strings, so without a bump nobody - the user included - ever receives the change, and
+  `git pull` does not help, because the skill is served from
+  `~/.claude/plugins/cache/yylim/taxon/<version>/`, not from the clone.
 - Ask the user before committing. Add a dated line to `CHANGELOG.md` for every change (what changed, any edit dataset
   scripts need, the commit hash).

@@ -87,7 +87,7 @@ Decide each cluster in this order, using `<gene>_pct` (% of cells expressing) co
 ## Other tasks
 
 - **Prompts for a whole run** (what to run, what to ask Claude at each stage): [workflow-prompts.md](workflow-prompts.md).
-- **Set up the pipeline** (new machine / teammate / first dataset): [setup.md](setup.md); clone the repository, install the plugin, set the four config values.
+- **Set up the pipeline** (new machine / teammate / first dataset): [setup.md](setup.md); clone the repository, install the plugin, set the three config values.
 - **New dataset**: [new-dataset.md](new-dataset.md). Scripts are generated with the dataset name and paths filled in (setup.md).
 - **Figures 0-3, UMAP style (colours, dots, label lines), recreating them for a new dataset**: [figures.md](figures.md).
 - **Integration key**: `INTEGRATE_BY = "patient"` removes donor effects but patient is confounded with disease severity in disease cohorts; `"batch"` (sequencing chip) keeps biology. Compare the `batch`, `patient`, `disease`, `subtype` panels of figure 2 before choosing.
