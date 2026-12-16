@@ -124,6 +124,22 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must confirm the output contract in the log" 'Output contract'
       need "$s" "$name: must refuse a dataset folder that does not exist" '(does not exist|not found|no such dataset|cannot find)'
       ;;
+    run1_QC)
+      need "$s" "$name: must create annot.py from the template" 'annot\.template\.py'
+      need "$s" "$name: must set QC_ONLY" 'QC_ONLY'
+      for c in minCount maxCount minGene maxGene minPctMT maxPctMT; do
+        need "$s" "$name: cutoff $c not named" "$c"
+      done
+      need "$s" "$name: must own MARKERS" 'MARKERS'
+      need "$s" "$name: must own DOTPLOT_ORDER" 'DOTPLOT_ORDER'
+      need "$s" "$name: must own N_THREADS" 'N_THREADS'
+      need "$s" "$name: first pass leaves the cutoffs None" '(None|not applied|all off)'
+      need "$s" "$name: must refuse another dataset's cutoffs" \
+           "(never reuse|not reuse|never another dataset|this dataset's own)"
+      need "$s" "$name: must say a changed cutoff means this skill again" \
+           '(again|re-?run this|invoke this skill)'
+      need "$s" "$name: must name the histogram file" 'qc_histograms'
+      ;;
   esac
 done
 
