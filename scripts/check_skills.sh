@@ -192,6 +192,22 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must say relabelling needs RUN 2 only" '(RUN 2 only|only RUN 2|never RUN 1|not RUN 1)'
       deny "$s" "$name: must not edit annot.py" '(edit|set|change)[^.]{0,24}annot\.py'
       ;;
+    run2_annot_UMAP)
+      need "$s" "$name: must own UMAP_COLORS" 'UMAP_COLORS'
+      need "$s" "$name: must own UMAP_EXTRA_ROW" 'UMAP_EXTRA_ROW'
+      need "$s" "$name: must own FIG3_COLORS" 'FIG3_COLORS'
+      need "$s" "$name: must refuse a partly filled template" \
+           '(blank|empty row|not filled|partly filled)'
+      need "$s" "$name: must name the blank rows rather than proceed" \
+           '(name (the|which)|list the|say which) '
+      need "$s" "$name: must check the saved object read-only after the run" \
+           '(read-only|after the run)'
+      need "$s" "$name: must cover scripts generated before the template change" \
+           '(older script|already generated|generated before|existing dataset script)'
+      need "$s" "$name: must explain removed_cells" 'removed_cells'
+      need "$s" "$name: must say relabelling needs RUN 2 only" '(RUN 2 only|only RUN 2|never RUN 1|not RUN 1)'
+      need "$s" "$name: must check the final map against the reference" '(umap-reference|figure3)'
+      ;;
   esac
 done
 
