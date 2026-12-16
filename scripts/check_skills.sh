@@ -221,6 +221,23 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: the lowQual example must cover the cell-QC case" '(cell QC|cutoffs)'
       need "$s" "$name: must say the two cases differ" '(not possible|cannot|impossible|two cases|which of the two)'
       ;;
+    summary)
+      need "$s" "$name: must say it changes no file" '(changes no file|never changes a file|writes nothing|changes nothing)'
+      need "$s" "$name: must read both pipeline logs" 'pipeline_log'
+      need "$s" "$name: must read the decisions log" 'claude\.decisions\.log'
+      need "$s" "$name: must report time per stage" '(how long|time per stage|duration|elapsed)'
+      need "$s" "$name: must report the cutoffs as finally set" 'maxPctMT'
+      need "$s" "$name: must report cells before and after QC" '(before and after|after QC)'
+      need "$s" "$name: must report dropped samples with reasons" 'DROP_SAMPLES'
+      need "$s" "$name: must report samples dropped as incomplete" 'incomplete'
+      need "$s" "$name: must report the integration key" 'INTEGRATE_BY'
+      need "$s" "$name: must report whether subclustering happened" 'SUBCLUSTER'
+      need "$s" "$name: must report the confidence spread" 'confidence'
+      need "$s" "$name: must report the seeds" 'seed'
+      need "$s" "$name: must report N_THREADS" 'N_THREADS'
+      need "$s" "$name: must report the cellPipe commit per run" '(cellPipe commit|commit of each run|commit each run)'
+      need "$s" "$name: must never guess" '(not recorded|never guess|never infer)'
+      ;;
   esac
 done
 
