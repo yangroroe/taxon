@@ -114,6 +114,16 @@ for dir in "$SKILLS"/*; do
         need "$s" "$name: metadata column '$col' not named" "$col"
       done
       ;;
+    run0_cleanH5ad)
+      need "$s" "$name: must write 0raw.py from the template" '0raw\.template\.py'
+      need "$s" "$name: must own RAW_FILE" 'RAW_FILE'
+      need "$s" "$name: must own DROP_SAMPLES" 'DROP_SAMPLES'
+      need "$s" "$name: must report where batch comes from" '(batch[^.]*(comes from|read from|taken from)|where .{0,24}batch)'
+      need "$s" "$name: must say whether counts are in .X, a layer or .raw" '\.raw'
+      need "$s" "$name: must ask the user to check the sample and patient CSVs" '(0raw\.sample\.csv|sample\.csv)'
+      need "$s" "$name: must confirm the output contract in the log" 'Output contract'
+      need "$s" "$name: must refuse a dataset folder that does not exist" '(does not exist|not found|no such dataset|cannot find)'
+      ;;
   esac
 done
 
