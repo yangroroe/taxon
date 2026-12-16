@@ -73,7 +73,7 @@ for dir in "$SKILLS"/*; do
 
   # the six rules every skill carries
   need "$s" "$name: must say Claude never runs the pipeline" \
-       '(never runs?|does not run|do not run|the user runs|you run)[ .,]'
+       '[Cc]laude (does not|never) runs?|[Cc]laude runs nothing'
   for key in pipeline_dir datasets_root python; do
     need "$s" "$name: missing \${user_config.$key}" '\$\{user_config\.'"$key"'\}'
   done
@@ -91,6 +91,21 @@ for dir in "$SKILLS"/*; do
   # the two standing rules
   need "$s" "$name: missing the raw-counts rule" '\.X[^.]*raw counts|raw counts[^.]*\.X'
   need "$s" "$name: missing the seed rule" 'seed'
+
+  # M2: brackets are for the shared pages; a command in a SKILL.md must carry the real value
+  if awk '/^```/{inblock=!inblock; next} inblock' "$s" \
+     | grep -Eq '<(datasets_root|pipeline_dir|PY)>'; then
+    f "$name: a command block uses <brackets>; SKILL.md substitutes \${user_config.*}, use that"
+  fi
+
+  # I12: every skill states which read-only actions are always allowed
+  need "$s" "$name: must say read-only reads are always allowed" \
+       '(read-only|py_compile)[^.]{0,80}(always allowed|allowed without asking)|always allowed'
+
+  # I11: a link to a page that no longer exists
+  for dead in new-dataset setup workflow-prompts; do
+    deny "$s" "$name: links the deleted page $dead.md" "[^a-z-]$dead\.md"
+  done
 
   # shared pages it must link, and every shared link must resolve
   for page in server-rules pipeline-basics; do
@@ -139,6 +154,8 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must say a changed cutoff means this skill again" \
            '(again|re-?run this|invoke this skill)'
       need "$s" "$name: must name the histogram file" 'qc_histograms'
+      need "$s" "$name: must say a reclustering needs claude.output.csv deleted" \
+           '[Dd]elete[^\n]{0,60}claude\.output\.csv'
       ;;
     run1_annot_harmony)
       need "$s" "$name: must set QC_ONLY False" 'QC_ONLY'
@@ -153,6 +170,12 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must warn the run is long" '(hours|long run|overnight)'
       need "$s" "$name: must tell the user to check free memory" 'free -g'
       need "$s" "$name: must give the background command and the PID" '(nohup|PID)'
+      need "$s" "$name: must say a reclustering needs claude.output.csv deleted" \
+           '[Dd]elete[^\n]{0,60}claude\.output\.csv'
+      deny "$s" "$name: must not claim RUN 1 always writes an empty template" \
+           'an empty[^.]{0,20}claude\.output\.csv'
+      need "$s" "$name: N_THREADS must defer to run1_QC as its owner" \
+           'run1_QC[^.]{0,80}N_THREADS|N_THREADS[^.]{0,80}run1_QC'
       ;;
     run1_annot_subcluster)
       need "$s" "$name: must say the stage is optional" 'optional'
@@ -174,8 +197,10 @@ for dir in "$SKILLS"/*; do
            '(thrown away|lost|labelled again|label them again|again from scratch)'
       need "$s" "$name: must detect a run still in progress from the log" \
            '(still running|in progress|not finished|half-written)'
-      deny "$s" "$name: must not write claude.output.csv" \
-           '(fill|write|edit)[^.]{0,30}claude\.output\.csv'
+      need "$s" "$name: must handle a dataset already finalised by RUN 2" \
+           'RUN 2 done|already final'
+      need "$s" "$name: must state that it never writes claude.output.csv" \
+           'never (fills?|writes?|edits?)[^\n]{0,40}claude\.output\.csv'
       ;;
     run1_annot_claudeLabel)
       need "$s" "$name: must link the annotation rules" 'shared/annotation\.md'
@@ -190,7 +215,12 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must keep an unfittable cluster at low confidence" '(low confidence|closest label)'
       need "$s" "$name: must never edit the marker file" '(never[^.]*marker file|not edit[^.]*marker)'
       need "$s" "$name: must say relabelling needs RUN 2 only" '(RUN 2 only|only RUN 2|never RUN 1|not RUN 1)'
-      deny "$s" "$name: must not edit annot.py" '(edit|set|change)[^.]{0,24}annot\.py'
+      need "$s" "$name: must check the pipeline log before trusting the tables" \
+           'pipeline_log'
+      need "$s" "$name: must warn the tables may be from the previous run" \
+           '(previous run|stale|earlier run)'
+      need "$s" "$name: must state that it never edits annot.py" \
+           'never (edits?|sets?|changes?)[^.]{0,30}annot\.py'
       ;;
     run2_annot_UMAP)
       need "$s" "$name: must own UMAP_COLORS" 'UMAP_COLORS'
@@ -198,6 +228,14 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must own FIG3_COLORS" 'FIG3_COLORS'
       need "$s" "$name: must refuse a partly filled template" \
            '(blank|empty row|not filled|partly filled)'
+      need "$s" "$name: must say RUN 2 itself raises on a missing celltype" \
+           '(raises|error|stops with)'
+      need "$s" "$name: the condition is a filled celltype, not a non-blank row" \
+           'celltype'
+      deny "$s" "$name: must not claim RUN 2 carries empty labels through" \
+           'does not stop for it|carried into the final object as empty'
+      need "$s" "$name: must give a method for the read-only raw-count check" \
+           '(backed=|read_h5ad)'
       need "$s" "$name: must name the blank rows rather than proceed" \
            '(name (the|which)|list the|say which) '
       need "$s" "$name: must check the saved object read-only after the run" \

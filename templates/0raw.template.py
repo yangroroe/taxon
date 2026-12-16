@@ -6,7 +6,7 @@ No QC here: gene QC and cell QC are in <ds>.annot.py.
 Log: 0raw/<ds>.0raw.pipeline_log.txt (appended each run)
 
 Template: sections 1-3 are the only dataset-specific code (marked TODO); everything else stays as is.
-Placeholders <ds>, <dataset_dir>, <pipeline_dir> are filled in when the script is generated (setup.md).
+Placeholders <ds>, <dataset_dir>, <pipeline_dir> are filled in when the script is generated.
 """
 
 # ╔════════════════════════════════════════════════════════════════════╗

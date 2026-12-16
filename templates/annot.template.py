@@ -78,10 +78,11 @@ cp.setup_logger(prefix + ".pipeline_log.txt", datasetName + ".annot", mode="a")
 mode = {1: "subclustering" if SUBCLUSTER else "QC + clustering", 2: "annotation + final figures"}[RUN]
 cp.log.info(f"===== RUN {RUN}: {mode} ({N_THREADS} threads) =====")
 cp.log.info(f"MARKERS = {cp.marker_path(MARKERS)}")
-_seed = lambda fn: inspect.signature(fn).parameters["seed"].default
-cp.log.info(f"Seeds: PCA/Harmony {_seed(cp.umapHarmony)}, neighbours/UMAP {_seed(cp.run_umap)}, "
-            f"Leiden/subsampling {_seed(cp.clustNmarkers)} | N_THREADS = {N_THREADS} "
-            f"(reproducible at a fixed thread count)")
+_seed = lambda fn, k="seed": inspect.signature(fn).parameters[k].default
+cp.log.info(f"Seeds: PCA {_seed(cp.umapHarmony)}, Harmony {_seed(cp.run_harmony)}, "
+            f"neighbours/UMAP {_seed(cp.run_umap)}, Leiden/subsampling {_seed(cp.clustNmarkers)}, "
+            f"subcluster stability {_seed(cp.overcluster_checks, 'stability_seeds')} | "
+            f"N_THREADS = {N_THREADS} (reproducible at a fixed thread count)")
 
 
 # ════════════════════════════ RUN 1 ══════════════════════════════════════
@@ -163,6 +164,7 @@ if RUN == 2:
     # ── 6) Final object + figures (lowQual/doublet removed) ─────────────
     adata = cp.removeLowQual(adata)
     if not cp._is_raw_counts(adata.X):
+        cp.log.info("FAILED: .X does not hold raw counts; the final annot.h5ad was NOT written")
         raise ValueError(f"[{datasetName}] .X does not hold raw counts; refusing to write the final "
                          f"annot.h5ad. Normalised values must live in a layer, never in .X")
     cp.log.info("Raw counts in .X: confirmed before the final write")

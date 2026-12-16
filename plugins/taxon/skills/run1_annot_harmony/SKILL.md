@@ -21,6 +21,8 @@ Claude does not run `<ds>.annot.py` on real data. This is the longest run in the
 it is the user's decision. Edit the settings, say what changed, give the command. Offer to run it;
 run it only if the user then says yes, and that yes covers that one run.
 
+Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
+
 ## Precondition
 
 `annot/figures/<ds>.annot.qc_histograms.pdf` exists, and the six cutoffs are **not all `None`**.
@@ -49,12 +51,15 @@ Name the alternative in one line so the user knows it exists, then move on:
 that is confounded with the donor, which matters in a disease cohort where sicker donors were run
 together. Switch only when the user asks, and record their reason in the decisions log.
 
-### `RES` and `N_THREADS`
+### `RES`, and `N_THREADS` on request
 
-The template's values unless the user says otherwise. `RES` is the Leiden resolution and names the
-cluster column, `clustR3` at the default. `N_THREADS` stays moderate on this shared machine, and
-runs are reproducible at a fixed value — see
-[pipeline-basics.md](../../shared/pipeline-basics.md).
+`RES` belongs to this skill: it is the Leiden resolution and names the cluster column, `clustR3` at
+the default. Use the template's value unless the user says otherwise.
+
+**`N_THREADS` is owned by `run1_QC`**, which creates the file. This is the stage where it matters,
+so raise it here if the user asks — this is the hours-long run — and say that you are changing a
+setting another skill owns, so the change is visible. Runs are reproducible at a fixed thread count;
+see [pipeline-basics.md](../../shared/pipeline-basics.md).
 
 ## Starting the run
 
@@ -64,7 +69,7 @@ memory first and start it in the background with the PID recorded. The command i
 
 ```
 free -g
-cd <datasets_root>/<collection>/<ds>/annot && nohup <PY> <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
+cd ${user_config.datasets_root}/<collection>/<ds>/annot && nohup ${user_config.python} <ds>.annot.py > <ds>.annot.nohup.out 2>&1 &
 echo $!          # record this PID
 ```
 
@@ -73,7 +78,19 @@ echo $!          # record this PID
 - `annot/<ds>.annot.h5ad`, clustered
 - `<ds>.claude.geneexp.csv` and `<ds>.claude.markers.csv`, one entry per cluster
 - `figures/<ds>.annot.dotplot_clustR3.png`
-- an empty `<ds>.claude.output.csv`
+- `<ds>.claude.output.csv` — **empty only the first time**
+
+### Running RUN 1 again invalidates an existing template
+
+`write_template` keeps a `<ds>.claude.output.csv` that already holds cell types and only logs that it
+did. But a second RUN 1 applies different cutoffs or a different resolution, so Leiden produces
+different clusters under the same ids `0..n`. RUN 2 then raises only if a cluster has **no** row —
+extra rows are a warning — so a rerun that yields the same number of clusters, or fewer, writes a
+final object whose labels belong to the previous clustering, with no error and finished-looking
+figures.
+
+**So before any second RUN 1 that reclusters: delete `<ds>.claude.output.csv`.** Say what it costs —
+the labelling has to be done again — so the user can decide whether the rerun is worth it.
 
 Next: `run1_annot_subcluster` to judge whether any cluster needs splitting — **an optional stage** —
 or straight to `run1_annot_claudeLabel` if you would rather label what is there.

@@ -20,6 +20,8 @@ and [pipeline-basics.md](../../shared/pipeline-basics.md) for the two scripts an
 Claude does not run `<ds>.annot.py` at any setting on real data. Edit the settings, say what changed,
 give the command. Offer to run it; run it only if the user then says yes.
 
+Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
+
 ## Precondition
 
 `0raw/<ds>.0raw.h5ad` exists and its log says `Output contract: OK`.
@@ -45,7 +47,11 @@ owns:
 - `DOTPLOT_ORDER` — the L1 groups of `MARKERS` in dotplot order; `None` keeps the marker file's own
   order.
 - `N_THREADS` — moderate on this shared machine. Runs are reproducible at a fixed value; see
-  [pipeline-basics.md](../../shared/pipeline-basics.md).
+  [pipeline-basics.md](../../shared/pipeline-basics.md). `run1_annot_harmony` may raise it on the
+  user's request for the long run, and says so when it does.
+- `L2_COL`, `L1_COL`, `CONF_COL`, `FLAG_COL` — the label column names. The defaults `annotL2` and
+  `annotL1` suit every PBMC dataset. Change them only for an atlas whose input already carries those
+  names, which would otherwise be overwritten.
 
 ## 2. First pass: histograms only
 
@@ -72,6 +78,12 @@ each cutoff removes, as a count and a percentage, before the user accepts it.
 
 If the user changes a cutoff, set it and run **this skill again**, not the next one. The histograms
 are redrawn with the new thresholds so the effect is visible before the long run.
+
+**If the dataset has already been clustered and labelled, a changed cutoff invalidates the labels.**
+A second RUN 1 keeps cells differently, so Leiden gives different clusters under the same ids, while
+`<ds>.claude.output.csv` survives untouched. Delete `<ds>.claude.output.csv` before the rerun, and
+say plainly that the labelling will have to be done again — otherwise RUN 2 writes a final object
+labelled from the previous clustering without raising anything.
 
 When the cutoffs are settled, the next skill is `run1_annot_harmony`, which sets
 `QC_ONLY = False` and does the real work.

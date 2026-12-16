@@ -26,7 +26,7 @@ claude plugin install taxon@oylab \
 ```
 
 The clone is added as a **local-path** marketplace, but installing still **copies** the `plugins/taxon`
-subtree into `~/.claude/plugins/cache/yylim/taxon/<version>/`, and the session reads the skill from that
+subtree into `~/.claude/plugins/cache/oylab/taxon/<version>/`, and the session reads the skill from that
 copy. The copy is keyed by the `version` in `plugin.json`, so a `git pull` alone never changes the skill
 you are running. There is no `claude plugin configure` subcommand; to change a value later, use
 `/plugin` inside a session.
@@ -72,7 +72,7 @@ unchanged it reports "already at the latest version" and leaves your old copy in
 you are actually running:
 
 ```bash
-grep -m1 '"version"' ~/.claude/plugins/cache/yylim/taxon/*/.claude-plugin/plugin.json
+grep -m1 '"version"' ~/.claude/plugins/cache/oylab/taxon/*/.claude-plugin/plugin.json
 ```
 
 One dataset should be produced by one `cellPipe` commit, so finish the dataset you are on and pull
@@ -175,8 +175,8 @@ and the logged commit). New datasets need no change; it only breaks if the clone
    placeholders with this dataset's values (section 4), then run the checks listed there and show the
    filled lines to the user.
 3. Look at the inputs (read-only, backed mode for big files) and write only sections 1-3 of the 0raw
-   script (author PCA / UMAP kept in `obsm` if the file has them: new-dataset.md); set `RAW_FILE` and
-   `DROP_SAMPLES` in its USER INPUT. Follow new-dataset.md for the contract and the annot settings.
+   script (author PCA / UMAP kept in `obsm` if the file has them); set `RAW_FILE` and
+   `DROP_SAMPLES` in its USER INPUT. `/taxon:run0_cleanH5ad` does this and states the contract.
 4. Do not run anything on real data: give the user the commands. Running and annotating follow SKILL.md.
 
 ## Never

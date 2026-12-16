@@ -95,11 +95,24 @@ the exact versions, the platform and the packager versions needed to rebuild it 
 ## Updating
 
 ```bash
-git -C ~/taxon pull
+git -C ~/taxon pull                        # code, markers, templates: live immediately
+claude plugin marketplace update oylab     # re-read the marketplace
+claude plugin update taxon@oylab           # re-copy the skills, then restart Claude Code
 ```
 
-That updates the code, the markers, the templates and the skill together — there is no separate plugin
-update. Changes take effect at the next session start, or after `/reload-plugins`.
+**The pull alone does not update the skills.** Your scripts read `cellPipe.py`, `markers/` and
+`templates/` from the clone, so those are current the moment you pull. The skills are a *copy*, made
+at install time under `~/.claude/plugins/cache/oylab/taxon/<version>/`, and your session reads them
+from there.
+
+`claude plugin update` compares version strings. If the maintainer did not bump `version` in
+`plugins/taxon/.claude-plugin/plugin.json`, it reports "already at the latest version" and leaves
+your old copy in place — the same message you get when you really are current. To see what you are
+actually running:
+
+```bash
+grep -m1 '"version"' ~/.claude/plugins/cache/oylab/taxon/*/.claude-plugin/plugin.json
+```
 
 Claude reports when your clone is behind `origin`, but never pulls for you. **One dataset should be
 produced by one `cellPipe` commit**, so finish the dataset you are on and pull between datasets. Every

@@ -19,12 +19,22 @@ marker rules, the confidence rubric and the position check.
 
 ## The user runs the pipeline, never Claude
 
-This skill runs nothing at all. It reads tables and writes one CSV. The user runs RUN 2 afterwards.
+Claude does not run any part of the pipeline here: this skill reads tables and writes one CSV, and
+the user runs RUN 2 afterwards. Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
 
 ## Precondition
 
 `<ds>.claude.geneexp.csv`, `<ds>.claude.markers.csv` and `<ds>.claude.output.csv` all exist in
 `annot/`.
+
+**Read `annot/<ds>.annot.pipeline_log.txt` before trusting any of them.** The three files existing
+is not enough: if a RUN 1 or a subcluster pass is running right now, the previous run's
+`geneexp.csv`, `markers.csv` and `output.csv` are all still on disk and all agree with each other,
+so nothing looks wrong. Labelling then describes a clustering that is being replaced as you write.
+
+Check that the log's last entry is a finished run, and that it is **newer than the tables**. If a
+run is in progress, say so, give `tail -f` on the log, and stop. Stale tables from an earlier run
+are the one failure this precondition exists to catch.
 
 If the output template is missing, RUN 1 has not finished — say so and point at
 `run1_annot_harmony`. If the cluster ids in the tables and the template disagree, say so and stop:
@@ -51,10 +61,12 @@ Once for the clusters that will not be split, and again after a subclustering pa
 `clustR3sub` rows. On the second pass, replace the rows of the split clusters with their new
 subcluster rows and **keep the rows already annotated** — do not redo work the user has reviewed.
 
-## This skill does not touch the settings
+## This skill never edits annot.py
 
-The pipeline settings belong to the other skills; this one only labels. Changing a resolution is
-`run1_annot_subcluster`'s job.
+It writes `<ds>.claude.output.csv` and nothing else. It never edits `annot.py`, and it never edits
+the marker file. Changing a resolution, or any pipeline setting, belongs to the skill that owns it —
+`run1_annot_subcluster` for `SUBCLUSTER_RES`. If a shared page tells you to set a setting here,
+that page is out of date against this boundary: report it rather than following it.
 
 ## Relabelling needs RUN 2 only
 

@@ -46,6 +46,25 @@ else:
             print("FAIL: the raw-count check does not raise; a warning is not an assertion")
             ok = False
 
+# M4: Harmony's seed is run_harmony's own default, not umapHarmony's. Both are 0 today, so a line
+# that reads only umapHarmony is true now and wrong the moment one default moves - and `summary`
+# reports these lines as the reproducibility record.
+if seedlog >= 0:
+    block = "\n".join(src[seedlog:seedlog + 6])
+    if "run_harmony" not in block:
+        print("FAIL: the seed log attributes Harmony to umapHarmony; read cp.run_harmony's own default")
+        ok = False
+
+# M6: a failed raw-count assertion must reach the pipeline log, not only nohup.out
+if rm >= 0 and write > rm:
+    window = src[rm:write]
+    rai = [i for i, l in enumerate(window) if "raise" in l]
+    if rai:
+        before = "\n".join(window[:rai[0]])
+        if "log.info" not in before and "log.error" not in before:
+            print("FAIL: the assertion raises without logging; the pipeline log records nothing")
+            ok = False
+
 # 3. no SEED setting was added to USER INPUT: the two defaults differ by design
 user_end = find(r'END OF USER INPUT')
 if user_end > 0 and re.search(r'^\s*SEED\s*=', "\n".join(src[:user_end]), re.M):

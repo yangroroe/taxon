@@ -17,9 +17,9 @@ Read [server-rules.md](../../shared/server-rules.md) before watching any job, an
 
 ## This skill changes no file, ever
 
-It reads, explains and judges. It does not edit a script, a template or a CSV, and it never runs any
-part of the pipeline. When the answer is "yes, do X", it names the skill that does X and stops
-there.
+Claude does not run any part of the pipeline here. This skill reads, explains and judges: it does
+not edit a script, a template or a CSV. When the answer is "yes, do X", it names the skill that does
+X and stops there. Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
 
 ## Precondition
 

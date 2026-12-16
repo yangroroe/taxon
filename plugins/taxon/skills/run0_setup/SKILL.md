@@ -43,7 +43,7 @@ it. Old `<ds>.raw.*` runs are the validation reference.
 Missing folders are created with `mkdir -p`, nothing else:
 
 ```
-mkdir -p <datasets_root>/<collection>/<ds>/{rawData,0raw,annot/figures}
+mkdir -p ${user_config.datasets_root}/<collection>/<ds>/{rawData,0raw,annot/figures}
 ```
 
 If the user's raw data sits somewhere else, recommend this layout and give the commands, but **ask
@@ -102,7 +102,7 @@ Append one line per action to the decisions log, per
 [logging.md](../../shared/logging.md):
 
 ```
-<datasets_root>/<collection>/<ds>/<ds>.claude.decisions.log
+${user_config.datasets_root}/<collection>/<ds>/<ds>.claude.decisions.log
 ```
 
 If the log cannot be written — the folder is read-only, or the path does not exist — do the work

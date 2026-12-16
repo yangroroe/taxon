@@ -20,16 +20,25 @@ and [pipeline-basics.md](../../shared/pipeline-basics.md) for the two scripts an
 Claude does not run `<ds>.annot.py` on real data. Set `RUN = 2`, say what changed, give the command.
 Offer to run it; run it only if the user then says yes.
 
+Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing. That includes the read-only check below, which opens the saved object
+without changing it.
+
 ## Precondition: every row filled
 
-`annot/<ds>.claude.output.csv` exists and **no row is blank**.
+`annot/<ds>.claude.output.csv` exists and **every cluster has a `celltype`** (and its `L1`).
 
-A partly filled template is the failure to catch here. RUN 2 does not stop for it: the clusters with
-an empty `celltype` are carried into the final object as empty labels, and the figures look finished
-while part of the map is unnamed.
+That is the condition, not "no cell is empty": `flag` is legitimately blank on a normal row, and
+`evidence` may be short. Requiring every cell to be filled would send the user back to
+`run1_annot_claudeLabel` for a template that is already correct.
 
-So read the file first, and if any row is incomplete, **name which cluster ids are blank** and stop.
+`annotateClust` raises `ValueError` if a cluster is missing from the template or its `celltype` is
+blank, so a half-filled template stops the run rather than silently producing empty labels. Catch it
+here anyway: the error arrives after minutes of work, and the message names the clusters less
+usefully than you can. Read the file first, **name which cluster ids have no `celltype`**, and stop.
 Point at `run1_annot_claudeLabel`. Do not set `RUN = 2`.
+
+Extra rows are only a warning, not an error — which is why a template left over from an earlier
+clustering is dangerous rather than loud. See `run1_annot_harmony`.
 
 ## Settings
 
@@ -58,11 +67,26 @@ figure3 and `dotplot_final`.
 
 Two checks, both read-only, neither of them running the pipeline.
 
-1. **`.X` still holds raw counts.** Read the saved `annot/<ds>.annot.h5ad` and confirm it. The
-   template asserts this before the final write, but **a dataset script generated before that
-   assertion was added does not carry it** — and those scripts are not rewritten. For an older
-   script this read-only check is the only guard there is, so run it every time and report the
-   result either way.
+1. **`.X` still holds raw counts.** The template asserts this before the final write, but **a
+   dataset script generated before that assertion was added does not carry it** — and those scripts
+   are not rewritten. For an older script this read-only check is the only guard there is, so run it
+   every time and report the result either way.
+
+   The final object is 5-15 GB, and this machine is shared, so **never load it whole**. Open it
+   backed and test a slice:
+
+   ```bash
+   ${user_config.python} - <<'PY'
+   import sys, anndata as ad
+   sys.path.insert(0, "${user_config.pipeline_dir}")
+   import cellPipe as cp
+   a = ad.read_h5ad("<path to annot.h5ad>", backed="r")
+   X = a[:2000].to_memory().X          # a slice, never the whole matrix
+   print("raw counts in .X:", cp._is_raw_counts(X))
+   PY
+   ```
+
+   This reads; it runs no pipeline step and writes nothing.
 2. **The final map.** Compare `figures/<ds>.annot.figure3_final.png` and the cluster neighbours
    against `<pipeline_dir>/markers/umap-reference/`. A mismatch lowers confidence in a label; it
    never overrides clear marker evidence.

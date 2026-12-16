@@ -105,6 +105,6 @@ Sample / cell metadata (batch, timepoint, subtype, ...) comes from the files, ne
   `plugins/taxon/` changes.** Installed copies are keyed by that version: `claude plugin update` compares
   version strings, so without a bump nobody - the user included - ever receives the change, and
   `git pull` does not help, because the skill is served from
-  `~/.claude/plugins/cache/yylim/taxon/<version>/`, not from the clone.
+  `~/.claude/plugins/cache/oylab/taxon/<version>/`, not from the clone.
 - Ask the user before committing. Add a dated line to `CHANGELOG.md` for every change (what changed, any edit dataset
   scripts need, the commit hash).

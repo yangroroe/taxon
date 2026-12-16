@@ -18,6 +18,7 @@ Read [server-rules.md](../../shared/server-rules.md) before watching any job, an
 ## This skill changes no file
 
 It reads and reports. Claude does not run any part of the pipeline here, and nothing is edited.
+Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
 
 ## Precondition
 

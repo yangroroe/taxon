@@ -20,6 +20,8 @@ and [pipeline-basics.md](../../shared/pipeline-basics.md) for the two scripts an
 Claude does not run `<ds>.annot.py` on real data. Set the resolutions, say what changed, give the
 command. Offer to run it; run it only if the user then says yes.
 
+Reading files read-only and `py_compile` are always allowed; they run nothing and change nothing.
+
 ## This stage is optional
 
 After `run1_annot_harmony` the dataset is clustered and can go straight to
@@ -33,11 +35,17 @@ resolution after labelling has started means deleting `<ds>.claude.output.csv` a
 
 `annot/<ds>.annot.h5ad`, `<ds>.claude.geneexp.csv` and `<ds>.claude.markers.csv` all exist.
 
-**Check the pipeline log before reading any of them.** If the last line of
-`annot/<ds>.annot.pipeline_log.txt` is not a completed RUN 1, the run is still running or it failed:
-an `annot.h5ad` may be absent or half-written, and the claude tables may be from the previous run.
-Say the run is still in progress, give `tail -f` on the log, and stop. Never read a half-written
-object.
+**Check the pipeline log before reading any of them**, because the files alone cannot tell you
+which of three states the dataset is in. Read the end of `annot/<ds>.annot.pipeline_log.txt`:
+
+| Last entry | State | What to do |
+|---|---|---|
+| a completed RUN 1 | ready | go on |
+| `RUN 2 done` | **already final** | the saved `annot.h5ad` is the final object and `subclustNmarkers` refuses it. Say so: subclustering now means redoing RUN 1 with `SUBCLUSTER = False` first, which is the hours-long run |
+| anything else | still running, or it failed | `annot.h5ad` may be absent or half-written and the claude tables may be from the previous run. Give `tail -f` on the log and stop |
+
+Never read a half-written object, and never treat a finished dataset as a running one — the user
+would sit watching a log that will never move.
 
 ## Two modes, and say which one you are in
 
@@ -89,8 +97,8 @@ current split.
 
 ## This skill does not label
 
-It edits `annot.py` and nothing else. The template is `run1_annot_claudeLabel`'s, and that skill is
-invoked deliberately, after the splits are settled.
+It edits `annot.py` and nothing else: it never writes `<ds>.claude.output.csv`. The template belongs
+to `run1_annot_claudeLabel`, which is invoked deliberately, after the splits are settled.
 
 ## Reporting
 

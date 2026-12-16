@@ -20,6 +20,7 @@ Every setting lives in the boxed **USER INPUT** block at the top of each script.
 | `RUN` | whichever skill hands over that run |
 | `QC_ONLY`, `minCount`, `maxCount`, `minGene`, `maxGene`, `minPctMT`, `maxPctMT` | `run1_QC` |
 | `MARKERS`, `DOTPLOT_ORDER`, `N_THREADS` | `run1_QC`, which creates the file |
+| `L2_COL`, `L1_COL`, `CONF_COL`, `FLAG_COL` | `run1_QC`, which creates the file. The defaults `annotL2` / `annotL1` are right for every PBMC dataset; an atlas whose input already carries those column names needs different ones. |
 | `INTEGRATE_BY`, `RES` | `run1_annot_harmony` |
 | `SUBCLUSTER`, `SUBCLUSTER_RES` | `run1_annot_subcluster` |
 | `UMAP_COLORS`, `UMAP_EXTRA_ROW`, `FIG3_COLORS` | `run2_annot_UMAP` |
