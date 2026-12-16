@@ -41,11 +41,16 @@ list the clusters that clearly hold two cell types of the marker file (a subtype
 part of the cluster), with the minority large enough to matter (~>10% of the cluster, or a rare type).
 
 - **None**: annotate clustR3 directly (template already has one row per clustR3 cluster), then RUN 2.
-- **Some**: give the user `SUBCLUSTER_RES = {"6": 0.8, "8": 1.0, ...}` and set `SUBCLUSTER = True` and `SUBCLUSTER_RES` directly in annot.py (`RUN` stays 1; check it compiles, give the run command).
-  The user runs it (`RUN = 1`): it loads the saved annot.h5ad, subclusters only those clusters (no QC, no reclustering, minutes)
-  and rewrites the claude tables + template at clustR3sub level. Then annotate every row.
-- A subcluster still mixed, or noise splits: change that cluster's resolution in `SUBCLUSTER_RES` and rerun the
-  subclustering pass. Each pass starts again from the same clustR3, and other clusters' subclusters stay identical.
+- **Some**: this is `run1_annot_subcluster`'s job, not the labelling skill's. It proposes the splits and owns
+  `SUBCLUSTER` and `SUBCLUSTER_RES`; nothing here edits annot.py. The user runs the pass (`RUN = 1`): it loads the
+  saved annot.h5ad, subclusters only those clusters (no QC, no reclustering, minutes) and rewrites the claude tables
+  + template at clustR3sub level. Then annotate every row.
+- A subcluster still mixed, or noise splits: `run1_annot_subcluster` changes that cluster's resolution and the user
+  reruns the pass. Each pass starts again from the same clustR3, and other clusters' subclusters stay identical.
+  **Delete `<ds>.claude.output.csv` before a rerun at a changed resolution.** `subclustNmarkers` numbers subclusters
+  by size, so `6.0` at 0.5 is a different population from `6.0` at 0.8; a template that already holds cell types is
+  kept, and if the new pass yields the same number of children or fewer, RUN 2 applies the old labels to the new
+  subclusters without raising anything. Say that the labelling will have to be redone.
 - Subclusters under max(100 cells, 1% of the parent) are folded into a sibling; a cluster that does not split keeps
   its clustR3 label. Sibling subclusters of the same cell type get the same label (they merge in annotL2).
 
@@ -71,8 +76,9 @@ Rules:
   apart, `kept apart from <sibling> (<n> DE genes): <gene> a/b%` with the deciding genes.
 - `small` rows: label by markers as usual, cap `confidence` at `medium` and say `small` in `evidence`.
 - `unstable` rows: a weak point (see Confidence); if all of a parent's subclusters are unstable, prefer one label.
-- Many merge candidates under one parent mean its resolution was too high: tell the user and suggest lowering that
-  parent's value in `SUBCLUSTER_RES` (or dropping it) and rerunning the subclustering pass.
+- Many merge candidates under one parent mean its resolution was too high: tell the user, and let
+  `run1_annot_subcluster` lower that parent's value (or drop it) before the user reruns the pass. The deletion rule
+  above applies to that rerun too.
 - In the summary for the user, list the merge groups and which you labelled the same or kept apart.
 
 ## Inputs to read

@@ -80,7 +80,7 @@ cp.plot_umaps(plot, [("X_umap_harmony", "annotL2_atlas", "integrated (Harmony on
 ## 3. Recreate figures 0-3 for a new dataset
 
 The figures need no separate script: they come out of `<ds>.annot.py`, which is made from `annot.template.py`.
-Full steps: `new-dataset.md` and `SKILL.md` (same folder). In short:
+Full steps: `/taxon:run0_cleanH5ad` and `/taxon:run1_QC`. In short:
 
 1. Folders `<collection>/<ds>/{rawData,0raw,annot/figures}`; copy `0raw.template.py` and `annot.template.py` to
    `0raw/<ds>.0raw.py` and `annot/<ds>.annot.py`, fill the four path placeholders.

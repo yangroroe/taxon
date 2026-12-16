@@ -1,6 +1,6 @@
 {
   "name": "taxon",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Run, set up or annotate a PBMC single-cell dataset with the cellPipe pipeline (0raw -> annot RUN 1 -> fill claude.output.csv -> RUN 2).",
   "author": {
     "name": "yangroroe"

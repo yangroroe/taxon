@@ -1,8 +1,8 @@
 # taxon
 
-A Claude Code plugin for the lab's PBMC single-cell pipeline. It carries the `pbmc-pipeline` skill, the
-shared `cellPipe.py`, the marker vocabulary and the dataset script templates, so everyone runs the same
-pipeline from the same commit.
+A Claude Code plugin for the lab's PBMC single-cell pipeline. It carries nine skills, one per stage of
+the workflow, the shared `cellPipe.py`, the marker vocabulary and the dataset script templates, so
+everyone runs the same pipeline from the same commit.
 
 The workflow it drives, per dataset:
 
@@ -39,20 +39,43 @@ mkdir -p $HOME/datasets
 
 git clone git@github.com:yangroroe/taxon.git ~/taxon
 claude plugin marketplace add ~/taxon
-claude plugin install taxon@yylim \
+claude plugin install taxon@oylab \
   --config pipeline_dir=$HOME/taxon \
   --config datasets_root=$HOME/datasets \
   --config python=/home/ouyangjfc/home/yylim/miniconda3/envs/gongbaiwan/bin/python
 
-bash ~/taxon/plugins/taxon/skills/pbmc-pipeline/check_install.sh $HOME/taxon
+bash ~/taxon/scripts/check_install.sh $HOME/taxon
 ```
 
-The last command must print `OK`. Then start a Claude Code session and ask it to set up or run a dataset;
-the skill loads as `/taxon:pbmc-pipeline`.
+The last command must print `OK`. Then start a Claude Code session. The nine skills load as:
 
-Your clone is added as a **local-path** marketplace, so the plugin loads in place from it: the documents
-Claude reads and the `cellPipe.py` your scripts import are always the same commit. There is no
-`claude plugin configure` subcommand; to change a value later, use `/plugin` inside a session.
+| Skill | Stage |
+|---|---|
+| `/taxon:run0_setup` | dataset folders, raw files into one h5ad |
+| `/taxon:run0_cleanH5ad` | write and settle `0raw.py` |
+| `/taxon:run1_QC` | QC histograms, choose the cutoffs |
+| `/taxon:run1_annot_harmony` | cell QC, Harmony, clustering |
+| `/taxon:run1_annot_subcluster` | split mixed clusters (optional) |
+| `/taxon:run1_annot_claudeLabel` | fill `claude.output.csv` |
+| `/taxon:run2_annot_UMAP` | final object and figures |
+| `/taxon:query` | explain the workflow, judge whether a request is possible |
+| `/taxon:summary` | what was done to this dataset |
+
+You do not have to name a skill: describing the task loads the right one.
+
+**Updating takes two actions, not one.** Your clone supplies `cellPipe.py`, the markers and the
+templates directly, so a pull updates those at once. The skills are **copied** at install time into
+`~/.claude/plugins/cache/oylab/taxon/<version>/`, and your session reads them from that copy:
+
+```bash
+git -C ~/taxon pull                        # code, markers, templates: live immediately
+claude plugin marketplace update oylab     # re-read the marketplace
+claude plugin update taxon@oylab           # re-copy the skills, then restart Claude Code
+```
+
+`claude plugin update` compares version strings, so it re-copies only when the maintainer bumped
+`version` in `plugins/taxon/.claude-plugin/plugin.json`. There is no `claude plugin configure`
+subcommand; to change a config value later, use `/plugin` inside a session.
 
 You give these three values **once**, in the install command above. Claude reads them from your own
 `~/.claude/settings.json` in every session afterwards, so you never state a path again. Use `/plugin`
@@ -72,11 +95,24 @@ the exact versions, the platform and the packager versions needed to rebuild it 
 ## Updating
 
 ```bash
-git -C ~/taxon pull
+git -C ~/taxon pull                        # code, markers, templates: live immediately
+claude plugin marketplace update oylab     # re-read the marketplace
+claude plugin update taxon@oylab           # re-copy the skills, then restart Claude Code
 ```
 
-That updates the code, the markers, the templates and the skill together — there is no separate plugin
-update. Changes take effect at the next session start, or after `/reload-plugins`.
+**The pull alone does not update the skills.** Your scripts read `cellPipe.py`, `markers/` and
+`templates/` from the clone, so those are current the moment you pull. The skills are a *copy*, made
+at install time under `~/.claude/plugins/cache/oylab/taxon/<version>/`, and your session reads them
+from there.
+
+`claude plugin update` compares version strings. If the maintainer did not bump `version` in
+`plugins/taxon/.claude-plugin/plugin.json`, it reports "already at the latest version" and leaves
+your old copy in place — the same message you get when you really are current. To see what you are
+actually running:
+
+```bash
+grep -m1 '"version"' ~/.claude/plugins/cache/oylab/taxon/*/.claude-plugin/plugin.json
+```
 
 Claude reports when your clone is behind `origin`, but never pulls for you. **One dataset should be
 produced by one `cellPipe` commit**, so finish the dataset you are on and pull between datasets. Every
@@ -112,8 +148,8 @@ claude plugin validate plugins/taxon
 ## Layout
 
 ```
-.claude-plugin/marketplace.json    marketplace `yylim`
-plugins/taxon/                     the plugin: manifest + skills/pbmc-pipeline/
+.claude-plugin/marketplace.json    marketplace `oylab`
+plugins/taxon/                     the plugin: manifest + skills/ (nine) + shared/ (common pages)
 cellPipe.py                        shared pipeline functions
 markers/                           pbmcMarkers.csv, umap-reference/ (incl. 12 layout CSVs)
 templates/                         0raw.template.py, annot.template.py
@@ -123,5 +159,5 @@ CLAUDE.md, CHANGELOG.md, docs/     rules, history, design and plan
 ```
 
 Server etiquette for this shared machine is in
-`plugins/taxon/skills/pbmc-pipeline/server-rules.md`. Read it before starting, watching or stopping any
+`plugins/taxon/shared/server-rules.md`. Read it before starting, watching or stopping any
 job.

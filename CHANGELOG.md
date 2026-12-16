@@ -8,6 +8,45 @@ required edits here when a pipeline change needs them.
 - **Installed plugins are copies, not live views of the clone - `version` is the update key.** Found while checking why the running skill differed from the repository: installing from a local-path marketplace still copies `plugins/taxon/` into `~/.claude/plugins/cache/yylim/taxon/<version>/`, and the session reads the skill from that copy. The 15 Dec install was pinned at 16:59, so seven of the eight plugin files were stale, including the background command with the non-existent `~/datasets/pbmc/<ds>/annot` path and the removed processed-object step - the whole of that day's review fixes were absent from the skill actually in use. `claude plugin update` compares version strings only: with the version unchanged it reports "already at the latest version" and keeps the old copy, so `git pull` alone never updates the skill. `plugin.json` version 0.1.0 -> 0.2.1; the installed copy is now byte-identical to the working tree (`diff -rq`), and the three config values survive an update untouched. `setup.md` section 2 replaced the single `git pull` with the three commands and states which files each one updates; `CLAUDE.md` now requires a version bump with every change under `plugins/taxon/`. Stale `0.1.0` and `0.2.0` cache directories remain and can be removed with `claude plugin prune`. No change to `cellPipe.py`, `markers/` or `templates/`.
 - Stale wording: `SKILL.md` and `setup.md` said "the four config values"; there have been three since `processed_dir` was removed.
 
+## 2026-12-16
+- **The `pbmc-pipeline` skill is replaced by nine stage skills**, each invocable by name:
+  `run0_setup`, `run0_cleanH5ad`, `run1_QC`, `run1_annot_harmony`, `run1_annot_subcluster`,
+  `run1_annot_claudeLabel`, `run2_annot_UMAP`, `query`, `summary`. Each covers one stage, checks the
+  previous stage's output before doing anything, reports every setting it changes as `name: old -> new`,
+  and appends to a per-dataset decisions log. Pages used by more than one stage move to
+  `plugins/taxon/shared/` (`annotation.md`, `figures.md`, `server-rules.md` unchanged; `setup.md`
+  becomes `install.md`; new `pipeline-basics.md` and `logging.md`), so each rule exists once.
+  `check_install.sh` moves to `scripts/`. Every `annot.py` setting now has exactly one owning skill.
+  **Subclustering is explicitly optional**: `run1_annot_subcluster` gives one of three verdicts per
+  cluster and recommends a split only on clearly mixed evidence, saying so when a lightly contaminated
+  cluster does not need one. `INTEGRATE_BY = "patient"` is the default and is not re-asked per dataset.
+- **New per-dataset decisions log**, `<collection>/<ds>/<ds>.claude.decisions.log`, appended by every
+  skill in the format `cp.setup_logger` produces, kept separate from the pipeline logs so each line of
+  those stays tied to a `cellPipe` commit. The new `summary` skill reads both and reports time per
+  stage, the cutoffs as finally set, samples dropped with reasons, the integration and clustering
+  choices, whether subclustering happened, the annotation outcome, the final counts, the seeds and
+  `N_THREADS`, and the `cellPipe` commit of each run. It never guesses: anything absent is `not recorded`.
+- **`templates/annot.template.py`: two changes.** Every run now logs the seeds in force, read from the
+  `cellPipe` function signatures rather than hardcoded, beside `N_THREADS`. RUN 2 asserts
+  `cp._is_raw_counts(adata.X)` immediately before writing the final object and raises if it fails -
+  previously the final `annot.h5ad` was written with no raw-count check at all. No `SEED` setting was
+  added to USER INPUT: PCA and Harmony use 0 while neighbours, UMAP and Leiden use 42 by design, and
+  collapsing them would change every existing dataset's results. **Dataset scripts already generated do
+  not gain either change** and keep their current behaviour until regenerated; `run2_annot_UMAP` checks
+  the saved object read-only for exactly that reason.
+- **The marketplace is renamed `yylim` -> `oylab`.** The plugin is still `taxon`, so skills are
+  unchanged at `/taxon:<name>`; only the install and update strings become `taxon@oylab`. Anyone
+  installed under the old name reinstalls once, because `pluginConfigs` is keyed by it.
+- `README.md` corrected: it claimed the plugin "loads in place" from the clone, which is wrong. The
+  install copies `plugins/taxon/` into `~/.claude/plugins/cache/<marketplace>/taxon/<version>/` and the
+  session reads the skills from that copy, so updating takes `git pull`, `marketplace update` and
+  `plugin update`, and `plugin update` only re-copies when `version` changed.
+- New guards: `scripts/check_skills.sh` (per-skill cross-cutting rules and stage content, matched as
+  families of phrasing, with `--skill` and `--complete`) and `scripts/check_template.sh` (the two
+  template changes, checked by position in the file). `scripts/check_docs.sh` follows the new layout,
+  derives the marketplace name from `marketplace.json`, and fails on any stale install string. No change
+  to `cellPipe.py`, `markers/` or `templates/0raw.template.py`.
+
 ## 2026-12-15
 - **Repository history rewritten on 2026-12-15.** Every commit hash changed. Commit hashes recorded in pipeline logs produced before this date, and those cited in entries below, no longer resolve in this repository; the code they refer to is unchanged and is still reachable by date and entry. Commits are authored under the GitHub handle `yangroroe`; a repository-local `user.name` / `user.email` keeps it that way, so check `git config user.email` in a fresh clone before committing.
 - Processed-object copy removed from the plugin (user decision): `annot.py` RUN 2 no longer copies the final object anywhere. `templates/annot.template.py` loses `PROCESSED_H5AD` and the `shutil.copy2` call (and the now unused `shutil` import), and the `<processed_dir>` placeholder is gone from both templates. `plugin.json` drops the `processed_dir` userConfig option, leaving three: `pipeline_dir`, `datasets_root`, `python`. SKILL.md, setup.md, figures.md, new-dataset.md, workflow-prompts.md, CLAUDE.md and README.md no longer mention a processed folder. **Dataset scripts already generated keep their own copy step and are unchanged**; only newly generated scripts omit it, and a script that needs the copy can set it in its own USER INPUT block. Each dataset's outputs now stay in its own `annot/` folder. No change to `cellPipe.py` or `markers/`.
