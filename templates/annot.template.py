@@ -47,7 +47,7 @@ UMAP_EXTRA_ROW = []      # optional extra row of panels under UMAP_COLORS
 
 
 # ── Setup ───────────────────────────────────────────────────────────────
-import os, sys
+import os, sys, inspect
 for v in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"]:
     os.environ[v] = str(N_THREADS)              # must be set before numpy / scanpy / torch are imported
 import pandas as pd
@@ -78,6 +78,10 @@ cp.setup_logger(prefix + ".pipeline_log.txt", datasetName + ".annot", mode="a")
 mode = {1: "subclustering" if SUBCLUSTER else "QC + clustering", 2: "annotation + final figures"}[RUN]
 cp.log.info(f"===== RUN {RUN}: {mode} ({N_THREADS} threads) =====")
 cp.log.info(f"MARKERS = {cp.marker_path(MARKERS)}")
+_seed = lambda fn: inspect.signature(fn).parameters["seed"].default
+cp.log.info(f"Seeds: PCA/Harmony {_seed(cp.umapHarmony)}, neighbours/UMAP {_seed(cp.run_umap)}, "
+            f"Leiden/subsampling {_seed(cp.clustNmarkers)} | N_THREADS = {N_THREADS} "
+            f"(reproducible at a fixed thread count)")
 
 
 # ════════════════════════════ RUN 1 ══════════════════════════════════════
@@ -158,6 +162,10 @@ if RUN == 2:
 
     # ── 6) Final object + figures (lowQual/doublet removed) ─────────────
     adata = cp.removeLowQual(adata)
+    if not cp._is_raw_counts(adata.X):
+        raise ValueError(f"[{datasetName}] .X does not hold raw counts; refusing to write the final "
+                         f"annot.h5ad. Normalised values must live in a layer, never in .X")
+    cp.log.info("Raw counts in .X: confirmed before the final write")
     adata.write_h5ad(ANNOT_H5AD)
     cp.log_summary(adata, "Saved final " + datasetName + ".annot.h5ad")
     cp.write_meta_csvs(adata, prefix)               # <ds>.annot.sample.csv, <ds>.annot.patient.csv
