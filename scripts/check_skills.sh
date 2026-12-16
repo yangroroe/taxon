@@ -140,6 +140,20 @@ for dir in "$SKILLS"/*; do
            '(again|re-?run this|invoke this skill)'
       need "$s" "$name: must name the histogram file" 'qc_histograms'
       ;;
+    run1_annot_harmony)
+      need "$s" "$name: must set QC_ONLY False" 'QC_ONLY'
+      need "$s" "$name: must set SUBCLUSTER False" 'SUBCLUSTER'
+      need "$s" "$name: must own INTEGRATE_BY" 'INTEGRATE_BY'
+      need "$s" "$name: must own RES" '\bRES\b'
+      need "$s" "$name: patient must be stated as the default" \
+           '(default[^.]*patient|patient[^.]*default)'
+      need "$s" "$name: batch must be named as the alternative" 'batch'
+      deny "$s" "$name: must not ask the user which integration key to use" \
+           '(ask the user which|ask which key|ask the user whether to integrate)'
+      need "$s" "$name: must warn the run is long" '(hours|long run|overnight)'
+      need "$s" "$name: must tell the user to check free memory" 'free -g'
+      need "$s" "$name: must give the background command and the PID" '(nohup|PID)'
+      ;;
   esac
 done
 
