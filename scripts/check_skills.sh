@@ -154,6 +154,29 @@ for dir in "$SKILLS"/*; do
       need "$s" "$name: must tell the user to check free memory" 'free -g'
       need "$s" "$name: must give the background command and the PID" '(nohup|PID)'
       ;;
+    run1_annot_subcluster)
+      need "$s" "$name: must say the stage is optional" 'optional'
+      need "$s" "$name: must carry the recommend verdict" '(recommend)'
+      need "$s" "$name: must carry the not-needed verdict" '(not needed|probably not|not worth)'
+      need "$s" "$name: must say the user may split anyway" \
+           '(may still|can still|if you want|your call)'
+      need "$s" "$name: must require clearly mixed evidence to recommend" \
+           '(clearly mixed|very mixed|two cell types|both lineages)'
+      need "$s" "$name: must describe the before-pass mode" '(before a pass|before the pass|first mode)'
+      need "$s" "$name: must describe the after-pass mode" '(after a pass|after the pass|second mode)'
+      need "$s" "$name: after-pass must read merge_candidates" 'merge_candidates'
+      need "$s" "$name: after-pass must read sibling_markers" 'sibling_markers'
+      need "$s" "$name: must own SUBCLUSTER_RES" 'SUBCLUSTER_RES'
+      need "$s" "$name: must give the three resolutions" '0\.8'
+      need "$s" "$name: must give the low resolutions" '0\.3'
+      need "$s" "$name: must carry the deletion rule" 'delete'
+      need "$s" "$name: deletion rule must state its cost" \
+           '(thrown away|lost|labelled again|label them again|again from scratch)'
+      need "$s" "$name: must detect a run still in progress from the log" \
+           '(still running|in progress|not finished|half-written)'
+      deny "$s" "$name: must not write claude.output.csv" \
+           '(fill|write|edit)[^.]{0,30}claude\.output\.csv'
+      ;;
   esac
 done
 
